@@ -177,12 +177,12 @@ pub mod sample_at_neg_edge_test {
     use std::io::Write;
 
     #[test]
-    fn test_sample_at_neg_edge_probe() {
+    fn test_sample_at_neg_edge_probe() -> Result<(), RHDLError> {
         // Create a stream of input values.
         let input_values = [5, 4, 7, 9, 2].into_iter().map(b8);
         let inputs = input_values.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
-        let svg = dff.run(inputs).collect::<SvgFile>();
+        let svg = dff.run(inputs)?.collect::<SvgFile>();
         std::fs::write(
             "dff_sample_at_neg_edge.svg",
             svg.to_string(&SvgOptions::default()).unwrap(),
@@ -193,7 +193,7 @@ pub mod sample_at_neg_edge_test {
         let inputs = input_values.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
         let outputs = dff
-            .run(inputs)
+            .run(inputs)?
             .sample_at_neg_edge(|x| x.input.0.clock)
             .collect::<Vec<_>>();
         // ANCHOR_END: sample-at-neg-edge-demo
@@ -208,6 +208,7 @@ pub mod sample_at_neg_edge_test {
             )
             .unwrap();
         }
+        Ok(())
     }
 }
 
@@ -240,12 +241,12 @@ pub mod synchronous_sample_demo {
     use std::io::Write;
 
     #[test]
-    fn test_synchronous_sample_probe() {
+    fn test_synchronous_sample_probe() -> Result<(), RHDLError> {
         // Create a stream of input values.
         let input_values = [5, 4, 7, 9, 2].into_iter().map(b8);
         let inputs = input_values.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
-        let svg = dff.run(inputs).collect::<SvgFile>();
+        let svg = dff.run(inputs)?.collect::<SvgFile>();
         std::fs::write(
             "dff_synchronous_sample.svg",
             svg.to_string(&SvgOptions::default()).unwrap(),
@@ -255,7 +256,7 @@ pub mod synchronous_sample_demo {
         let input_values = [5, 4, 7, 9, 2].into_iter().map(b8);
         let inputs = input_values.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
-        let outputs = dff.run(inputs).synchronous_sample().collect::<Vec<_>>();
+        let outputs = dff.run(inputs)?.synchronous_sample().collect::<Vec<_>>();
         // ANCHOR_END: synchronous-sample-demo
         let mut file = std::fs::File::create("dff_synchronous_sample.txt").unwrap();
         writeln!(file, "| Time | ClockReset | Input | Output |").unwrap();
@@ -268,6 +269,7 @@ pub mod synchronous_sample_demo {
             )
             .unwrap();
         }
+        Ok(())
     }
 }
 
@@ -310,56 +312,59 @@ mod tap_tests {
 
     // ANCHOR: no-trace-tap
     #[test]
-    fn test_no_taps() {
+    fn test_no_taps() -> Result<(), RHDLError> {
         let data = [3, 4, 7, 1, 2];
         let input = data.into_iter().map(b8);
         let timed = input.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
         let expected = [0, 0, 3, 4, 7, 1];
         let outputs = dff
-            .run(timed)
+            .run(timed)?
             .synchronous_sample()
             .map(|t| t.output.raw())
             .collect::<Vec<_>>();
         assert_eq!(outputs, expected);
+        Ok(())
     }
     // ANCHOR_END: no-trace-tap
 
     // ANCHOR: with-svg-tap
     #[test]
-    fn test_with_svg_tap() {
+    fn test_with_svg_tap() -> Result<(), RHDLError> {
         let data = [3, 4, 7, 1, 2];
         let input = data.into_iter().map(b8);
         let timed = input.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
         let expected = [0, 0, 3, 4, 7, 1];
         let outputs = dff
-            .run(timed)
+            .run(timed)?
             // 👇 New!  Put it _before_ the .synchronous_sample() call
             .svg_file("svg_tap_demo.svg", SvgOptions::default())
             .synchronous_sample()
             .map(|t| t.output.raw())
             .collect::<Vec<_>>();
         assert_eq!(outputs, expected);
+        Ok(())
     }
     // ANCHOR_END: with-svg-tap
 
     // ANCHOR: with-vcd-tap
     #[test]
-    fn test_with_vcd_tap() {
+    fn test_with_vcd_tap() -> Result<(), RHDLError> {
         let data = [3, 4, 7, 1, 2];
         let input = data.into_iter().map(b8);
         let timed = input.with_reset(1).clock_pos_edge(100);
         let dff = rhdl_fpga::core::dff::DFF::<b8>::default();
         let expected = [0, 0, 3, 4, 7, 1];
         let outputs = dff
-            .run(timed)
+            .run(timed)?
             // 👇 Changed!
             .vcd_file("vcd_tap_demo.vcd")
             .synchronous_sample()
             .map(|t| t.output.raw())
             .collect::<Vec<_>>();
         assert_eq!(outputs, expected);
+        Ok(())
     }
     // ANCHOR_END: with-vcd-tap
 }

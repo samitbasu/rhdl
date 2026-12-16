@@ -84,7 +84,7 @@ pub mod xor_gate {
         let inputs = [(false, false), (false, true), (true, false), (true, true)];
         let it = inputs.into_iter().map(signal).uniform(100);
         let output = uut
-            .run(it)
+            .run(it)?
             .map(|y| format!("{:?} -> {}\n", y.input.val(), y.output.val()))
             .collect::<String>();
         std::fs::write("xor_trace.txt", output).unwrap();
@@ -171,17 +171,18 @@ pub mod ext_uniform {
     }
 
     #[test]
-    fn test_uniform() {
+    fn test_uniform() -> Result<(), RHDLError> {
         let inputs = (0..10).map(b8).map(signal);
         let uut = Thing;
         // ANCHOR: uniform-summary
 
         // inputs is impl Iterator<Item=Thing::I>
         // outputs is impl Iterator<Item=Thing::O>
-        let outputs = uut.run(inputs.uniform(5));
+        let outputs = uut.run(inputs.uniform(5))?;
 
         // ANCHOR_END: uniform-summary
         let _ = outputs;
+        Ok(())
     }
 }
 
@@ -203,15 +204,16 @@ pub mod ext_synchronous {
     }
 
     #[test]
-    fn test_synchronous() {
+    fn test_synchronous() -> Result<(), RHDLError> {
         let inputs = (0..10).map(b8);
         let uut = Thing;
         // ANCHOR: synchronous-summary
         // inputs is impl Iterator<Item=Thing::I>
         // outputs is impl Iterator<Item=Thing::O>
-        let outputs = uut.run(inputs.with_reset(1).clock_pos_edge(100));
+        let outputs = uut.run(inputs.with_reset(1).clock_pos_edge(100))?;
         // ANCHOR_END: synchronous-summary
         let _ = outputs;
+        Ok(())
     }
 }
 
@@ -311,7 +313,7 @@ pub mod xor_gate_uniform {
         let it = inputs.into_iter().cycle().take(5).map(signal).uniform(100);
         let uut = XorGate;
         //                   👇 TracedSample<Signal<(bool,bool), Red>, Signal<bool, Red>>
-        uut.run(it).for_each(|s| {
+        uut.run(it)?.for_each(|s| {
             let input = s.input.val();
             let output = s.output.val();
             let expected = input.0 ^ input.1;
@@ -378,12 +380,12 @@ pub mod circuit_sim {
 
     // ANCHOR: test_sim_ext
     #[test]
-    fn test_sim_ext() {
+    fn test_sim_ext() -> Result<(), RHDLError> {
         let uut = XorGate;
         let inputs = [(false, false), (false, true), (true, false), (true, true)];
         // The `.uniform` turns the values into timed samples
         let inputs = inputs.into_iter().map(signal).uniform(100);
-        for output in uut.run(inputs) {
+        for output in uut.run(inputs)? {
             let input = output.input.val();
             let expected = input.0 ^ input.1;
             assert_eq!(
@@ -392,15 +394,17 @@ pub mod circuit_sim {
                 "For input {input:?}, expected {expected}"
             );
         }
+        Ok(())
     }
     // ANCHOR_END: test_sim_ext
 }
 
 pub mod synchronous_sim {
+    use rhdl::prelude::*;
+
     #[test]
-    fn test_counter() {
+    fn test_counter() -> Result<(), RHDLError> {
         use rhdl::core::trace::trace_sample::TracedSample;
-        use rhdl::prelude::*;
         use std::io::Write;
 
         let fs = std::fs::File::create("counter.txt").unwrap();
@@ -423,7 +427,7 @@ pub mod synchronous_sim {
         let inputs = std::iter::repeat_n(true, 4)
             .with_reset(1)
             .clock_pos_edge(100);
-        for sample in uut.run(inputs) {
+        for sample in uut.run(inputs)? {
             post_process(sample);
         }
         // ANCHOR_END: counter-iter-ext
@@ -434,7 +438,7 @@ pub mod synchronous_sim {
             .clock_pos_edge(100);
         // ANCHOR: counter-iter-svg
 
-        let svg = uut.run(inputs).collect::<SvgFile>();
+        let svg = uut.run(inputs)?.collect::<SvgFile>();
 
         // ANCHOR_END: counter-iter-svg
         std::fs::write(
@@ -442,6 +446,7 @@ pub mod synchronous_sim {
             svg.to_string(&SvgOptions::default()).unwrap(),
         )
         .unwrap();
+        Ok(())
     }
 }
 

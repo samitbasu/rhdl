@@ -37,7 +37,7 @@ fn main() -> Result<(), RHDLError> {
                 Some(ResetOrData::Data(input))
             },
             100,
-        )
+        )?
         .take_while(|t| t.time < 1500)
         .collect::<SvgFile>();
     let options = SvgOptions::default().with_filter("(^top.input(.*))|(^top.outputs(.*))");

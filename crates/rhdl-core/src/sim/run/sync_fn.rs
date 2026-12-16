@@ -1,6 +1,6 @@
 //! Extension trait to provide a closed loop `run_fn` method on synchronous circuits.
 use crate::{
-    Clock, ClockReset, Digital, Synchronous, SynchronousIO,
+    Clock, ClockReset, Digital, RHDLError, ScopedName, Synchronous, SynchronousIO,
     clock::clock,
     clock_reset,
     sim::ResetOrData,
@@ -185,12 +185,14 @@ where
 /// Extension trait to provide a `run_fn` method on synchronous circuits.
 pub trait RunSynchronousFeedbackExt {
     /// Runs the synchronous circuit with feedback using the supplied input function.
+    /// The circuit's descriptor is built first, so a circuit that does not compile,
+    /// or that contains a logic loop, is an error.
     /// See the [book] for an example of its use.
     fn run_fn<F>(
         &self,
         input_fn: F,
         period: u64,
-    ) -> RunSynchronousFeedback<'_, Self, F, Self::S, Self::I, Self::O>
+    ) -> Result<RunSynchronousFeedback<'_, Self, F, Self::S, Self::I, Self::O>, RHDLError>
     where
         Self: Synchronous,
         F: FnMut(Self::O) -> Option<ResetOrData<Self::I>>;
@@ -204,17 +206,21 @@ where
         &self,
         input_fn: F,
         period: u64,
-    ) -> RunSynchronousFeedback<
-        '_,
-        Self,
-        F,
-        <Self as Synchronous>::S,
-        <Self as SynchronousIO>::I,
-        <Self as SynchronousIO>::O,
+    ) -> Result<
+        RunSynchronousFeedback<
+            '_,
+            Self,
+            F,
+            <Self as Synchronous>::S,
+            <Self as SynchronousIO>::I,
+            <Self as SynchronousIO>::O,
+        >,
+        RHDLError,
     >
     where
         F: FnMut(<Self as SynchronousIO>::O) -> Option<ResetOrData<<Self as SynchronousIO>::I>>,
     {
-        run_fn(self, input_fn, period)
+        self.descriptor(ScopedName::top())?;
+        Ok(run_fn(self, input_fn, period))
     }
 }

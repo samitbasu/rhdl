@@ -64,7 +64,7 @@ mod tests {
         let input = std::iter::repeat_n((), 1000)
             .with_reset(1)
             .clock_pos_edge(100);
-        let vcd = uut.run(input).collect::<VcdFile>();
+        let vcd = uut.run(input)?.collect::<VcdFile>();
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("vcd")
             .join("fifo");
@@ -83,7 +83,7 @@ mod tests {
             .clock_pos_edge(100)
             .skip_while(|x| x.time < 2000)
             .take_while(|x| x.time <= 3000);
-        let svg = uut.run(input).collect::<SvgFile>();
+        let svg = uut.run(input)?.collect::<SvgFile>();
         let options = SvgOptions::default();
         let expect = expect_file!["sync_fifo.svg.expect"];
         expect.assert_eq(&svg.to_string(&options).unwrap());
@@ -96,7 +96,7 @@ mod tests {
         let input = std::iter::repeat_n((), 100_000)
             .with_reset(1)
             .clock_pos_edge(100);
-        let last = uut.run(input).last().unwrap();
+        let last = uut.run(input)?.last().unwrap();
         assert!(last.output);
         Ok(())
     }

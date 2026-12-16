@@ -391,7 +391,7 @@ mod tests {
         };
         let input = repeat_n((), 200).with_reset(1).clock_pos_edge(100);
         let sims = uut
-            .run(input)
+            .run_unchecked(input)
             .synchronous_sample()
             .filter_map(|ts| ts.output)
             .collect::<Vec<_>>();
