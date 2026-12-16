@@ -194,7 +194,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_data_arrives_complete_and_in_order() -> miette::Result<()> {
         for read_period in [38, 74, 100, 126, 250] {
             let uut = Uut::default();
@@ -214,7 +213,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_verilog_matches_simulation() -> miette::Result<()> {
         let uut = Uut::default();
         let test_bench = uut.run(fill_then_drain(74))?.collect::<TestBench<_, _>>();

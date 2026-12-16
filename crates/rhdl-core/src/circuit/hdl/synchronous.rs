@@ -157,6 +157,9 @@ fn build_synchronous_netlist<C: Synchronous>(
         .collect::<Vec<_>>();
     // Create the inputs for the children by splitting bits off of the d_index
     for child in children {
+        if child.input_kind.is_empty() && child.output_kind.is_empty() {
+            continue;
+        }
         let child_name = child.name.last().unwrap();
         // Compute the bit range for this child's input based on its name
         // The tuple index of .1 is to get the D element of the output from the kernel

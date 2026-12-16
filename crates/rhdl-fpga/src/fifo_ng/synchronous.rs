@@ -86,7 +86,6 @@ mod tests {
     use rhdl::core::sim::ResetOrData;
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_hdl_generation_fifo() -> miette::Result<()> {
         let uut = SyncFIFO::<Bits<8>, 3>::default();
         let desc = uut.descriptor(ScopedName::top())?;
@@ -97,7 +96,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_no_combinatorial_paths() -> miette::Result<()> {
         let uut = SyncFIFO::<Bits<8>, 3>::default();
         drc::no_combinatorial_paths(&uut)?;
@@ -105,7 +103,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_data_arrives_complete_and_in_order() -> miette::Result<()> {
         const COUNT: u128 = 10_000;
         type UC = SyncFIFO<Bits<16>, 3>;
@@ -141,7 +138,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_verilog_matches_simulation() -> miette::Result<()> {
         let uut = SyncFIFO::<Bits<8>, 3>::default();
         // Overfill the FIFO, then drain it.

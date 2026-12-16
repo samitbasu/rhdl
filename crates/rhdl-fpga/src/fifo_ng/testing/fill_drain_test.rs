@@ -92,7 +92,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_fill_drain_vcd() -> miette::Result<()> {
         let input = (0..5000).map(|_| ()).with_reset(1).clock_pos_edge(100);
         let uut = single_staller::FillDrainTestFixture::default();
@@ -107,7 +106,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_fill_drain() -> miette::Result<()> {
         let input = (0..5000).map(|_| ()).with_reset(1).clock_pos_edge(100);
         let uut = single_staller::FillDrainTestFixture::default();
@@ -117,7 +115,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_fill_double_staller_drain() -> miette::Result<()> {
         let input = (0..5000).map(|_| ()).with_reset(1).clock_pos_edge(100);
         let uut = double_staller::FillDrainTestFixture::default();

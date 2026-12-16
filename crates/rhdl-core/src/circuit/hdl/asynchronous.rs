@@ -137,6 +137,9 @@ fn build_circuit_netlist<C: Circuit>(
         .collect::<Vec<_>>();
     // Create the inputs for the children by splitting bits off of the d_index
     for child_descriptor in children {
+        if child_descriptor.input_kind.is_empty() && child_descriptor.output_kind.is_empty() {
+            continue;
+        }
         let child_name = child_descriptor.name.last().unwrap();
         // Compute the bit range for this child's input based on its name
         let child_path = Path::default().field(child_name);

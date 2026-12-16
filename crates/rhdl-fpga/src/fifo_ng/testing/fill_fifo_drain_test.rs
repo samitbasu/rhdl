@@ -61,7 +61,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_fill_drain() -> miette::Result<()> {
         let input = (0..5_000).map(|_| ()).with_reset(1).clock_pos_edge(100);
         let uut = FillFifoDrainTestFixture::default();
@@ -71,7 +70,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
     fn test_fill_fifo_full() -> miette::Result<()> {
         let input = (0..16)
             .map(|ndx| stream_io::<b8, b8>(Some(b8(ndx)), false))
