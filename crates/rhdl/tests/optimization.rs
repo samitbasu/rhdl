@@ -1,5 +1,6 @@
 use rhdl::core::{
     rtl::spec::AluBinary, rtl::spec::Binary, sim::testbench::kernel::test_kernel_vm_and_verilog,
+    sim::testbench::kernel::test_kernel_vm_and_verilog_synchronous,
 };
 use rhdl::prelude::*;
 #[cfg(test)]
@@ -547,5 +548,62 @@ fn test_empty_case_dropped() -> miette::Result<()> {
     }
     let rtl = compile_design::<foo>(CompilationMode::Synchronous)?;
     assert!(no_empty_operands(&rtl));
+    Ok(())
+}
+
+#[test]
+fn test_two_way_match_becomes_select() -> miette::Result<()> {
+    #[kernel]
+    fn on_bool(a: bool, x: b4, y: b4) -> b4 {
+        match a {
+            true => x,
+            false => y,
+        }
+    }
+    #[kernel]
+    fn on_option(a: Option<b4>, y: b4) -> b4 {
+        match a {
+            Some(x) => x,
+            None => y,
+        }
+    }
+    for object in [
+        compile_design_stage1::<on_bool>(CompilationMode::Synchronous)?,
+        compile_design_stage1::<on_option>(CompilationMode::Synchronous)?,
+    ] {
+        let count = |test: fn(&OpCode) -> bool| object.ops.iter().filter(|x| test(&x.op)).count();
+        assert_eq!(count(|op| matches!(op, OpCode::Case(_))), 0, "{object:?}");
+        assert_eq!(count(|op| matches!(op, OpCode::Select(_))), 1, "{object:?}");
+    }
+    let inputs = exhaustive::<1>()
+        .into_iter()
+        .flat_map(|a| exhaustive::<4>().into_iter().map(move |x| (a == 1, x, !x)));
+    test_kernel_vm_and_verilog_synchronous::<on_bool, _, _, _>(on_bool, inputs)?;
+    let inputs = exhaustive::<4>()
+        .into_iter()
+        .flat_map(|x| [(Some(x), !x), (None, !x)]);
+    test_kernel_vm_and_verilog_synchronous::<on_option, _, _, _>(on_option, inputs)?;
+    Ok(())
+}
+
+#[test]
+fn test_select_between_equal_constants_is_removed() -> miette::Result<()> {
+    #[kernel]
+    fn same(a: bool) -> b4 {
+        if a { b4(3) } else { b4(3) }
+    }
+    #[kernel]
+    fn different(a: bool) -> b4 {
+        if a { b4(3) } else { b4(5) }
+    }
+    let has_select = |object: rhdl::core::rhif::Object| {
+        object.ops.iter().any(|x| matches!(x.op, OpCode::Select(_)))
+    };
+    assert!(!has_select(compile_design_stage1::<same>(
+        CompilationMode::Synchronous
+    )?));
+    assert!(has_select(compile_design_stage1::<different>(
+        CompilationMode::Synchronous
+    )?));
     Ok(())
 }
