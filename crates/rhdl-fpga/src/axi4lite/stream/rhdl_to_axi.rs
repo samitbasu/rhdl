@@ -57,7 +57,7 @@ use rhdl::prelude::*;
 
 use crate::{
     lid::carloni::Carloni,
-    stream::{ready, Ready},
+    stream::{Ready, ready},
 };
 
 #[derive(Clone, Default, Synchronous, SynchronousDQ)]

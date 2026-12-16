@@ -66,7 +66,7 @@ use rhdl::prelude::*;
 
 use crate::stream::ready_cast;
 
-use super::{stream_buffer::StreamBuffer, StreamIO};
+use super::{StreamIO, stream_buffer::StreamBuffer};
 
 #[derive(Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]

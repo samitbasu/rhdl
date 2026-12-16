@@ -69,7 +69,7 @@ use rhdl::prelude::*;
 use crate::{
     core::option::pack,
     lid::carloni::Carloni,
-    stream::{ready, StreamIO},
+    stream::{StreamIO, ready},
 };
 
 #[derive(Clone, Debug, Synchronous, SynchronousDQ)]

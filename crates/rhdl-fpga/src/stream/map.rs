@@ -64,7 +64,7 @@ use rhdl::{
     prelude::*,
 };
 
-use super::{ready_cast, stream_buffer::StreamBuffer, StreamIO};
+use super::{StreamIO, ready_cast, stream_buffer::StreamBuffer};
 
 #[derive(Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]

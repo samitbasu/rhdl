@@ -60,7 +60,7 @@ R<T> |            |     |        |                 +   |       |   Ready<T>
 use badascii_doc::{badascii, badascii_formal};
 use rhdl::prelude::*;
 
-use super::{stream_buffer::StreamBuffer, StreamIO};
+use super::{StreamIO, stream_buffer::StreamBuffer};
 
 #[derive(Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
