@@ -161,7 +161,7 @@ mod tests {
         let desc = uut.descriptor(ScopedName::top())?;
         let hdl = desc.hdl()?;
         let hdl = hdl.modules.pretty();
-        expect_test::expect_file!["testing/read_logic.v"].assert_eq(&hdl);
+        expect_test::expect_file!["testing/read_logic.expect"].assert_eq(&hdl);
         Ok(())
     }
 }

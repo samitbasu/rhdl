@@ -1,0 +1,143 @@
+module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0] o);
+   wire [19:0] od;
+   wire [4:0] d;
+   wire [4:0] q;
+   assign o = od[14:0];
+   top_write_address c0(.clock_reset(clock_reset), .i(d[3:0]), .o(q[3:0]));
+   top_did_write c1(.clock_reset(clock_reset), .i(d[4:4]), .o(q[4:4]));
+   assign d = od[19:15];
+   assign od = kernel_write_logic(clock_reset, i, q);
+   function [19:0] kernel_write_logic(input reg [1:0] arg_0, input reg [12:0] arg_1, input reg [4:0] arg_2);
+         reg [3:0] r0;
+         reg [4:0] r1;
+         reg [3:0] r2;
+         reg [3:0] r3;
+         reg [12:0] r4;
+         reg [0:0] r5;
+         reg [8:0] r6;
+         reg [0:0] r7;
+         reg [7:0] r8;
+         reg [0:0] r9;
+         reg [3:0] r10;
+         reg [11:0] r11;
+         reg [12:0] r12;
+         reg [11:0] r13;
+         // will_write
+         reg [0:0] r14;
+         reg [12:0] r15;
+         // will_write
+         reg [0:0] r16;
+         reg [12:0] r17;
+         // o
+         reg [14:0] r18;
+         reg [0:0] r19;
+         reg [0:0] r20;
+         reg [0:0] r21;
+         // o
+         reg [14:0] r22;
+         reg [0:0] r23;
+         // o
+         reg [14:0] r24;
+         reg [3:0] r25;
+         reg [3:0] r26;
+         reg [3:0] r27;
+         reg [3:0] r28;
+         // d
+         reg [4:0] r29;
+         // d
+         reg [4:0] r30;
+         reg [19:0] r31;
+         reg [1:0] r32;
+         localparam l0 = 4'b0001;
+         localparam l1 = 1'b1;
+         localparam l2 = 1'b1;
+         localparam l3 = 1'b0;
+         localparam l4 = 13'b0000000000000;
+         localparam l5 = 1'b1;
+         localparam l6 = 13'b0000000000000;
+         localparam l7 = 15'bXXXXXXXXXXXXXXX;
+         localparam l8 = 1'b0;
+         localparam l9 = 4'b0001;
+         localparam l10 = 5'bXXXXX;
+         begin
+            r32 = arg_0;
+            r4 = arg_1;
+            r1 = arg_2;
+            r0 = r1[3:0];
+            r2 = r0 + l0;
+            r3 = r4[12:9];
+            r5 = r2 == r3;
+            r6 = r4[8:0];
+            r7 = r6[8:8];
+            r8 = r6[7:0];
+            r9 = ~r5;
+            r10 = r1[3:0];
+            r11 = {r8, r10};
+            r13 = r11[11:0];
+            r12 = {l1, r13};
+            r14 = r9 ? l2 : l3;
+            r15 = r9 ? r12 : l4;
+            case (r7)
+               1'b1 : r16 = r14;
+               default : r16 = l3;
+            endcase
+            case (r7)
+               1'b1 : r17 = r15;
+               default : r17 = l6;
+            endcase
+            r18 = l7;
+            r18[14:2] = r17;
+            r19 = ~r5;
+            r20 = l8;
+            r21 = r20;
+            r21[0:0] = r19;
+            r22 = r18;
+            r22[0:0] = r21;
+            r23 = r1[4:4];
+            r24 = r22;
+            r24[1:1] = r23;
+            r25 = r1[3:0];
+            r26 = r25 + l9;
+            r27 = r1[3:0];
+            r28 = r16 ? r26 : r27;
+            r29 = l10;
+            r29[3:0] = r28;
+            r30 = r29;
+            r30[4:4] = r16;
+            r31 = {r30, r24};
+            kernel_write_logic = r31;
+         end
+   endfunction
+endmodule
+module top_write_address(input wire [1:0] clock_reset, input wire [3:0] i, output reg [3:0] o);
+   wire  clock;
+   wire  reset;
+   assign clock = clock_reset[0];
+   assign reset = clock_reset[1];
+   initial begin
+      o = 4'b0000;
+   end
+   always @(posedge clock) begin
+      if (reset) begin
+         o <= 4'b0000;
+      end else begin
+         o <= i;
+      end
+   end
+endmodule
+module top_did_write(input wire [1:0] clock_reset, input wire [0:0] i, output reg [0:0] o);
+   wire  clock;
+   wire  reset;
+   assign clock = clock_reset[0];
+   assign reset = clock_reset[1];
+   initial begin
+      o = 1'b0;
+   end
+   always @(posedge clock) begin
+      if (reset) begin
+         o <= 1'b0;
+      end else begin
+         o <= i;
+      end
+   end
+endmodule

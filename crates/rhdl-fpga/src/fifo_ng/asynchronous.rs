@@ -163,3 +163,64 @@ where
     o.data = signal(q.read_logic.val().data_out);
     (o, d)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::stream::ready;
+
+    type Uut = AsyncFIFO<Bits<8>, Red, Blue, 4>;
+
+    const COUNT: u128 = 12;
+
+    fn fill_then_drain(
+        read_period: u64,
+    ) -> impl Iterator<Item = TimedSample<In<Bits<8>, Red, Blue>>> + Clone {
+        let write = (0..COUNT)
+            .map(|x| Some(b8(x)))
+            .chain(std::iter::repeat_n(None, 200))
+            .with_reset(1)
+            .clock_pos_edge(100);
+        let read = std::iter::repeat_n(false, 20)
+            .chain(std::iter::repeat_n(true, 40))
+            .with_reset(1)
+            .clock_pos_edge(read_period);
+        write.merge_map(read, |w, r| In {
+            data: signal(w.1),
+            ready: signal(ready::<b8>(r.1)),
+            cr_w: signal(w.0),
+            cr_r: signal(r.0),
+        })
+    }
+
+    #[test]
+    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
+    fn test_data_arrives_complete_and_in_order() -> miette::Result<()> {
+        for read_period in [38, 74, 100, 126, 250] {
+            let uut = Uut::default();
+            let received = uut
+                .run(fill_then_drain(read_period))?
+                .sample_at_neg_edge(|x| x.input.cr_r.val().clock)
+                .filter(|x| x.input.ready.val().raw)
+                .filter_map(|x| x.output.data.val())
+                .collect::<Vec<_>>();
+            assert_eq!(
+                received,
+                (0..COUNT).map(b8).collect::<Vec<_>>(),
+                "read clock period {read_period}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "the netlist builder rejects circuits that contain PhantomData"]
+    fn test_verilog_matches_simulation() -> miette::Result<()> {
+        let uut = Uut::default();
+        let test_bench = uut.run(fill_then_drain(74))?.collect::<TestBench<_, _>>();
+        let options = TestBenchOptions::default().skip(10);
+        test_bench.rtl(&uut, &options)?.run_iverilog()?;
+        test_bench.ntl(&uut, &options)?.run_iverilog()?;
+        Ok(())
+    }
+}

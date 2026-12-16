@@ -64,3 +64,15 @@ pub fn staller<T: Digital>(_cr: ClockReset, i: StreamIO<T, T>, q: Q<T>) -> (Stre
     o.data = if !is_sleeping { q.buffer.data } else { None };
     (o, d)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_no_combinatorial_paths() -> miette::Result<()> {
+        let uut = Staller::<Bits<8>>::new(0.5, 3);
+        drc::no_combinatorial_paths(&uut)?;
+        Ok(())
+    }
+}
