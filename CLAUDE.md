@@ -138,3 +138,78 @@ copying this file elsewhere.
 - **A change that touches the UI or UX is tried by the user before its PR
   is approved.** Put the build up where they can reach it and say so on the PR;
   passing tests and screenshots do not stand in for their own hands on it.
+
+---
+
+# Project notes: RHDL
+
+A hardware description language that is a subset of Rust. A design is written
+as Rust types plus `#[kernel]` functions; RHDL simulates it natively, compiles
+it to Verilog, and checks that the two agree. The repository is public.
+
+## The crates
+
+| Crate | Owns |
+|---|---|
+| `rhdl` | the facade users depend on: the prelude, and most compiler tests (`tests/`) |
+| `rhdl-bits` | `Bits<N>`, `SignedBits<N>` and the dynamic-width types |
+| `rhdl-core` | the compiler, the circuit traits, simulation, test benches, tracing |
+| `rhdl-macro`, `rhdl-macro-core` | the proc macros, and the testable code behind them |
+| `rhdl-fpga` | the core library: DFFs, RAMs, FIFOs, streams, pipes, AXI4-Lite, clock-domain crossing |
+| `rhdl-vlog` | the Verilog AST that all generated Verilog goes through |
+| `rhdl-toolchains`, `rhdl-bsp` | vendor tool flows, and board support |
+| `rhdl-span`, `rhdl-trace-type`, `rhdl-surfer-plugin` | source spans, the trace type format, the Surfer waveform plugin |
+| `doc/book`, `doc/mdbook-rhdl` | the book, and its mdbook preprocessor |
+
+## The compiler pipeline
+
+Everything here is in `crates/rhdl-core/src`.
+
+```
+Rust source -> AST -> MIR -> type inference -> RHIF   (compiler/stage1.rs)
+            -> RTL -> Verilog                         (compiler/stage2.rs)
+               RTL -> NTL                             (compiler/stage3.rs)
+```
+
+- **RHIF** still has structs, enums and field paths. **RTL** is flat bit
+  vectors with bit ranges. **NTL** is a netlist with one node per bit.
+- Each stage runs its passes in a loop until nothing changes. A simplification
+  belongs in a pass, not in whatever consumes the result.
+- The NTL finds logic loops whenever a circuit's descriptor is built. It also
+  backs `drc::no_combinatorial_paths`, which runs only when a test calls it
+  and takes only synchronous circuits.
+- Compiler errors are miette reports that point at the user's source. Keep the
+  source location when a pass rewrites an op.
+
+## Writing hardware
+
+- A circuit is a struct whose fields are its subcircuits. Its kernel maps the
+  inputs and `q` (the subcircuits' outputs) to the outputs and `d` (their
+  inputs). State lives in subcircuits such as `DFF`, never in the kernel.
+- Kernels are limited to the supported subset of Rust: no references and no
+  closures. The practices above on `bool`, floats and `Duration` apply to host
+  code. In a kernel, `bool` is the type of a condition and is fine as a signal.
+- A change to a core's latency, or a new path from an input to an output with no
+  register between, is a behavior change. Call it out.
+- A new core comes with tests that: simulate it; run the generated Verilog
+  against the same trace in Icarus (`run_iverilog`); and check for
+  combinatorial paths, unless it is combinatorial by design.
+
+## Working in the repository
+
+- `iverilog` must be on the `PATH` for the co-simulation tests.
+- Test one crate with `cargo test -p rhdl-fpga`, the book's examples with
+  `cargo test -p code`.
+- **Never run ignored tests wholesale** (`--ignored`, `--include-ignored`). Some
+  build a bitstream and flash the attached FPGA. Run one by name, after
+  reading it.
+- Snapshots use `expect_test`. `UPDATE_EXPECT=1` rewrites them; read the diff.
+- Snapshot files end in `.expect`. `.gitignore` drops every `*.v` and `*.vcd`,
+  so a snapshot with one of those names is silently never committed.
+- No absolute paths in anything checked in. About 54 `.expect` files still hold
+  `/Users/samitbasu/...`, so roughly 40 tests fail on any other machine. Those
+  are known failures: compare with `main` before blaming a change.
+- The book's code samples are included from `doc/book/src/code`, which is
+  compiled and tested. Change the code there, not in the chapter.
+- `rhdl/`, `rhdl-bsp/` and `rhdl-x/` at the top level are untracked leftovers. The
+  crates are under `crates/`.
