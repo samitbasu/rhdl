@@ -19,7 +19,9 @@ Essentially, assuming:
 
 - You have some thing `i` which implements `IntoIterator`, with an `Item = TimedSample<I>` where `I` is the circuit input type.
 - You have a circuit `x` with input type `I` and output type `O`.
-- Calling `x.run(i)` will yield a new iterator that yields items of type `TracedSample<I,O>`.
+- Calling `x.run(i)` will return a `Result`, holding a new iterator that yields items of type `TracedSample<I,O>`.
+
+Before it simulates anything, `run` compiles the circuit and checks it for logic loops.  If the circuit does not compile, or contains a loop, you get the error instead of a simulation.  That is why the examples call `x.run(i)?`.
 
 In practical terms, this means that if you can generate a sequence of timed input samples of type `I`, then the `x.run()` method will transform these into a sequence of traced samples of type `TracedSample<I,O>`, which is quite handy for testing.  To use this, you need to `use` the extension trait, `RunCircuitExt`, which is included in the prelude.
 
@@ -47,7 +49,9 @@ and provides a `.run` method for any `impl Synchronous`.
 
 - You have some thing `i` which implements `IntoIterator`, with an `Item = TimedSample<(ClockReset, I)>` where `I` is the circuit input type.  Clock and reset information are contained in the `ClockReset` part of the tuple.
 - You have a synchronous circuit `x` with input type `I` and output type `O`.
-- Calling `x.run(i)` will yield a new iterator that yields items of type `TracedSample<(ClockReset,I),O>`.
+- Calling `x.run(i)` will return a `Result`, holding a new iterator that yields items of type `TracedSample<(ClockReset,I),O>`.
+
+If your test fixture contains parts that exist only for simulation, they cannot be compiled to hardware, and `run` will return an error.  In that case, use `x.run_unchecked(i)`, which skips the checks and returns the iterator directly.
 
 In practical terms, this means that if you can generate a sequence of timed input samples of type `(ClockReset, I)`, then the `x.run()` method will transform these into a sequence of traced samples of type `TracedSample<(ClockReset, I),O>`.
 

@@ -46,7 +46,7 @@ Next, we need to add the derive macro to turn this into a `Synchronous` circuit.
 {{#rustdoc_include ../code/src/blinky.rs:step-2}}
 ```
 
-The `Sycnhronous` derive macro is similar to the `Circuit` derive macro we have seen before, but differs in a few important ways:
+The `Synchronous` derive macro is similar to the `Circuit` derive macro we have seen before, but differs in a few important ways:
 
 - The `Synchronous` trait will automatically inject the `ClockReset` signal into the circuit kernel and into each of the subcomponents.  
 - As a result, the `Kernel` signature for a `Synchronous` circuit includes the `ClockReset` signal as the first argument.  More on that a bit later.

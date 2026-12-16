@@ -130,3 +130,6 @@
 	- [Testing the One Counter](ones_counter/testing.md)
 	- [Hardware Testing](ones_counter/hardware.md)
 	- [Timing Estimation](ones_counter/timing.md)
+- [Blinky](blinky/summary.md)
+	- [The Plan](blinky/the_plan.md)
+	- [The Counter](blinky/the_counter.md)

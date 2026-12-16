@@ -453,6 +453,10 @@ pub mod synchronous_sim {
 pub mod run_synch_ext {
     use rhdl::{core::trace::trace_sample::TracedSample, prelude::*};
 
+    fn run_synchronous<T: Synchronous, I>(_uut: &T, _inputs: I) -> RunSynchronous<'_, T, I, T::S> {
+        todo!()
+    }
+
     pub struct RunSynchronous<'a, T, I, S> {
         pub uut: &'a T,
         pub inputs: I,
@@ -477,11 +481,14 @@ pub mod run_synch_ext {
 
     /// Extension trait to provide a `run` method on synchronous circuits.
     pub trait RunSynchronousExt<I>: Synchronous + Sized {
-        /// Runs the circuit with the given iterator of timed inputs.
+        /// Checks the circuit, then runs it with the given iterator of timed inputs.
         fn run(
             &self,
             iter: I,
-        ) -> RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>
+        ) -> Result<
+            RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>,
+            RHDLError,
+        >
         where
             I: IntoIterator;
     }
@@ -497,10 +504,13 @@ pub mod run_synch_ext {
     {
         fn run(
             &self,
-            _iter: I,
-        ) -> RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>
-        {
-            todo!()
+            iter: I,
+        ) -> Result<
+            RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>,
+            RHDLError,
+        > {
+            self.descriptor(ScopedName::top())?;
+            Ok(run_synchronous(self, iter.into_iter()))
         }
     }
 
