@@ -6,6 +6,26 @@ use crate::ntl::spec::*;
 
 pub struct LowerCase;
 
+fn remove_case_with_equal_branches(op: &mut OpCode) {
+    let OpCode::Case(case) = &op else {
+        return;
+    };
+    if case.entries.is_empty() {
+        return;
+    }
+    let Some(first_guy) = case.entries.first() else {
+        return;
+    };
+    if !case.entries.iter().all(|entry| entry.1 == first_guy.1) {
+        return;
+    }
+    // We have a case where all branches return the same value.
+    *op = OpCode::Assign(Assign {
+        lhs: case.lhs,
+        rhs: first_guy.1,
+    })
+}
+
 fn lower_case(op: &mut OpCode) {
     let OpCode::Case(case) = op else { return };
     if case.entries.len() != 2 {
@@ -64,6 +84,7 @@ impl Pass for LowerCase {
     fn run(mut input: Object) -> Result<Object, RHDLError> {
         input.ops.iter_mut().for_each(|lop| {
             lower_case(&mut lop.op);
+            remove_case_with_equal_branches(&mut lop.op);
         });
         Ok(input)
     }
