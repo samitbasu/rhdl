@@ -160,6 +160,7 @@ it to Verilog, and checks that the two agree. The repository is public.
 | `rhdl-toolchains`, `rhdl-bsp` | vendor tool flows, and board support |
 | `rhdl-span`, `rhdl-trace-type`, `rhdl-surfer-plugin` | source spans, the trace type format, the Surfer waveform plugin |
 | `doc/book`, `doc/mdbook-rhdl` | the book, and its mdbook preprocessor |
+| `xtask` | development tasks, run as `cargo xtask <task>`; arguments use `clap`, commands run through `duct` |
 
 ## The compiler pipeline
 
@@ -209,6 +210,10 @@ Rust source -> AST -> MIR -> type inference -> RHIF   (compiler/stage1.rs)
 - No absolute paths in anything checked in. Error reports name the source file,
   so a test that snapshots one replaces the repository root with `<repo>`, as
   `miette_report` in `crates/rhdl/tests/common/mod.rs` does.
+- Build the book with `cargo xtask book build`. It needs `zsh` and the mdbook
+  plugins named in `doc/book/book.toml`. Command output is cached in
+  `doc/book/db`; after `cargo xtask book clean`, the next build reruns every
+  command, including the ones that flash an FPGA.
 - The book's code samples are included from `doc/book/src/code`, which is
   compiled and tested. Change the code there, not in the chapter.
 - `rhdl/`, `rhdl-bsp/` and `rhdl-x/` at the top level are untracked leftovers. The
