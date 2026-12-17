@@ -206,9 +206,9 @@ Rust source -> AST -> MIR -> type inference -> RHIF   (compiler/stage1.rs)
 - Snapshots use `expect_test`. `UPDATE_EXPECT=1` rewrites them; read the diff.
 - Snapshot files end in `.expect`. `.gitignore` drops every `*.v` and `*.vcd`,
   so a snapshot with one of those names is silently never committed.
-- No absolute paths in anything checked in. About 54 `.expect` files still hold
-  `/Users/samitbasu/...`, so roughly 40 tests fail on any other machine. Those
-  are known failures: compare with `main` before blaming a change.
+- No absolute paths in anything checked in. Error reports name the source file,
+  so a test that snapshots one replaces the repository root with `<repo>`, as
+  `miette_report` in `crates/rhdl/tests/common/mod.rs` does.
 - The book's code samples are included from `doc/book/src/code`, which is
   compiled and tested. Change the code there, not in the chapter.
 - `rhdl/`, `rhdl-bsp/` and `rhdl-x/` at the top level are untracked leftovers. The

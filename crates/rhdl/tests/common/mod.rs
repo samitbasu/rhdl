@@ -84,5 +84,6 @@ pub fn miette_report(err: RHDLError) -> String {
         miette::GraphicalReportHandler::new_themed(miette::GraphicalTheme::unicode_nocolor());
     let mut msg = String::new();
     handler.render_report(&mut msg, &err).unwrap();
-    msg
+    let repo = std::fs::canonicalize(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap();
+    msg.replace(repo.to_str().unwrap(), "<repo>")
 }
