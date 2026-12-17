@@ -10,9 +10,6 @@ fn remove_case_with_equal_branches(op: &mut OpCode) {
     let OpCode::Case(case) = &op else {
         return;
     };
-    if case.entries.is_empty() {
-        return;
-    }
     let Some(first_guy) = case.entries.first() else {
         return;
     };
