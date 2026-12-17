@@ -87,7 +87,7 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
                     Some(&mut space),
                 ) {
                     let path = petgraph::algo::all_simple_paths::<Vec<_>, _, RandomState>(
-                        &dep.graph, input_node, op_node, 1, None,
+                        &dep.graph, input_node, op_node, 0, None,
                     )
                     .next()
                     .unwrap();
