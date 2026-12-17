@@ -5,10 +5,9 @@ use rhdl::prelude::*;
 
 use crate::core::{constant, dff, option::unpack, slice::lsbs};
 
+/// The core that provides the FIFO drainer
 #[derive(Clone, Debug, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-
-/// The core that provides the FIFO drainer
 pub struct FIFODrainer<const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,

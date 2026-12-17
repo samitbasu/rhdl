@@ -399,6 +399,7 @@ pub mod circuit_sim {
     // ANCHOR_END: test_sim_ext
 }
 
+#[cfg(test)]
 pub mod synchronous_sim {
     use rhdl::prelude::*;
 

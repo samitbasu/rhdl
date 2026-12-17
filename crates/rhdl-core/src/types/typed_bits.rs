@@ -309,8 +309,8 @@ impl TypedBits {
             }
         };
         let mut ret: u64 = 0;
-        for ndx in 0..64 {
-            ret |= (tb64.bits[ndx] as u64) << ndx;
+        for (ndx, bit) in tb64.bits.iter().enumerate() {
+            ret |= (*bit as u64) << ndx;
         }
         Ok(ret as i64)
     }

@@ -589,6 +589,7 @@ fn test_two_way_match_becomes_select() -> miette::Result<()> {
 #[test]
 fn test_select_between_equal_constants_is_removed() -> miette::Result<()> {
     #[kernel]
+    #[allow(clippy::if_same_then_else)]
     fn same(a: bool) -> b4 {
         if a { b4(3) } else { b4(3) }
     }

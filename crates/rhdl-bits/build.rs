@@ -22,7 +22,7 @@ impl std::fmt::Display for TestThing {
             "{}",
             match self {
                 TestThing::UnsignedLiteral(x) => format!("{x}_u128"),
-                TestThing::SignedLiteral(x) => format!("({x} as i128)"),
+                TestThing::SignedLiteral(x) => format!("({x}_i128)"),
                 TestThing::FixedBits(n, x) => format!("b{n}({x})"),
                 TestThing::FixedSignedBits(n, x) => format!("s{n}({x})"),
                 TestThing::DynBits(n, x) => format!("b{n}({x}).dyn_bits()"),

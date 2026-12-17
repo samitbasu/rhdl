@@ -188,6 +188,7 @@ pub trait RunSynchronousFeedbackExt {
     /// The circuit's descriptor is built first, so a circuit that does not compile,
     /// or that contains a logic loop, is an error.
     /// See the [book] for an example of its use.
+    #[allow(clippy::type_complexity)]
     fn run_fn<F>(
         &self,
         input_fn: F,
