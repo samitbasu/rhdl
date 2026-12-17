@@ -201,6 +201,8 @@ Rust source -> AST -> MIR -> type inference -> RHIF   (compiler/stage1.rs)
 - `iverilog` must be on the `PATH` for the co-simulation tests.
 - Test one crate with `cargo test -p rhdl-fpga`, the book's examples with
   `cargo test -p code`.
+- `cargo xtask ci` runs what CI runs: rustfmt, clippy with warnings denied,
+  the nextest suite and the doctests. It needs `cargo-nextest`.
 - **Never run ignored tests wholesale** (`--ignored`, `--include-ignored`). Some
   build a bitstream and flash the attached FPGA. Run one by name, after
   reading it.
