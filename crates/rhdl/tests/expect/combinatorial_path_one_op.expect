@@ -1,0 +1,8 @@
+  × RHDL Combinatorial Path
+    ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:23:10]
+ 22 │     pub fn kernel(_cr: ClockReset, i: b4, _q: ()) -> (b4, ()) {
+ 23 │         (!i, ())
+    ·          ──
+ 24 │     }
+    ╰────
+  help: This is a combinatorial pathway between an input and an output

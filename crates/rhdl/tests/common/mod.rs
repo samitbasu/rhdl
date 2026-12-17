@@ -80,9 +80,14 @@ pub fn red<T: Digital>(x: T) -> Signal<T, Red> {
 }
 
 pub fn miette_report(err: RHDLError) -> String {
+    diagnostic_report(&err)
+}
+
+pub fn diagnostic_report(diagnostic: &dyn miette::Diagnostic) -> String {
     let handler =
         miette::GraphicalReportHandler::new_themed(miette::GraphicalTheme::unicode_nocolor());
     let mut msg = String::new();
-    handler.render_report(&mut msg, &err).unwrap();
-    msg
+    handler.render_report(&mut msg, diagnostic).unwrap();
+    let repo = std::fs::canonicalize(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap();
+    msg.replace(repo.to_str().unwrap(), "<repo>")
 }

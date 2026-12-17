@@ -1,7 +1,7 @@
 //! Extension trait and types to provide for iterator-based open loop testing of
 //! asynchronous circuits.
 use crate::{
-    Circuit, CircuitIO, TimedSample,
+    Circuit, CircuitIO, RHDLError, ScopedName, TimedSample,
     trace::{
         page::{set_trace_page, take_trace_page},
         session::Session,
@@ -88,8 +88,13 @@ where
 
 /// Extension trait to provide a `run` method on asynchronous circuits.
 pub trait RunExt<I>: Circuit + Sized {
-    /// Runs the circuit with the given iterator of timed inputs.
-    fn run(&self, iter: I) -> Run<'_, Self, <I as IntoIterator>::IntoIter, <Self as Circuit>::S>
+    /// Runs the circuit with the given iterator of timed inputs.  The circuit's
+    /// descriptor is built first, so a circuit that does not compile, or that
+    /// contains a logic loop, is an error.
+    fn run(
+        &self,
+        iter: I,
+    ) -> Result<Run<'_, Self, <I as IntoIterator>::IntoIter, <Self as Circuit>::S>, RHDLError>
     where
         I: IntoIterator;
 }
@@ -99,7 +104,11 @@ where
     T: Circuit,
     I: IntoIterator<Item = TimedSample<<T as CircuitIO>::I>>,
 {
-    fn run(&self, iter: I) -> Run<'_, Self, <I as IntoIterator>::IntoIter, <Self as Circuit>::S> {
-        run(self, iter.into_iter())
+    fn run(
+        &self,
+        iter: I,
+    ) -> Result<Run<'_, Self, <I as IntoIterator>::IntoIter, <Self as Circuit>::S>, RHDLError> {
+        self.descriptor(ScopedName::top())?;
+        Ok(run(self, iter.into_iter()))
     }
 }

@@ -4,16 +4,10 @@ all:
 	just serve
 
 clean:
-	just plugin
-	rm -rf db/*.json
+	cargo xtask book clean
 
 build:
-	just plugin
-	mdbook build
+	cargo xtask book build
 
 serve:
-	just plugin
-	RUST_LOG=info mdbook serve --watcher native
-
-plugin:
-	cd ../mdbook-rhdl && cargo build --release
+	cargo xtask book serve

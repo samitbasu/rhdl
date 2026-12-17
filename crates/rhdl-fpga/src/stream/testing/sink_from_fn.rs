@@ -11,7 +11,7 @@ use rhdl::{
     prelude::*,
 };
 
-use crate::stream::{ready, Ready};
+use crate::stream::{Ready, ready};
 
 #[derive(Clone)]
 /// The [SinkFromFn] core

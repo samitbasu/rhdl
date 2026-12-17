@@ -12,6 +12,7 @@ members = [
     "crates/rhdl-toolchains",
     "crates/rhdl-trace-type",
     "crates/rhdl-vlog",
+    "crates/xtask",
     "doc/book/src/code",
     "doc/mdbook-rhdl",
 ]

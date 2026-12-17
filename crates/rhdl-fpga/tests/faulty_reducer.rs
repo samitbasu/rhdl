@@ -131,6 +131,8 @@ fn test_no_combinatorial_paths() -> miette::Result<()> {
         miette::GraphicalReportHandler::new_themed(miette::GraphicalTheme::unicode_nocolor());
     let mut msg = String::new();
     handler.render_report(&mut msg, err.as_ref()).unwrap();
+    let repo = std::fs::canonicalize(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap();
+    let msg = msg.replace(repo.to_str().unwrap(), "<repo>");
     expect_test::expect_file!["faulty_reducer_no_combinatorial_paths.expect"].assert_eq(&msg);
     Ok(())
 }

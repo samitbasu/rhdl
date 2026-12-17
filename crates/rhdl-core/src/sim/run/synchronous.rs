@@ -1,7 +1,7 @@
 //! Extension trait and types to provide for iterator-based open loop testing of
 //! synchronous circuits.
 use crate::{
-    ClockReset, Synchronous, SynchronousIO, TimedSample, trace,
+    ClockReset, RHDLError, ScopedName, Synchronous, SynchronousIO, TimedSample, trace,
     trace::{
         page::{set_trace_page, take_trace_page},
         session::Session,
@@ -83,8 +83,22 @@ where
 
 /// Extension trait to provide a `run` method on synchronous circuits.
 pub trait RunSynchronousExt<I>: Synchronous + Sized {
-    /// Runs the circuit with the given iterator of timed inputs.
+    /// Runs the circuit with the given iterator of timed inputs.  The circuit's
+    /// descriptor is built first, so a circuit that does not compile, or that
+    /// contains a logic loop, is an error.
     fn run(
+        &self,
+        iter: I,
+    ) -> Result<
+        RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>,
+        RHDLError,
+    >
+    where
+        I: IntoIterator;
+    /// Runs the circuit without building its descriptor, and so without the
+    /// checks made by [RunSynchronousExt::run].  Use this for test fixtures with
+    /// simulation-only parts, which have no descriptor.
+    fn run_unchecked(
         &self,
         iter: I,
     ) -> RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>
@@ -98,6 +112,16 @@ where
     I: IntoIterator<Item = TimedSample<(ClockReset, <T as SynchronousIO>::I)>>,
 {
     fn run(
+        &self,
+        iter: I,
+    ) -> Result<
+        RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S>,
+        RHDLError,
+    > {
+        self.descriptor(ScopedName::top())?;
+        Ok(self.run_unchecked(iter))
+    }
+    fn run_unchecked(
         &self,
         iter: I,
     ) -> RunSynchronous<'_, Self, <I as IntoIterator>::IntoIter, <Self as Synchronous>::S> {

@@ -22,7 +22,7 @@ mod tests {
         let uut = CrossCounter::<Red, Blue, 4>::default();
         // Simulate the crosser, and collect into a VCD
         let vcd = uut
-            .run(inputs)
+            .run(inputs)?
             .take_while(|x| x.time < 1000)
             .collect::<Vcd>();
         Ok(vcd)
