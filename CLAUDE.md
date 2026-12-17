@@ -205,7 +205,8 @@ Rust source -> AST -> MIR -> type inference -> RHIF   (compiler/stage1.rs)
   build a bitstream and flash the attached FPGA. Run one by name, after
   reading it.
 - Snapshots use `expect_test`. `UPDATE_EXPECT=1` rewrites them; read the diff.
-- Snapshot files end in `.expect`. `.gitignore` drops every `*.v` and `*.vcd`,
+- Snapshot files end in `.expect`. `.gitignore` drops every `*.v`, `*.vcd`,
+  `*.vcd.rhdl`, `*.dot`, `*.rhif`, `*.log` and JSON at the top of a crate,
   so a snapshot with one of those names is silently never committed.
 - No absolute paths in anything checked in. Error reports name the source file,
   so a test that snapshots one replaces the repository root with `<repo>`, as
