@@ -195,6 +195,55 @@ fn test_derive_enum_alignment_lsb() {
     assert_eq!(kind, Kind::make_bits(2));
 }
 
+// The derive takes the max of the variants' widths with `const_max!`, one
+// argument per variant. When that expansion grew exponentially, an enum this
+// size never finished compiling, so this test guards build time as well.
+#[test]
+fn test_derive_enum_with_many_variants() {
+    use rhdl::bits::alias::*;
+
+    #[derive(PartialEq, Debug, Default, Clone, Copy, Digital)]
+    enum Test {
+        #[default]
+        V0,
+        V1(b1),
+        V2(b2),
+        V3(b3),
+        V4(b4),
+        V5(b5),
+        V6(b6),
+        V7(b7),
+        V8(b8),
+        V9(b9),
+        V10(b10),
+        V11(b11),
+        V12(b12),
+        V13(b13),
+        V14(b14),
+        V15(b15),
+        V16(b16),
+        V17(b17),
+        V18(b18),
+        V19(b19),
+        V20(b20),
+        V21(b21),
+        V22(b22),
+        V23(b23),
+        V24(b24),
+        V25(b25),
+        V26(b26),
+        V27(b27),
+        V28(b28),
+        V29(b29),
+        V30(b30),
+        V31(b1),
+    }
+
+    let (range, _) = bit_range(Test::static_kind(), &Path::default().discriminant()).unwrap();
+    assert_eq!(range.len(), 5);
+    assert_eq!(Test::BITS, 5 + 30);
+}
+
 #[test]
 fn test_derive_generic_struct() {
     #[derive(Copy, Clone, PartialEq, Digital)]
