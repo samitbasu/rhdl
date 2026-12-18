@@ -1,6 +1,7 @@
 use clap::{Parser, Subcommand};
 
 mod book;
+mod ci;
 
 /// Development tasks for RHDL
 #[derive(Parser)]
@@ -15,11 +16,14 @@ enum Task {
     /// Build, serve or clean the book in doc/book
     #[command(subcommand)]
     Book(book::Book),
+    /// Check formatting, run clippy, and run the tests and doctests, as CI does
+    Ci,
 }
 
 fn main() -> anyhow::Result<()> {
     match Cli::parse().task {
         Task::Book(task) => task.run(),
+        Task::Ci => ci::run(),
     }
 }
 

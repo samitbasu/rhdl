@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-rhdl-fpga = { path = "../rhdl-fpga" }
 camino = "1.1.9"
 expect-test = "1.5.1"
 rhdl = { path = "../rhdl" }
@@ -16,3 +15,4 @@ miette = "7.6.0"
 
 [dev-dependencies]
 rhdl-toolchains = { path = "../rhdl-toolchains" }
+rhdl-fpga = { path = "../rhdl-fpga" }

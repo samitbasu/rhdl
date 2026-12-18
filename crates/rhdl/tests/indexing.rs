@@ -135,10 +135,10 @@ fn test_3d_array_dynamic_indexing() -> miette::Result<()> {
 
     fn rand_volume_bits() -> VolumeBits {
         let mut ret = VolumeBits::default();
-        for i in 0..8 {
-            for j in 0..8 {
-                for k in 0..8 {
-                    ret.data[i][j][k] = rand_bits();
+        for plane in &mut ret.data {
+            for row in plane {
+                for bit in row {
+                    *bit = rand_bits();
                 }
             }
         }

@@ -66,13 +66,10 @@ where
 
     fn next(&mut self) -> Option<TracedSample<S, U>> {
         if !self.initialized {
-            if let Some(sample) = self.iter.next() {
-                (self.clk, self.prev_val) = (self.func)(&sample);
-                self.initialized = true;
-                return Some(sample);
-            } else {
-                return None;
-            }
+            let sample = self.iter.next()?;
+            (self.clk, self.prev_val) = (self.func)(&sample);
+            self.initialized = true;
+            return Some(sample);
         }
         if let Some(sample) = self.iter.next() {
             let (clk, value) = (self.func)(&sample);

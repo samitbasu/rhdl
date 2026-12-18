@@ -61,17 +61,13 @@ where
 
     fn next(&mut self) -> Option<S::Item> {
         loop {
-            match self.stream.next() {
-                None => return None,
-                Some(sample) => {
-                    let clock = (self.clock_fn)(&sample);
-                    if !clock.raw() && self.clock.raw() && self.last.is_some() {
-                        return self.last.take();
-                    }
-                    self.last = Some(sample);
-                    self.clock = clock;
-                }
+            let sample = self.stream.next()?;
+            let clock = (self.clock_fn)(&sample);
+            if !clock.raw() && self.clock.raw() && self.last.is_some() {
+                return self.last.take();
             }
+            self.last = Some(sample);
+            self.clock = clock;
         }
     }
 }

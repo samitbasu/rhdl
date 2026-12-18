@@ -38,10 +38,9 @@ use crate::{
     rng::xorshift::XorShift,
 };
 
+/// The FIFO Filler core
 #[derive(Clone, Debug, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-
-/// The FIFO Filler core
 pub struct FIFOFiller<const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
