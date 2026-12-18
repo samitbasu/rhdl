@@ -27,9 +27,9 @@ jobs:
 
       - uses: taiki-e/install-action@nextest
 
-      - name: Install Icarus Verilog
+      - name: Install Icarus Verilog, yosys and nextpnr
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog
+          sudo apt-get install -y iverilog yosys nextpnr-ice40
 
       - run: cargo xtask ci
