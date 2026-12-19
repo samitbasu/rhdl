@@ -1911,7 +1911,6 @@ dependencies = [
  "clap",
  "env_logger",
  "expect-test",
- "heck",
  "log",
  "md5",
  "mdbook",

@@ -32,4 +32,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y iverilog yosys nextpnr-ice40
 
+      # Before any cargo build, which would quietly rewrite a stale lock file
+      - name: Check Cargo.lock is up to date
+        run: cargo metadata --locked --format-version 1 > /dev/null
+
       - run: cargo xtask ci
