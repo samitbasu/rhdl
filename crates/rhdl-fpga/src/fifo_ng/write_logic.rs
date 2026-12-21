@@ -73,7 +73,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The inputs to the [FIFOWriteCore]
+/// The inputs to the [`FIFOWriteCore`]
 pub struct In<T: Digital, const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
@@ -85,7 +85,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The outputs from the [FIFOWriteCore]
+/// The outputs from the [`FIFOWriteCore`]
 pub struct Out<T, const N: usize>
 where
     T: Digital,
@@ -110,7 +110,7 @@ where
 }
 
 #[kernel]
-/// Kernel for the [FIFOWriteCore]
+/// Kernel for the [`FIFOWriteCore`]
 pub fn write_logic<T, const N: usize>(
     _cr: ClockReset,
     i: In<T, N>,

@@ -7,6 +7,7 @@ pub fn remap_operands<F: FnMut(Operand) -> Operand>(mut op: OpCode, mut f: F) ->
     op
 }
 
+#[must_use]
 pub fn rename_read_operands(op: OpCode, old: Operand, new: Operand) -> OpCode {
     remap_operands(op, |op| if op == old { new } else { op })
 }

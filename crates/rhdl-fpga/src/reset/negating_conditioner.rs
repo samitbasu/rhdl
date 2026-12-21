@@ -3,7 +3,7 @@
 //! It's fairly frequent that you need to couple an
 //! asynchronous (active-low) reset into RHDL, which uses
 //! a synchronous active-high reset.  This core combines
-//! the [ResetNegation] core with the [ResetConditioner]
+//! the [`ResetNegation`] core with the [`ResetConditioner`]
 //! to provide a simple way to generate a synchronous
 //! clock and [Reset] signal from an asynchronous
 //! [ResetN] input.
@@ -37,7 +37,7 @@
 use rhdl::prelude::*;
 
 #[derive(Debug, Clone, Default, Circuit, CircuitDQ)]
-/// The [NegatingConditioner] core. The reset
+/// The [`NegatingConditioner`] core. The reset
 /// comes from some domain `W`, and is crossed (and
 /// inverted) into domain `R`.
 pub struct NegatingConditioner<W: Domain, R: Domain> {
@@ -46,7 +46,7 @@ pub struct NegatingConditioner<W: Domain, R: Domain> {
 }
 
 #[derive(PartialEq, Digital, Copy, Timed, Clone)]
-/// Inputs for the [NegatingConditioner].
+/// Inputs for the [`NegatingConditioner`].
 pub struct In<W: Domain, R: Domain> {
     /// The active-low reset signal
     pub reset_n: Signal<ResetN, W>,

@@ -144,7 +144,7 @@ fn execute_block(ops: &[LocatedOpCode], state: &mut VMState) -> Result<()> {
                     .collect::<Result<Vec<_>>>()?;
                 let combined = result
                     .iter()
-                    .flat_map(|x| x.bits())
+                    .flat_map(super::super::types::bit_string::BitString::bits)
                     .copied()
                     .collect::<Vec<BitX>>();
                 if state.obj.kind(*lhs).is_signed() {

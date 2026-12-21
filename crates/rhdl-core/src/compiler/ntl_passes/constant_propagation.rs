@@ -82,14 +82,14 @@ fn compute_unary(
             lop.push(LocatedOpCode {
                 op: assign(lhs, res),
                 loc: source,
-            })
+            });
         }
         return;
     }
     lop.push(LocatedOpCode {
         op: OpCode::Unary(unary_op),
         loc: source,
-    })
+    });
 }
 
 fn compute_vector(
@@ -122,7 +122,7 @@ fn compute_vector(
                     lop.push(LocatedOpCode {
                         op: assign(lhs, rhs),
                         loc: source,
-                    })
+                    });
                 }
             } else {
                 lop.push(LocatedOpCode {

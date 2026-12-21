@@ -13,6 +13,7 @@ use crate::bitx::{BitX, bitx_vec};
 
 /// Convert a vector of `BitX` to a `BigInt`, interpreting the bits as a signed integer
 /// in two's complement representation. Returns `None` if any bit is `X`.
+#[must_use]
 pub fn to_bigint(bits: &[BitX]) -> Option<BigInt> {
     let bits = bits
         .iter()
@@ -35,6 +36,7 @@ pub fn to_bigint(bits: &[BitX]) -> Option<BigInt> {
 
 /// Convert a `BigInt` to a vector of `BitX` with the specified length,
 /// interpreting the integer in two's complement representation.
+#[must_use]
 pub fn from_bigint(bi: &BigInt, len: usize) -> Box<[BitX]> {
     if bi < &BigInt::ZERO {
         let bi = -bi - 1_i32;
@@ -46,6 +48,7 @@ pub fn from_bigint(bi: &BigInt, len: usize) -> Box<[BitX]> {
 }
 
 /// Convert a vector of `BitX` to a `BigUint`. Returns `None` if any bit is `X`.
+#[must_use]
 pub fn to_biguint(bits: &[BitX]) -> Option<BigUint> {
     let bits = bits
         .iter()
@@ -59,6 +62,7 @@ pub fn to_biguint(bits: &[BitX]) -> Option<BigUint> {
 }
 
 /// Convert a `BigUint` to a vector of `BitX` with the specified length.
+#[must_use]
 pub fn from_biguint(bi: &BigUint, len: usize) -> Vec<BitX> {
     (0..len as u64).map(|pos| bi.bit(pos).into()).collect()
 }

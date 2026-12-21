@@ -47,7 +47,7 @@
 +----------------------------------------+   
 ")]
 //!
-//! Drivers connect to the input circuit via [MountPoint]s.  A mount point
+//! Drivers connect to the input circuit via [`MountPoint`]s.  A mount point
 //! is simply a range of bits on the input or output of the circuit.
 //! It is best illustrated with a diagram:
 //!
@@ -257,7 +257,7 @@ impl ToTokens for MountPoint {
                     inner_output[#bit_range]
                 }
             }
-        })
+        });
     }
 }
 
@@ -493,7 +493,7 @@ impl<T: Circuit> Fixture<T> {
     }
     /// Add a driver to the fixture.
     pub fn add_driver(&mut self, driver: Driver<T>) {
-        self.drivers.push(driver)
+        self.drivers.push(driver);
     }
     /// Add a passthrough driver for an input path.
     ///
@@ -540,7 +540,7 @@ impl<T: Circuit> Fixture<T> {
         self.drivers
             .iter()
             .flat_map(|x| x.mounts.iter())
-            .flat_map(|m| match m {
+            .filter_map(|m| match m {
                 MountPoint::Input(range) => Some(range.clone()),
                 _ => None,
             })

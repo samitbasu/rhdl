@@ -17,7 +17,7 @@ where
     let mut o = bits(0);
     for i in 0..N {
         if n & (1 << i) != 0 {
-            o |= 1 << i
+            o |= 1 << i;
         }
     }
     o
@@ -35,7 +35,7 @@ where
     let mut o = bits(0);
     for i in 0..N {
         if n & (1 << (M - N + i)) != 0 {
-            o |= 1 << i
+            o |= 1 << i;
         }
     }
     o
@@ -53,7 +53,7 @@ where
     let mut o = bits(0);
     for i in 0..N {
         if n & (1 << (P + i)) != 0 {
-            o |= 1 << i
+            o |= 1 << i;
         }
     }
     o
@@ -84,7 +84,7 @@ mod tests {
     #[test]
     fn test_slice_generated_code() -> miette::Result<()> {
         let hdl = compile_design::<slice<2, 6, 2>>(CompilationMode::Asynchronous)?;
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             function [1:0] kernel_slice(input reg [5:0] arg_0);
                   reg [5:0] r0;
                   reg [5:0] r1;
@@ -112,7 +112,7 @@ mod tests {
                      r7 = r5 ? r6 : r3;
                      kernel_slice = r7;
                   end
-            endfunction"#]]
+            endfunction"]]
         .assert_eq(&hdl.as_vlog()?.pretty());
         Ok(())
     }

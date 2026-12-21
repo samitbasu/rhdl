@@ -408,8 +408,8 @@ fn apply(op: Op, x: Value, y: Value) -> Option<Value> {
         Op::XMul => xmul(x, y),
         Op::XSub => xsub(x, y),
     }
-    .and_then(|x| x.validate_length())
-    .and_then(|x| x.masked())
+    .and_then(Value::validate_length)
+    .and_then(Value::masked)
 }
 
 // For a combination of a thing and an operation, we need a result.  The result will be a TestThing, but is

@@ -65,7 +65,7 @@ use rhdl::prelude::*;
 use super::read_logic;
 use super::write_logic;
 
-/// A simple asynchronous FIFO.  
+/// A simple asynchronous FIFO.\
 ///  `T` is the data type held by the FIFO.  Must satisfy
 /// `T : Default`.
 ///  `W` the clock domain for the write side of the FIFO.

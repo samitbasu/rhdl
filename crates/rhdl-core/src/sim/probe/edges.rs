@@ -2,9 +2,9 @@
 
 use crate::{Digital, trace::trace_sample::TracedSample};
 
-/// The EdgeTime struct.  Not intended to be used directly;
-/// use the [edge_time] function to create one, or use
-/// the extension trait in [crate::sim::probe::ext].
+/// The `EdgeTime` struct.  Not intended to be used directly;
+/// use the [`edge_time`] function to create one, or use
+/// the extension trait in [`crate::sim::probe::ext`].
 pub struct EdgeTime<T, I, F> {
     iter: I,
     func: F,

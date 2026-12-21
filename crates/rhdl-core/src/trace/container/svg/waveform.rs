@@ -57,7 +57,7 @@ pub(crate) struct Waveform {
 impl Waveform {
     pub(crate) fn split_at_gaps(self, gaps: &GapList) -> Waveform {
         let mut regions = Vec::new();
-        for region in self.data.iter() {
+        for region in &self.data {
             let intervals = gaps.break_interval_at_gaps(&(region.start..=region.end));
             regions.extend(intervals.into_iter().map(|interval| Region {
                 start: *interval.start(),

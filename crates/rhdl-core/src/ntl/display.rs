@@ -18,6 +18,7 @@ fn vec_disp(f: &mut std::fmt::Formatter<'_>, data: &[Wire]) -> std::fmt::Result 
     write!(f, "}}")
 }
 
+#[must_use]
 pub fn summarize_path(ty: Kind, bit: usize) -> String {
     let paths = leaf_paths(&ty, Path::default());
     if let Some(path) = paths.iter().find(|p| {

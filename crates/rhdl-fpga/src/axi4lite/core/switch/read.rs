@@ -1,4 +1,4 @@
-//! AXI4Lite Read Switch
+//! `AXI4Lite` Read Switch
 //!
 //!# Purpose
 //!
@@ -68,7 +68,7 @@ pub type Command = Result<(b4, AxilAddr), AXI4Error>;
 /// This core provides an AXI endpoint that can
 /// fan out to multiple AXI controllers.  The address
 /// decode logic must be provided by the user.  To
-/// avoid excess generics, the [ReadSwitch] supports
+/// avoid excess generics, the [`ReadSwitch`] supports
 /// a maximum of 16 controllers.  If you need more
 /// then consider cascading them or writing your own.
 /// The maximum pending number of transactions is

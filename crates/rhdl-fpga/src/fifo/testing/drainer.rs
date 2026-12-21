@@ -38,9 +38,10 @@ impl<const N: usize> FIFODrainer<N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// Create a new [FIFODrainer] that will read with
+    /// Create a new [`FIFODrainer`] that will read with
     /// probability `read_probability` and will otherwise
     /// sleep for `sleep_len` clocks.
+    #[must_use]
     pub fn new(sleep_len: u8, read_probability: f32) -> Self {
         let read_probability = 65535.0 * read_probability;
         Self {
@@ -54,7 +55,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Inputs for the [FIFODrainer] - should be attached to
+/// Inputs for the [`FIFODrainer`] - should be attached to
 /// an [Option] based FIFO interface
 pub struct In<const N: usize>
 where
@@ -65,7 +66,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Outputs from the [FIFODrainer]
+/// Outputs from the [`FIFODrainer`]
 pub struct Out {
     /// Next signal to advance the FIFO
     pub next: bool,

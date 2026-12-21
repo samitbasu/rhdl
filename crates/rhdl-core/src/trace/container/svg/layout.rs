@@ -41,8 +41,7 @@ fn get_label_size(waveforms: &[DrawableList]) -> i32 {
         .map(|w| {
             w.0.iter()
                 .find(|region| matches!(region.kind, RegionKind::Label))
-                .map(|region| region.width)
-                .unwrap_or(0)
+                .map_or(0, |region| region.width)
         })
         .max()
         .unwrap_or(0)
@@ -70,7 +69,11 @@ pub(crate) fn make_svg_document(
         end_time + (time_delta - (end_time % time_delta))
     };
     let end_time = end_time + options.tail_flush_time;
-    let width = waveforms.iter().map(|w| w.width()).max().unwrap_or(0);
+    let width = waveforms
+        .iter()
+        .map(super::drawable::DrawableList::width)
+        .max()
+        .unwrap_or(0);
     let height = waveforms
         .iter()
         .map(|w| w.height(options.spacing()))
@@ -114,7 +117,7 @@ pub(crate) fn make_svg_document(
     };
     for time in times {
         let x = time_to_pixel(time);
-        let text = svg::node::element::Text::new(format!("{}", time));
+        let text = svg::node::element::Text::new(format!("{time}"));
         document = document.add(
             svg::node::element::Line::new()
                 .set("x1", x)

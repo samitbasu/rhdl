@@ -56,11 +56,7 @@ impl Default for Context {
 }
 
 fn ident_starts_with_capital_letter(i: &syn::Ident) -> bool {
-    i.to_string()
-        .chars()
-        .next()
-        .map(|x| x.is_uppercase())
-        .unwrap_or(false)
+    i.to_string().chars().next().is_some_and(char::is_uppercase)
 }
 
 fn pattern_has_bindings(pat: &syn::Pat) -> bool {
@@ -321,27 +317,27 @@ impl Context {
                     .insert(name.clone());
             }
             Pat::Tuple(tuple) => {
-                for pat in tuple.elems.iter() {
+                for pat in &tuple.elems {
                     self.add_scoped_binding(pat)?;
                 }
             }
             Pat::Slice(slice) => {
-                for pat in slice.elems.iter() {
+                for pat in &slice.elems {
                     self.add_scoped_binding(pat)?;
                 }
             }
             Pat::Struct(structure) => {
-                for field in structure.fields.iter() {
+                for field in &structure.fields {
                     self.add_scoped_binding(&field.pat)?;
                 }
             }
             Pat::TupleStruct(tuple) => {
-                for pat in tuple.elems.iter() {
+                for pat in &tuple.elems {
                     self.add_scoped_binding(pat)?;
                 }
             }
             Pat::Or(or) => {
-                for pat in or.cases.iter() {
+                for pat in &or.cases {
                     self.add_scoped_binding(pat)?;
                 }
             }
@@ -601,7 +597,7 @@ fn trace_wrap_function(function: &syn::ItemFn) -> Result<TS> {
 fn span_file_path(span: Span) -> Option<String> {
     span.local_file()
         .and_then(|x| std::fs::canonicalize(x).ok())
-        .and_then(|x| x.to_str().map(|s| s.to_string()))
+        .and_then(|x| x.to_str().map(std::string::ToString::to_string))
 }
 
 impl Context {
@@ -642,7 +638,7 @@ impl Context {
             .collect::<Vec<_>>();
         let name = &function.sig.ident;
         // Put the function arguments into the current scope
-        for arg in function.sig.inputs.iter() {
+        for arg in &function.sig.inputs {
             match arg {
                 syn::FnArg::Receiver(_) => {
                     return Err(syn::Error::new(
@@ -1144,11 +1140,10 @@ impl Context {
                     return Ok(quote! {
                         expr_signal(#id.into(), #args, Some(#clock))
                     });
-                } else {
-                    return Ok(quote! {
-                        expr_signal(#id.into(), #args, None)
-                    });
                 }
+                return Ok(quote! {
+                    expr_signal(#id.into(), #args, None)
+                });
             }
         }
         let code = if !path_is_enum_tuple_struct_by_convention(&func_path.path) {
@@ -1257,8 +1252,7 @@ impl Context {
             .as_ref()
             .map(|x| self.expr(x))
             .transpose()?
-            .map(|x| quote! {Some(#x)})
-            .unwrap_or_else(|| quote! {None});
+            .map_or_else(|| quote! {None}, |x| quote! {Some(#x)});
         Ok(quote! {
             return_expr(#id.into(), #expr)
         })
@@ -1279,15 +1273,13 @@ impl Context {
             .as_ref()
             .map(|x| self.expr(x))
             .transpose()?
-            .map(|x| quote! {Some(#x)})
-            .unwrap_or_else(|| quote! {None});
+            .map_or_else(|| quote! {None}, |x| quote! {Some(#x)});
         let end = expr
             .end
             .as_ref()
             .map(|x| self.expr(x))
             .transpose()?
-            .map(|x| quote! {Some(#x)})
-            .unwrap_or_else(|| quote! {None});
+            .map_or_else(|| quote! {None}, |x| quote! {Some(#x)});
         let limits = match expr.limits {
             syn::RangeLimits::HalfOpen(_) => {
                 quote!(range_limits_half_open())

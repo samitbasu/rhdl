@@ -1,9 +1,9 @@
-//! AXI4Lite Read Endpoint Interface
+//! `AXI4Lite` Read Endpoint Interface
 //!
 //!# Purpose
 //!
 //! This core provides a way to interface RHDL stream cores to the
-//! AXI4Lite bus interface.  This interface core simply
+//! `AXI4Lite` bus interface.  This interface core simply
 //! repackages the signals to and from the AXI bus into RHDL streams.
 //! The addresses are provided on a source stream, and the result of
 //! the read (including error conditions) is fed to a sink stream.
@@ -36,8 +36,8 @@
 //!
 //!# Internal Details
 //!
-//! Internally, the [Axi2ReadStreams] consists of the following rough
-//! contents.  A [crate::stream::map::Map] core is used to map the
+//! Internally, the [`Axi2ReadStreams`] consists of the following rough
+//! contents.  A [`crate::stream::map::Map`] core is used to map the
 //! [ReadResult] to a [ReadResponse], which is then adapted out to the
 //! AXI bus.
 //!
@@ -62,7 +62,7 @@
                                      +-------------+       
 ")]
 //!
-//! The [Axi2Rhdl] and [Rhdl2Axi] cores buffer their
+//! The [`Axi2Rhdl`] and [`Rhdl2Axi`] cores buffer their
 //! inputs (and outputs) so as to be spec compliant (i.e., no
 //! combinatorial logic on the bus is allowed in AXI).
 //!
@@ -163,7 +163,7 @@ pub fn map_result(_cr: ClockReset, res: ReadResult) -> ReadResponse {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [AxiReadStreams] core
+/// Input for the [`AxiReadStreams`] core
 pub struct In {
     /// AXI signals for core
     pub axi: ReadMOSI,
@@ -174,7 +174,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output from the [AxiReadStreams] core
+/// Output from the [`AxiReadStreams`] core
 pub struct Out {
     /// AXI signals for core
     pub axi: ReadMISO,

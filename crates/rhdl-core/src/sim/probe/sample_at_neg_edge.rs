@@ -8,8 +8,8 @@ use crate::Clock;
 /// emit the _previous_ value for the stream.  
 ///
 /// The struct is not intended to be used directly; use the
-/// [sample_at_neg_edge] function to create one, or use
-/// the extension trait in [crate::sim::probe::ext].
+/// [`sample_at_neg_edge`] function to create one, or use
+/// the extension trait in [`crate::sim::probe::ext`].
 pub struct SampleAtNegEdge<S, F>
 where
     S: Iterator,

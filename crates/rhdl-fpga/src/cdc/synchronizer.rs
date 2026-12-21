@@ -87,10 +87,10 @@ clk   +----+    +----+    +----+    +----+
 //! such as [AsyncFIFO](super::super::fifo::asynchronous::AsyncFIFO).
 //!
 //! Finally, if you only want to cross data relatively slowly, use
-//! a multi-bit handshake based method, like the [SlowCrosser].
+//! a multi-bit handshake based method, like the [`SlowCrosser`].
 //!
 //! For more detail, see [this doc]
-//! (http://cva.stanford.edu/people/davidbbs/classes/ee108a/winter0607%20labs/lect.9.Metastability-blackschaffer.ppt)
+//! (<http://cva.stanford.edu/people/davidbbs/classes/ee108a/winter0607%20labs/lect.9.Metastability-blackschaffer.ppt>)
 //! from Stanford University.  It has a lot of great detail on the phenomenon.
 //!
 //! And just in case you think I am exaggerating the danger here (which
@@ -343,7 +343,7 @@ mod tests {
             .enumerate()
         {
             let pred = 39 + 78 * ndx;
-            assert!(pred == val.time as usize);
+            assert_eq!(pred, val.time as usize);
         }
         let stream = sync_stream();
         let stream = stream.map(|x| session.untraced(x, ()));
@@ -354,7 +354,7 @@ mod tests {
             .enumerate()
         {
             let pred = 78 + 78 * ndx;
-            assert!(pred == val.time as usize);
+            assert_eq!(pred, val.time as usize);
         }
         Ok(())
     }
@@ -363,7 +363,7 @@ mod tests {
     fn test_hdl_generation() -> miette::Result<()> {
         let uut = Sync1Bit::<Red, Blue>::default();
         let hdl = uut.hdl("top")?.modules.pretty();
-        let expect = expect_test::expect![[r#"
+        let expect = expect_test::expect![[r"
             module top(input wire [2:0] i, output wire [0:0] o);
                wire [0:0] data;
                wire [0:0] clock;
@@ -387,7 +387,7 @@ mod tests {
                   end
                end
             endmodule
-        "#]];
+        "]];
         expect.assert_eq(&hdl);
         let stream = sync_stream();
         let test_bench = uut.run(stream)?.collect::<TestBench<_, _>>();

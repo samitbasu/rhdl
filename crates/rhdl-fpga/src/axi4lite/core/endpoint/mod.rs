@@ -1,4 +1,4 @@
-//! Cores used to implement AXI4Lite endpoints
+//! Cores used to implement `AXI4Lite` endpoints
 //!
 //! These cores are used to implement an endpoint for an
 //! AXI4L bus.  They are helpful for building cores that

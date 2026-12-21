@@ -382,10 +382,7 @@ impl ModuleList {
             .status()
             .expect("Icarus Verilog should be installed and in your PATH.");
         if !status.success() {
-            return Err(anyhow::anyhow!(
-                "Failed to compile testbench with {}",
-                status
-            ));
+            return Err(anyhow::anyhow!("Failed to compile testbench with {status}"));
         }
         Ok(())
     }
@@ -588,7 +585,8 @@ pub struct ParseError {
 }
 
 impl ParseError {
-    /// Create a new ParseError with the given syn::Error and source code.
+    /// Create a new `ParseError` with the given `syn::Error` and source code.
+    #[must_use]
     pub fn new(syn_err: syn::Error, source_code: &str) -> Self {
         Self {
             source_code: std::sync::Arc::new(source_code.into()),
@@ -599,6 +597,7 @@ impl ParseError {
 
 /// Format Verilog code for better error display by adding line breaks
 /// without requiring the code to be syntactically valid.
+#[must_use]
 pub fn format_verilog_for_error_display(code: &str) -> String {
     // First, add structural breaks at common Verilog delimiters
     code.replace(" ; ", " ;\n")

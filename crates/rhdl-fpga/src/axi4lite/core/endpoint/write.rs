@@ -1,4 +1,4 @@
-//! AXI4Lite Write Endpoint Interface
+//! `AXI4Lite` Write Endpoint Interface
 //!
 //!# Purpose
 //!
@@ -47,12 +47,12 @@
 //! Internally, the [WriteEndpoint] consists of the following
 //! rough contents.  The AXI streams for the address and
 //! data channels are converted into a pair of RHDL streams
-//! using [Axi2Rhdl] cores.  A [crate::stream::zip::Zip] core is used
+//! using [`Axi2Rhdl`] cores.  A [`crate::stream::zip::Zip`] core is used
 //! to `zip` the two streams into a single stream, which is then
 //! used to feed the source stream of [WriteCommand].  On the
 //! response side, the incoming stream of [WriteResult] structs
-//! are [crate::stream::map::Map]-ped into a stream of
-//! [ResponseKind] (2-bit response codes from the AXI specification).
+//! are [`crate::stream::map::Map`]-ped into a stream of
+//! [`ResponseKind`] (2-bit response codes from the AXI specification).
 //! These are then mapped out to the AXI response bus.
 //!
 #![doc = badascii!(r"
@@ -145,8 +145,8 @@ use crate::{
 /// AXI Write Endpoint
 ///
 /// This core translates an AXI write bus into
-/// a source RHDL stream of [WriteCommand] structs,
-/// and then sinks a stream of [WriteResult] structs
+/// a source RHDL stream of [`WriteCommand`] structs,
+/// and then sinks a stream of [`WriteResult`] structs
 /// back to the AXI bus.
 pub struct WriteEndpoint {
     addr_buf: Axi2Rhdl<AxilAddr>,
@@ -172,7 +172,7 @@ impl Default for WriteEndpoint {
 #[doc(hidden)]
 pub fn map_result(_cr: ClockReset, resp: WriteResult) -> ResponseKind {
     match resp {
-        Ok(_) => response_codes::OKAY,
+        Ok(()) => response_codes::OKAY,
         Err(err) => match err {
             AXI4Error::DECERR => response_codes::DECERR,
             AXI4Error::SLVERR => response_codes::SLVERR,
@@ -181,7 +181,7 @@ pub fn map_result(_cr: ClockReset, resp: WriteResult) -> ResponseKind {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [WriteEndpoint] core
+/// Input for the [`WriteEndpoint`] core
 pub struct In {
     /// AXI signals from the bus
     pub axi: WriteMOSI,
@@ -192,7 +192,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output from the [WriteEndpoint] core
+/// Output from the [`WriteEndpoint`] core
 pub struct Out {
     /// AXI signals to the bus
     pub axi: WriteMISO,

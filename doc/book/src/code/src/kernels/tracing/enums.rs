@@ -47,7 +47,7 @@ pub mod step_1 {
             let traced = session.traced_at_time(ndx as u64 * 100, || {
                 alu(*op);
             });
-            trace::container::TraceContainer::record(&mut svg, &traced).unwrap()
+            trace::container::TraceContainer::record(&mut svg, &traced).unwrap();
         }
         if !std::path::PathBuf::from("trace_enums.svg").exists() {
             let mut file = std::fs::File::create("trace_enums.svg").unwrap();

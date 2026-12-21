@@ -34,7 +34,7 @@ fn propagate_array(
     obj: &mut Object,
 ) -> Result<LocatedOpCode, RHDLError> {
     let Array { lhs, elements } = param;
-    if elements.iter().all(|x| x.is_lit()) {
+    if elements.iter().all(crate::common::symtab::Symbol::is_lit) {
         let elements = elements
             .iter()
             .map(|x| obj.symtab[&x.lit().unwrap()].clone())
@@ -115,7 +115,7 @@ fn propagate_tuple(
     obj: &mut Object,
 ) -> Result<LocatedOpCode, RHDLError> {
     let Tuple { lhs, fields } = &params;
-    if fields.iter().all(|x| x.is_lit()) {
+    if fields.iter().all(crate::common::symtab::Symbol::is_lit) {
         let fields = fields
             .iter()
             .map(|x| obj.symtab[&x.lit().unwrap()].clone())
@@ -360,7 +360,7 @@ fn propagate_struct(
         rest,
         template,
     } = &params;
-    let rest_is_not_literal = rest.map(|x| !x.is_lit()).unwrap_or(false);
+    let rest_is_not_literal = rest.is_some_and(|x| !x.is_lit());
     if fields.iter().all(|x| x.value.is_lit()) && !rest_is_not_literal {
         let mut rhs = if let Some(rest) = rest {
             obj.symtab[&rest.lit().unwrap()].clone()
@@ -478,7 +478,7 @@ fn propagate_exec(
     obj: &mut Object,
 ) -> Result<LocatedOpCode, RHDLError> {
     let Exec { lhs, id, args } = &params;
-    if args.iter().all(|x| x.is_lit()) {
+    if args.iter().all(crate::common::symtab::Symbol::is_lit) {
         let args = args
             .iter()
             .map(|x| obj.symtab[&x.lit().unwrap()].clone())

@@ -20,7 +20,7 @@ fn remove_case_with_equal_branches(op: &mut OpCode) {
     *op = OpCode::Assign(Assign {
         lhs: case.lhs,
         rhs: first_guy.1,
-    })
+    });
 }
 
 fn lower_case(op: &mut OpCode) {
@@ -42,14 +42,14 @@ fn lower_case(op: &mut OpCode) {
                     selector,
                     true_case: arg0.1,
                     false_case: arg1.1,
-                })
+                });
             } else if l0.is_zero() && l1.is_ones() {
                 *op = OpCode::Select(Select {
                     lhs: case.lhs,
                     selector,
                     true_case: arg1.1,
                     false_case: arg0.1,
-                })
+                });
             }
         }
         (CaseEntry::Literal(l0), CaseEntry::WildCard) => {
@@ -59,14 +59,14 @@ fn lower_case(op: &mut OpCode) {
                     selector,
                     true_case: arg0.1,
                     false_case: arg1.1,
-                })
+                });
             } else if l0.is_zero() {
                 *op = OpCode::Select(Select {
                     lhs: case.lhs,
                     selector,
                     true_case: arg1.1,
                     false_case: arg0.1,
-                })
+                });
             }
         }
         _ => {}
@@ -116,7 +116,7 @@ mod tests {
     fn object_with_inputs<const N: usize>() -> (Object, [Wire; N]) {
         let mut object = Object::default();
         let inputs = std::array::from_fn(|_| reg(&mut object));
-        object.inputs = vec![inputs.iter().copied().flat_map(Wire::reg).collect()];
+        object.inputs = vec![inputs.iter().copied().filter_map(Wire::reg).collect()];
         (object, inputs)
     }
 
@@ -250,7 +250,7 @@ mod tests {
         });
         push(&mut object, select.clone());
         let object = LowerCase::run(object).unwrap();
-        assert!(object.ops[1].loc == loc);
+        assert_eq!(object.ops[1].loc, loc);
         let ops = object.ops.into_iter().map(|lop| lop.op).collect::<Vec<_>>();
         assert_eq!(ops, [mixed, assign(out1, b), select]);
     }
@@ -288,7 +288,7 @@ mod tests {
         object.outputs = vec![out];
         let object = optimize_ntl(object).unwrap();
         assert!(object.ops.is_empty(), "{object:?}");
-        assert!(object.bitx(object.outputs[0]) == Some(BitX::One));
+        assert_eq!(object.bitx(object.outputs[0]), Some(BitX::One));
     }
 
     /// The shape found in the AXI read switch. Only the innermost case has equal

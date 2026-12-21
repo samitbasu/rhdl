@@ -86,7 +86,7 @@ pub enum State {
 
 #[derive(PartialEq, Debug, Clone, SynchronousDQ, Synchronous)]
 #[rhdl(dq_no_prefix)]
-/// The [StreamToFIFO] Buffer Core
+/// The [`StreamToFIFO`] Buffer Core
 ///
 /// `T` is the type of the data elements flowing in the pipeline.
 pub struct StreamToFIFO<T: Digital> {
@@ -116,7 +116,7 @@ impl<T: Digital> Default for StreamToFIFO<T> {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Inputs to the [StreamToFIFO] buffer
+/// Inputs to the [`StreamToFIFO`] buffer
 ///
 /// For inputs, we accept an `Option<T>` input from the ready/valid bus
 /// and a next signal to acknowledge that data had been consumed.
@@ -132,7 +132,7 @@ pub struct In<T: Digital> {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Outputs from the [StreamToFIFO] buffer
+/// Outputs from the [`StreamToFIFO`] buffer
 pub struct Out<T: Digital> {
     /// The data to the consumer
     pub data: Option<T>,

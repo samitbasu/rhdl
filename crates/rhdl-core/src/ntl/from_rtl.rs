@@ -21,9 +21,10 @@ struct NtlBuilder<'a> {
     operand_map: HashMap<tl::Operand, Vec<bt::Wire>>,
 }
 
+#[must_use]
 pub fn build_ntl_from_rtl(object: &rtl::Object) -> ntl::object::Object {
     let mut bob = NtlBuilder::new(object);
-    for lop in object.ops.iter() {
+    for lop in &object.ops {
         bob.op(lop);
     }
     let inputs = object
@@ -283,7 +284,7 @@ impl<'a> NtlBuilder<'a> {
         match classify_unary(unary.op) {
             UnaryOpClass::Not => {
                 for (&lhs, arg) in lhs.iter().zip(arg) {
-                    self.lop(loc, bt::OpCode::Not(Not { lhs, arg }))
+                    self.lop(loc, bt::OpCode::Not(Not { lhs, arg }));
                 }
             }
             UnaryOpClass::Copy => {

@@ -22,6 +22,7 @@ impl ResetN {
         self.0
     }
     /// Returns true if the reset is high (not active).
+    #[must_use]
     pub fn all(self) -> bool {
         self.0
     }
@@ -30,6 +31,7 @@ impl ResetN {
 /// Create an active low reset from a boolean.
 ///
 /// This is not a synthesizable function.  It's for testing.
+#[must_use]
 pub fn reset_n(b: bool) -> ResetN {
     ResetN(b)
 }

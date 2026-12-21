@@ -76,6 +76,7 @@ fn make_reg_map(input: &Object, mode: GraphMode) -> HashMap<RegisterId<WireKind>
     reg_map
 }
 
+#[must_use]
 pub fn make_net_graph(input: &Object, mode: GraphMode) -> NetGraph {
     // Pass 1 - make a map from register to the source of where it is
     // written.

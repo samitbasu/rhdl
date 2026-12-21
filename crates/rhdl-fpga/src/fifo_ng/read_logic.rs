@@ -69,7 +69,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The inputs to the [FIFOReadCore]
+/// The inputs to the [`FIFOReadCore`]
 pub struct In<T, const N: usize>
 where
     T: Digital,
@@ -84,7 +84,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The outputs from the [FIFOReadCore]
+/// The outputs from the [`FIFOReadCore`]
 pub struct Out<T, const N: usize>
 where
     T: Digital,

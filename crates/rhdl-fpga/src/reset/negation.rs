@@ -46,7 +46,7 @@ use rhdl::{
 use syn::parse_quote;
 
 #[derive(PartialEq, Debug, Clone, Default)]
-/// The [ResetNegation] core.  Both the input and
+/// The [`ResetNegation`] core.  Both the input and
 /// output signals must belong to the same clock
 /// domain `C`.
 pub struct ResetNegation<C: Domain> {

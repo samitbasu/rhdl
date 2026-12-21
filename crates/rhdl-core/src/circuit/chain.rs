@@ -200,7 +200,7 @@ where
         }
         // Connec the output of circuit B to the NTL output
         for (to, bo) in top_o.iter().zip(&b_netlist.outputs) {
-            builder.copy_from_to(b_offset(*bo), *to)
+            builder.copy_from_to(b_offset(*bo), *to);
         }
         builder.build(ntl::builder::BuilderMode::Synchronous)
     }

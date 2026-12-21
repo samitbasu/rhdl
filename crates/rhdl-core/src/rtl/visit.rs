@@ -194,8 +194,8 @@ pub fn visit_object_operands_mut<F: FnMut(Sense, &mut Operand)>(object: &mut Obj
             .reg()
             .expect("Argument operands must remain registers.  Do not mutate them into literals!");
     }
-    for lop in object.ops.iter_mut() {
+    for lop in &mut object.ops {
         visit_operands_mut(&mut lop.op, &mut f);
     }
-    f(Sense::Read, &mut object.return_register)
+    f(Sense::Read, &mut object.return_register);
 }

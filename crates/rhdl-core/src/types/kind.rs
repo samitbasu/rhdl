@@ -103,6 +103,7 @@ pub struct Struct {
 
 impl Struct {
     /// Checks if the struct is a tuple struct.
+    #[must_use]
     pub fn is_tuple_struct(&self) -> bool {
         self.fields.iter().any(|x| x.name.parse::<i32>().is_ok())
     }
@@ -190,6 +191,7 @@ pub struct Variant {
 
 impl Variant {
     /// Returns a new `Variant` with the specified discriminant.
+    #[must_use]
     pub fn with_discriminant(self, discriminant: i64) -> Variant {
         Variant {
             discriminant,
@@ -200,6 +202,7 @@ impl Variant {
 
 impl Kind {
     /// Creates a new array kind.
+    #[must_use]
     pub fn make_array(base: Kind, size: usize) -> Self {
         Self::Array(Intern::new(Array {
             base: Intern::new(base),
@@ -207,6 +210,7 @@ impl Kind {
         }))
     }
     /// Creates a new tuple kind.
+    #[must_use]
     pub fn make_tuple(elements: Box<[Kind]>) -> Self {
         if elements.is_empty() {
             Kind::Empty
@@ -215,6 +219,7 @@ impl Kind {
         }
     }
     /// Creates a new field with the specified name and kind.
+    #[must_use]
     pub fn make_field(name: &str, kind: Kind) -> Field {
         Field {
             name: name.to_string().into(),
@@ -222,6 +227,7 @@ impl Kind {
         }
     }
     /// Creates a new variant with the specified name, kind, and discriminant.
+    #[must_use]
     pub fn make_variant(name: &str, kind: Kind, discriminant: i64) -> Variant {
         Variant {
             name: name.to_string().into(),
@@ -230,6 +236,7 @@ impl Kind {
         }
     }
     /// Creates a new struct kind with the specified name and fields.
+    #[must_use]
     pub fn make_struct(name: &str, fields: Box<[Field]>) -> Self {
         Self::Struct(Intern::new(Struct {
             name: name.to_string().into(),
@@ -237,6 +244,7 @@ impl Kind {
         }))
     }
     /// Creates a new discriminant layout with the specified width, alignment, and type.
+    #[must_use]
     pub fn make_discriminant_layout(
         width: usize,
         alignment: DiscriminantAlignment,
@@ -249,6 +257,7 @@ impl Kind {
         }
     }
     /// Creates a new enum kind with the specified name, variants, and discriminant layout.
+    #[must_use]
     pub fn make_enum(
         name: &str,
         variants: Vec<Variant>,
@@ -261,26 +270,31 @@ impl Kind {
         }))
     }
     /// Creates a new boolean kind.
+    #[must_use]
     pub fn make_bool() -> Self {
         Self::Bits(1)
     }
     /// Creates a new bits kind with the specified number of digits.
+    #[must_use]
     pub fn make_bits(digits: usize) -> Self {
         Self::Bits(digits)
     }
     /// Creates a new signed kind with the specified number of digits.
+    #[must_use]
     pub fn make_signed(digits: usize) -> Self {
         Self::Signed(digits)
     }
     /// Creates a new signal kind with the specified kind and color.
+    #[must_use]
     pub fn make_signal(kind: Kind, color: Color) -> Self {
         Self::Signal(Intern::new(kind), color)
     }
     /// Returns the number of bits required to represent the kind.
+    #[must_use]
     pub fn bits(&self) -> usize {
         match self {
             Kind::Array(array) => array.base.bits() * array.size,
-            Kind::Tuple(tuple) => tuple.elements.iter().map(|x| x.bits()).sum(),
+            Kind::Tuple(tuple) => tuple.elements.iter().map(Kind::bits).sum(),
             Kind::Struct(kind) => kind.fields.iter().map(|x| x.kind.bits()).sum(),
             Kind::Enum(kind) => {
                 kind.discriminant_layout.width
@@ -309,10 +323,9 @@ impl Kind {
     /// # Panics
     ///
     /// - Panics if the number of bits exceeds the kind's bit width.
+    #[must_use]
     pub fn pad(&self, bits: Vec<BitX>) -> Box<[BitX]> {
-        if bits.len() > self.bits() {
-            panic!("Too many bits for kind!");
-        }
+        assert!(bits.len() <= self.bits(), "Too many bits for kind!");
         let pad_len = self.bits() - bits.len();
         let bits = bits
             .into_iter()
@@ -373,7 +386,8 @@ impl Kind {
         }
     }
     /// Return a rust type-like name for the kind
-    /// (e.g., b8, s16, [b8; 4], (b8, s16), MyStruct, MyEnum, etc.)
+    /// (e.g., b8, s16, [b8; 4], (b8, s16), `MyStruct`, `MyEnum`, etc.)
+    #[must_use]
     pub fn get_name(&self) -> String {
         match self {
             Kind::Bits(digits) => format!("b{digits}"),
@@ -384,7 +398,7 @@ impl Kind {
                 let elements = tuple
                     .elements
                     .iter()
-                    .map(|x| x.get_name())
+                    .map(Kind::get_name)
                     .collect::<Vec<_>>()
                     .join(", ");
                 format!("({elements})")
@@ -410,6 +424,7 @@ impl Kind {
     }
     /// Looks up a variant by its discriminant value.
     /// Returns `None` if the kind is not an enum or if the variant does not exist.
+    #[must_use]
     pub fn lookup_variant(&self, discriminant_value: i64) -> Option<&Variant> {
         let Kind::Enum(e) = &self else {
             return None;
@@ -420,6 +435,7 @@ impl Kind {
     }
     /// Looks up a variant by its name.
     /// Returns `None` if the kind is not an enum or if the variant does not exist.
+    #[must_use]
     pub fn lookup_variant_kind_by_name(&self, name: &str) -> Option<Kind> {
         let Kind::Enum(e) = &self else {
             return None;
@@ -434,6 +450,7 @@ impl Kind {
     /// prover cannot handle the early return logic properly.
     ///
     /// Note that this is not necessarily a valid value for the type!
+    #[must_use]
     pub fn place_holder(&self) -> TypedBits {
         TypedBits::new(
             std::iter::repeat_n(BitX::Zero, self.bits()).collect(),
@@ -485,10 +502,12 @@ impl Kind {
         Ok(TypedBits::new(all_bits.to_vec(), *self))
     }
     /// Checks if the kind is an enum.
+    #[must_use]
     pub fn is_enum(&self) -> bool {
         matches!(self, Kind::Enum(_))
     }
     /// Checks if the kind is empty (i.e., `Kind::Empty` or an empty tuple).
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         match self {
             Kind::Empty => true,
@@ -497,6 +516,7 @@ impl Kind {
         }
     }
     /// Checks if the kind is composite (i.e., array, tuple, struct, or enum).
+    #[must_use]
     pub fn is_composite(&self) -> bool {
         matches!(
             self,
@@ -504,6 +524,7 @@ impl Kind {
         )
     }
     /// Checks if the kind is a signed bitvector or a signal of a signed bitvector.
+    #[must_use]
     pub fn is_signed(&self) -> bool {
         if self.is_signal() {
             self.signal_data().is_signed()
@@ -512,6 +533,7 @@ impl Kind {
         }
     }
     /// Checks if the kind is an unsigned bitvector or a signal of an unsigned bitvector.
+    #[must_use]
     pub fn is_unsigned(&self) -> bool {
         if self.is_signal() {
             self.signal_data().is_unsigned()
@@ -520,14 +542,17 @@ impl Kind {
         }
     }
     /// Checks if the kind is a boolean (i.e., `Kind::Bits(1)`).
+    #[must_use]
     pub fn is_bool(&self) -> bool {
         matches!(self, Kind::Bits(1))
     }
     /// Checks if the kind is a tuple
+    #[must_use]
     pub fn is_tuple(&self) -> bool {
         matches!(self, Kind::Tuple(_))
     }
     /// Checks if the kind is a tuple struct
+    #[must_use]
     pub fn is_tuple_struct(&self) -> bool {
         if let Kind::Struct(s) = self {
             s.fields.iter().all(|x| x.name.parse::<i32>().is_ok())
@@ -536,12 +561,14 @@ impl Kind {
         }
     }
     /// Checks if the kind is a signal
+    #[must_use]
     pub fn is_signal(&self) -> bool {
         matches!(self, Kind::Signal(_, _))
     }
     /// If the kind is a signal, returns the data kind of the signal.
     ///
     /// I.e., if `Signal<foo, clk>` then returns `Some(foo)`.
+    #[must_use]
     pub fn signal_kind(&self) -> Option<Kind> {
         if let Kind::Signal(kind, _) = self {
             Some(**kind)
@@ -550,6 +577,7 @@ impl Kind {
         }
     }
     /// If the kind is a signal, returns the color of the signal.
+    #[must_use]
     pub fn signal_clock(&self) -> Option<Color> {
         if let Kind::Signal(_, color) = self {
             Some(*color)
@@ -559,6 +587,7 @@ impl Kind {
     }
     /// If the kind is a signal, returns the data kind of the signal.
     /// Otherwise, returns the kind itself.
+    #[must_use]
     pub fn signal_data(&self) -> Kind {
         if let Kind::Signal(kind, _) = self {
             **kind
@@ -568,10 +597,12 @@ impl Kind {
     }
     /// If the kind is a signal, returns the data kind of the signal.
     /// Otherwise, returns the kind itself.
+    #[must_use]
     pub fn val(&self) -> Kind {
         self.signal_data()
     }
     /// Checks if the kind is a `Result<T, E>` enum.
+    #[must_use]
     pub fn is_result(&self) -> bool {
         let Kind::Enum(enumerate) = self else {
             return false;
@@ -595,6 +626,7 @@ impl Kind {
         true
     }
     /// Checks if the kind is an `Option<T>` enum.
+    #[must_use]
     pub fn is_option(&self) -> bool {
         let Kind::Enum(enumerate) = self else {
             return false;
@@ -618,6 +650,7 @@ impl Kind {
         true
     }
     /// Generates an SVG representation of the kind.
+    #[must_use]
     pub fn svg(&self, name: &str) -> svg::Document {
         super::svg::kind_svg::svg_grid(self, name)
     }

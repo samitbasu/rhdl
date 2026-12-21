@@ -90,10 +90,10 @@ impl<T: Digital> Default for StreamBuffer<T> {
     }
 }
 
-/// Inputs to the [StreamBuffer] buffer core
+/// Inputs to the [`StreamBuffer`] buffer core
 pub type In<T> = StreamIO<T, T>;
 
-/// Outputs from the [StreamBuffer] buffer core
+/// Outputs from the [`StreamBuffer`] buffer core
 pub type Out<T> = StreamIO<T, T>;
 
 impl<T: Digital> SynchronousIO for StreamBuffer<T> {

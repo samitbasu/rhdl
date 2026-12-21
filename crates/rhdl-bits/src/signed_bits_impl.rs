@@ -3,12 +3,12 @@ use super::{BitWidth, Bits, bits, bits_impl::bits_masked, signed_dyn_bits::Signe
 use crate::bitwidth::W;
 use seq_macro::seq;
 
-/// The [SignedBits] type is a fixed-size bit vector.  It is
+/// The [`SignedBits`] type is a fixed-size bit vector.  It is
 /// meant to imitate the behavior of signed bit vectors in hardware.
-/// Due to the design of the [SignedBits] type, you can only create a
+/// Due to the design of the [`SignedBits`] type, you can only create a
 /// signed bit vector of up to 128 bits in length for now.  However,
 /// you can easily express larger constructs in hardware using arrays,
-/// tuples and structs.  The only real limitation of the [SignedBits]
+/// tuples and structs.  The only real limitation of the [`SignedBits`]
 /// type being 128 bits is that you cannot perform arbitrary arithmetic
 /// on longer bit values in your hardware designs.  Even that limitation
 /// can be worked around.
@@ -86,6 +86,7 @@ seq!(N in 2..=128 {
         /// Alias for `SignedBits<N>`
         pub type s~N = SignedBits<N>;
         /// Helper function for creating a signed bits value
+        #[must_use]
         pub const fn s~N(value: i128) -> s~N {
             signed::<N>(value)
         }
@@ -106,6 +107,7 @@ seq!(N in 2..=128 {
 /// const VALUE : SignedBits<8> = b8(0b1010_1010).as_signed();
 /// assert_eq!(VALUE.raw(), -86);
 /// ```
+#[must_use]
 pub const fn signed<const N: usize>(val: i128) -> SignedBits<N>
 where
     W<N>: BitWidth,
@@ -117,6 +119,7 @@ where
 
 /// Like `signed()`, but wraps the value to fit in the specified
 /// number of bits.
+#[must_use]
 pub const fn signed_wrapped<const N: usize>(val: i128) -> SignedBits<N>
 where
     W<N>: BitWidth,
@@ -136,30 +139,32 @@ where
     W<N>: BitWidth,
 {
     /// The largest positive value that can be represented
-    /// by this sized [SignedBits] value.
+    /// by this sized [`SignedBits`] value.
     pub const MAX: Self = Self(Self::max_value());
     /// The smallest negative value that can be represented
-    /// by this sized [SignedBits] value.
+    /// by this sized [`SignedBits`] value.
     pub const MIN: Self = Self(Self::min_value());
-    /// The zero value for this sized [SignedBits] value.
+    /// The zero value for this sized [`SignedBits`] value.
     pub const ZERO: Self = Self(0);
     /// Return the largest positive value that can be represented
-    /// by this sized [SignedBits] value.
+    /// by this sized [`SignedBits`] value.
     /// ```
     /// # use rhdl_bits::{SignedBits};
     /// assert_eq!(SignedBits::<8>::max_value(), i8::MAX as i128);
     /// ```
+    #[must_use]
     pub const fn max_value() -> i128 {
         // The maximum value for an i128 is 0x7FF..FF
         // Each bit less in the representation reduces this by 2x
         i128::MAX >> (128 - { N })
     }
     /// Return the smallest negative value that can be represented
-    /// by this sized [SignedBits] value.
+    /// by this sized [`SignedBits`] value.
     /// ```
     /// # use rhdl_bits::{SignedBits};
     /// assert_eq!(SignedBits::<8>::min_value(), i8::MIN as i128);
     /// ```
+    #[must_use]
     pub const fn min_value() -> i128 {
         i128::MIN >> (128 - { N })
     }
@@ -170,6 +175,7 @@ where
     /// assert!(!signed::<8>(0).is_negative());
     /// assert!(!signed::<8>(1).is_negative());
     /// ```
+    #[must_use]
     pub const fn is_negative(&self) -> bool {
         self.raw() < 0
     }
@@ -180,10 +186,11 @@ where
     /// assert!(signed::<8>(0).is_non_negative());
     /// assert!(signed::<8>(1).is_non_negative());
     /// ```
+    #[must_use]
     pub const fn is_non_negative(&self) -> bool {
         self.raw() >= 0
     }
-    /// Reinterpret the [SignedBits] value as an unsigned
+    /// Reinterpret the [`SignedBits`] value as an unsigned
     /// [Bits] value.  This is useful for performing
     /// bit manipulations on the value that may or may not
     /// preserve the 2's complement nature of the value.
@@ -193,16 +200,19 @@ where
     /// let y : Bits<8> = x.as_unsigned();
     /// assert_eq!(y, 0b1111_0010);
     /// ```
+    #[must_use]
     pub const fn as_unsigned(self) -> Bits<N> {
         bits(self.raw() as u128 & Bits::<N>::mask().raw())
     }
-    /// Extract the raw signed `i128` backing this SignedBits
+    /// Extract the raw signed `i128` backing this `SignedBits`
     /// value.
+    #[must_use]
     pub const fn raw(self) -> i128 {
         self.0
     }
-    /// Convert the compile time sized [SignedBits] value
-    /// to a run-time traced [SignedDynBits] value.
+    /// Convert the compile time sized [`SignedBits`] value
+    /// to a run-time traced [`SignedDynBits`] value.
+    #[must_use]
     pub const fn dyn_bits(self) -> SignedDynBits {
         SignedDynBits {
             val: self.raw(),
@@ -213,21 +223,25 @@ where
     /// containing the bits that make up this value.
     /// This will be slow.  Not available in synthesizable
     /// contexts.
+    #[must_use]
     pub fn to_bools(self) -> Vec<bool> {
         self.as_unsigned().to_bools()
     }
     /// Returns true if any bit is set.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn any(self) -> bool {
         self.raw() != 0
     }
     /// Returns true if all bits are set.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn all(self) -> bool {
         self.raw() == -1
     }
     /// Returns true if the number of set bits is odd.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn xor(self) -> bool {
         let mut x = self.raw();
         x ^= x >> 1;
@@ -239,11 +253,12 @@ where
         x ^= x >> 64;
         x & 1 == 1
     }
-    /// Resize the [SignedBits] value to a different number of bits.
+    /// Resize the [`SignedBits`] value to a different number of bits.
     /// If the new size is larger than the current size, then sign
     /// extension is performed.  If the new size is smaller than the
     /// current size, then the value is truncated to fit in the
     /// smaller size.
+    #[must_use]
     pub const fn resize<const M: usize>(self) -> SignedBits<M>
     where
         W<M>: BitWidth,
@@ -254,20 +269,23 @@ where
             self.as_unsigned().resize::<M>().as_signed()
         }
     }
-    /// Shift left by a constant amount, returning a [SignedDynBits] value.
+    /// Shift left by a constant amount, returning a [`SignedDynBits`] value.
     /// The output size is the input size plus the shift amount.
     /// Available in synthesizable contexts.
+    #[must_use]
     pub fn xshl<const M: usize>(self) -> SignedDynBits {
         self.dyn_bits().xshl::<M>()
     }
-    /// Shift right by a constant amount, returning a [SignedDynBits] value.
+    /// Shift right by a constant amount, returning a [`SignedDynBits`] value.
     /// The output size is the input size minus the shift amount.
+    #[must_use]
     pub fn xshr<const M: usize>(self) -> SignedDynBits {
         self.dyn_bits().xshr::<M>()
     }
-    /// Sign extend the value by the given number of bits, returning a [SignedDynBits] value.
+    /// Sign extend the value by the given number of bits, returning a [`SignedDynBits`] value.
     /// The output size is the input size plus the extension amount.
     /// Available in synthesizable contexts.
+    #[must_use]
     pub fn xext<const M: usize>(self) -> SignedDynBits {
         self.dyn_bits().xext::<M>()
     }

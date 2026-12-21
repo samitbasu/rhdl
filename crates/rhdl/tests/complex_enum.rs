@@ -230,7 +230,7 @@ fn test_nested_struct_case() {
             .unwrap()
             .bits(),
         b8::from(0xBA).bin().to_vec()
-    )
+    );
 }
 
 #[test]

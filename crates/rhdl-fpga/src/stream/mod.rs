@@ -63,7 +63,7 @@ pub struct StreamIO<T: Digital, S: Digital> {
 }
 
 #[kernel]
-/// Helper function to create a StreamIO struct from raw data and ready signals
+/// Helper function to create a `StreamIO` struct from raw data and ready signals
 pub fn stream_io<T: Digital, S: Digital>(data: Option<T>, raw: bool) -> StreamIO<T, S> {
     StreamIO::<T, S> {
         data,

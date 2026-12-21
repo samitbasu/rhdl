@@ -1,7 +1,7 @@
 //! A synchronous ram wrapped in an interface that accepts `Option<T>` for writing
 //!
 //! This version of the BRAM replaces the write enable with an `Option<T>` interface
-//! which is more idiomatic for RHDL.  THe schematic symbol looks like this:
+//! which is more idiomatic for RHDL.  `THe` schematic symbol looks like this:
 //!
 #![doc = badascii_doc::badascii_formal!(r#"
          +-+OptionSyncBRAM+---+       
@@ -61,7 +61,7 @@ use rhdl::prelude::*;
 
 #[derive(PartialEq, Debug, Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-/// The unit to include that wraps the [SyncBRAM]
+/// The unit to include that wraps the [`SyncBRAM`]
 /// The `T` parameter indicates the type of element stored in the
 /// BRAM.  It must implement [Digital].
 /// The `N` parameter indicates the number of address bits.  Thus,
@@ -88,7 +88,7 @@ impl<T: Digital, const N: usize> OptionSyncBRAM<T, N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// Create a new [OptionSyncBRAM] with the provided initial contents.
+    /// Create a new [`OptionSyncBRAM`] with the provided initial contents.
     pub fn new(initial: impl IntoIterator<Item = (Bits<N>, T)>) -> Self {
         Self {
             inner: super::synchronous::SyncBRAM::new(initial),
@@ -97,7 +97,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The input struct for the [OptionSyncBRAM]
+/// The input struct for the [`OptionSyncBRAM`]
 pub struct In<T: Digital, const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
@@ -120,7 +120,7 @@ where
 }
 
 #[kernel(allow_weak_partial)]
-/// Kernel function for [OptionSyncBRAM]
+/// Kernel function for [`OptionSyncBRAM`]
 pub fn ram_kernel<T: Digital, const N: usize>(
     _cr: ClockReset,
     i: In<T, N>,
@@ -255,7 +255,7 @@ mod tests {
         ];
         let inputs = test
             .into_iter()
-            .map(|x| x.into())
+            .map(std::convert::Into::into)
             .with_reset(1)
             .clock_pos_edge(100);
         let sim = uut.run(inputs)?;

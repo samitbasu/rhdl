@@ -50,7 +50,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The inputs to the [FIFOReadCore]
+/// The inputs to the [`FIFOReadCore`]
 pub struct In<const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
@@ -62,7 +62,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The outputs from the [FIFOReadCore]
+/// The outputs from the [`FIFOReadCore`]
 pub struct Out<const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
@@ -89,7 +89,7 @@ where
 }
 
 #[kernel]
-/// Kernel for the [FIFOReadCore]
+/// Kernel for the [`FIFOReadCore`]
 pub fn read_logic<const N: usize>(cr: ClockReset, i: In<N>, q: Q<N>) -> (Out<N>, D<N>)
 where
     rhdl::bits::W<N>: BitWidth,

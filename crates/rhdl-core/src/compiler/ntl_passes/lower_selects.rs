@@ -37,7 +37,7 @@ fn rewrite_select_with_equal_branches(op: &mut OpCode) {
     *op = OpCode::Assign(Assign {
         lhs: select.lhs,
         rhs: select.true_case,
-    })
+    });
 }
 
 fn rewrite_select_with_not(object: &Object, op: &mut OpCode) {
@@ -53,7 +53,7 @@ fn rewrite_select_with_not(object: &Object, op: &mut OpCode) {
     *op = OpCode::Not(Not {
         lhs: select.lhs,
         arg: select.selector,
-    })
+    });
 }
 
 // a <- s ? b : X
@@ -68,7 +68,7 @@ fn rewrite_select_with_dont_care_in_false(object: &Object, op: &mut OpCode) {
     *op = OpCode::Assign(Assign {
         lhs: select.lhs,
         rhs: select.true_case,
-    })
+    });
 }
 
 // a <- s ? X : b
@@ -83,7 +83,7 @@ fn rewrite_select_with_dont_care_in_true(object: &Object, op: &mut OpCode) {
     *op = OpCode::Assign(Assign {
         lhs: select.lhs,
         rhs: select.false_case,
-    })
+    });
 }
 
 fn rewrite_select_with_assign(object: &Object, op: &mut OpCode) {
@@ -99,7 +99,7 @@ fn rewrite_select_with_assign(object: &Object, op: &mut OpCode) {
     *op = OpCode::Assign(Assign {
         lhs: select.lhs,
         rhs: select.selector,
-    })
+    });
 }
 
 fn rewrite_select_with_zero_false(object: &Object, op: &mut OpCode) {
@@ -114,7 +114,7 @@ fn rewrite_select_with_zero_false(object: &Object, op: &mut OpCode) {
         lhs: select.lhs,
         arg1: select.selector,
         arg2: select.true_case,
-    })
+    });
 }
 
 fn lower_select(input: &Object, op: &mut OpCode) {

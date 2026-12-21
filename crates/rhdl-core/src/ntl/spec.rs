@@ -118,6 +118,7 @@ pub struct Assign {
     pub rhs: Wire,
 }
 
+#[must_use]
 pub fn assign(lhs: Wire, rhs: Wire) -> OpCode {
     OpCode::Assign(Assign { lhs, rhs })
 }

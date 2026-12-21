@@ -25,7 +25,7 @@ pub(crate) struct DrawableList(pub Box<[Drawable]>);
 
 impl DrawableList {
     pub(crate) fn set_start_y(&mut self, start_y: i32) {
-        for region in self.0.iter_mut() {
+        for region in &mut self.0 {
             region.start_y = start_y;
         }
     }
@@ -47,12 +47,11 @@ impl DrawableList {
         self.0
             .iter()
             .find(|r| matches!(r.kind, RegionKind::Label))
-            .map(|r| r.width)
-            .unwrap_or(0)
+            .map_or(0, |r| r.width)
     }
     pub(crate) fn set_label_width(&mut self, width: i32) {
         let delta = width - self.label_width();
-        for region in self.0.iter_mut() {
+        for region in &mut self.0 {
             if !matches!(region.kind, RegionKind::Label) {
                 region.start_x += delta;
             } else {

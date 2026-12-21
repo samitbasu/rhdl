@@ -2,11 +2,11 @@
 //!
 //! A symbol table consists of the following:
 //!
-//!  - A [SlotVec] of literals, which map [LiteralId]s to some literal value type `L` and associated metadata `M`.
-//!  - A [SlotVec] of registers, which map [RegisterId]s to some register value type `R` and associated metadata `M`.
+//!  - A [`SlotVec`] of literals, which map [`LiteralId`]s to some literal value type `L` and associated metadata `M`.
+//!  - A [`SlotVec`] of registers, which map [`RegisterId`]s to some register value type `R` and associated metadata `M`.
 //!
 //! Access to the symbol table can occur via the [Symbol] enum which can represent either a literal or a register.
-//! You can also access the table directly via the [LiteralId] and [RegisterId] types, in which case, you can access
+//! You can also access the table directly via the [`LiteralId`] and [`RegisterId`] types, in which case, you can access
 //! the literal or register values directly.
 //!
 //! Most of the methods of this are `pub(crate)`, but a few are `pub` so that you can
@@ -159,6 +159,7 @@ impl<K: SymbolKind> From<&RegisterId<K>> for Symbol<K> {
 
 impl<K: SymbolKind> Symbol<K> {
     /// Returns the literal ID if the symbol is a literal.
+    #[must_use]
     pub fn lit(self) -> Option<LiteralId<K>> {
         match self {
             Symbol::Literal(lit) => Some(lit),
@@ -166,6 +167,7 @@ impl<K: SymbolKind> Symbol<K> {
         }
     }
     /// Returns the register ID if the symbol is a register.
+    #[must_use]
     pub fn reg(self) -> Option<RegisterId<K>> {
         match self {
             Symbol::Register(reg) => Some(reg),

@@ -26,7 +26,10 @@ where
     where
         T: IntoIterator<Item = TracedSample<I, O>>,
     {
-        let samples = iter.into_iter().map(|ts| ts.to_timed_sample()).collect();
+        let samples = iter
+            .into_iter()
+            .map(crate::trace::trace_sample::TracedSample::to_timed_sample)
+            .collect();
         TestBench { samples }
     }
 }

@@ -5,10 +5,10 @@ use crate::tests::test_parse;
 /// Test that an empty module declaration generates compilable code
 #[test]
 fn test_empty_module() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo();
         endmodule
-    "#]];
+    "]];
     let module = test_parse::<ModuleList>(
         "
             module foo;
@@ -21,10 +21,10 @@ fn test_empty_module() -> miette::Result<()> {
 
 #[test]
 fn test_module_with_ports() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b);
         endmodule
-    "#]];
+    "]];
     let module = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b);
@@ -37,12 +37,12 @@ fn test_module_with_ports() -> miette::Result<()> {
 
 #[test]
 fn test_multiple_modules_with_ports() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b);
         endmodule
         module bar(input wire [1:0] c, output wire [1:0] d);
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b);
@@ -59,12 +59,12 @@ fn test_multiple_modules_with_ports() -> miette::Result<()> {
 #[test]
 // Test with and without signed, with widths and both reg and wire
 fn test_module_with_different_port_types() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b, inout reg [3:0] c);
         endmodule
         module bar(input wire signed [1:0] c, output reg signed [1:0] d);
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b, inout reg[3:0] c);
@@ -80,7 +80,7 @@ fn test_module_with_different_port_types() -> miette::Result<()> {
 
 #[test]
 fn test_if_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b);
            if (a) begin
               b = 1;
@@ -88,7 +88,7 @@ fn test_if_statement() -> miette::Result<()> {
               b = 0;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b);
@@ -106,7 +106,7 @@ fn test_if_statement() -> miette::Result<()> {
 
 #[test]
 fn test_if_else_if_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b);
            if (a) begin
               b = 1;
@@ -116,7 +116,7 @@ fn test_if_else_if_statement() -> miette::Result<()> {
               b = 0;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b);
@@ -136,13 +136,13 @@ fn test_if_else_if_statement() -> miette::Result<()> {
 
 #[test]
 fn test_if_no_else_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b);
            if (a) begin
               b = 1;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b);
@@ -158,13 +158,13 @@ fn test_if_no_else_statement() -> miette::Result<()> {
 
 #[test]
 fn test_always_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output reg [1:0] b);
            always @(posedge a, b) begin
               b <= 1;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output reg[1:0] b);
@@ -180,7 +180,7 @@ fn test_always_statement() -> miette::Result<()> {
 
 #[test]
 fn test_case_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output reg [1:0] b);
            case (a)
               2'b00 : b = 1;
@@ -189,7 +189,7 @@ fn test_case_statement() -> miette::Result<()> {
               default : b = 4;
            endcase
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output reg[1:0] b);
@@ -208,14 +208,14 @@ fn test_case_statement() -> miette::Result<()> {
 
 #[test]
 fn test_local_param_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output reg [1:0] b);
            localparam my_param = 5'b1_1001;
            always @(posedge a) begin
               b <= my_param;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output reg[1:0] b);
@@ -232,11 +232,11 @@ fn test_local_param_statement() -> miette::Result<()> {
 
 #[test]
 fn test_continuous_assign_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output wire [1:0] b);
            assign b = a + 1;
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output wire[1:0] b);
@@ -250,13 +250,13 @@ fn test_continuous_assign_statement() -> miette::Result<()> {
 
 #[test]
 fn test_non_block_assignment_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output reg [1:0] b);
            always @(posedge a) begin
               b <= 1;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output reg[1:0] b);
@@ -272,11 +272,11 @@ fn test_non_block_assignment_statement() -> miette::Result<()> {
 
 #[test]
 fn test_instance_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output reg [1:0] b);
            bar_0 bar(.c(a), .d(b));
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output reg[1:0] b);
@@ -290,14 +290,14 @@ fn test_instance_statement() -> miette::Result<()> {
 
 #[test]
 fn test_delay_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, output reg [1:0] b);
            always @(posedge a, negedge b, *) begin
               b <= 1;
               #10;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, output reg[1:0] b);
@@ -314,11 +314,11 @@ fn test_delay_statement() -> miette::Result<()> {
 
 #[test]
 fn test_concat_assignment_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [1:0] a, input wire [1:0] c, output reg [1:0] b);
            {a, c} = {1'b0, a};
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[1:0] a, input wire[1:0] c, output reg[1:0] b);
@@ -354,12 +354,12 @@ fn test_function_call_statement() -> miette::Result<()> {
 
 #[test]
 fn test_splice_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            a[1] = b;
            a[1:0] = {b, b};
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -374,11 +374,11 @@ fn test_splice_statement() -> miette::Result<()> {
 
 #[test]
 fn test_dynamic_splice_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            a[b+:1] = 1;
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -392,12 +392,12 @@ fn test_dynamic_splice_statement() -> miette::Result<()> {
 
 #[test]
 fn test_local_declaration_statement() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            wire [4:0] val1;
            reg signed [3:0] val2;
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -412,14 +412,14 @@ fn test_local_declaration_statement() -> miette::Result<()> {
 
 #[test]
 fn test_function_def_in_module() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            function [1:0] my_function(input wire [1:0] x);
                  assign my_function = x + 1;
            endfunction
            b = my_function(a);
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -436,13 +436,13 @@ fn test_function_def_in_module() -> miette::Result<()> {
 
 #[test]
 fn test_initial_statement_in_module() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            initial begin
               b = 0;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -458,7 +458,7 @@ fn test_initial_statement_in_module() -> miette::Result<()> {
 
 #[test]
 fn test_unary_expressions() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            always @(*) begin
               b = +a;
@@ -470,7 +470,7 @@ fn test_unary_expressions() -> miette::Result<()> {
               b = |a;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -492,13 +492,13 @@ fn test_unary_expressions() -> miette::Result<()> {
 
 #[test]
 fn test_ternary_expression() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            always @(*) begin
               b = (a == 1) ? 2 : 3;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -514,13 +514,13 @@ fn test_ternary_expression() -> miette::Result<()> {
 
 #[test]
 fn test_replica_expression() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            always @(*) begin
               b = {3{a}};
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -536,7 +536,7 @@ fn test_replica_expression() -> miette::Result<()> {
 
 #[test]
 fn test_index_expressions() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            always @(*) begin
               b = a[1];
@@ -544,7 +544,7 @@ fn test_index_expressions() -> miette::Result<()> {
               b = a[b+:2];
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -584,7 +584,7 @@ fn test_string_expression() -> miette::Result<()> {
 
 #[test]
 fn test_binary_expressions() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] a, output reg [1:0] b);
            always @(*) begin
               b = a << 1;
@@ -609,7 +609,7 @@ fn test_binary_expressions() -> miette::Result<()> {
               b = a * b;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module foo(input wire[2:0] a, output reg[1:0] b);
@@ -684,7 +684,7 @@ fn test_mixed_assignments_with_constants() -> miette::Result<()> {
 
 #[test]
 fn test_complex_conditional_logic() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module complex_logic(input wire [2:0] sel, input wire [7:0] data, output reg [7:0] result);
            always @(*) begin
               case (sel)
@@ -702,7 +702,7 @@ fn test_complex_conditional_logic() -> miette::Result<()> {
               endcase
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module complex_logic(input wire[2:0] sel, input wire[7:0] data, output reg[7:0] result);
@@ -730,7 +730,7 @@ fn test_complex_conditional_logic() -> miette::Result<()> {
 
 #[test]
 fn test_nested_module_instances() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module top_level(input wire  clk, input wire [3:0] in_data, output wire [3:0] out_data);
            wire [3:0] intermediate1, intermediate2;
            first_stage stage1(.clk(clk), .data_in(in_data), .data_out(intermediate1));
@@ -742,7 +742,7 @@ fn test_nested_module_instances() -> miette::Result<()> {
               data_out <= data_in + 4'b0001;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module top_level(input wire clk, input wire[3:0] in_data, output wire[3:0] out_data);
@@ -766,7 +766,7 @@ fn test_nested_module_instances() -> miette::Result<()> {
 
 #[test]
 fn test_arithmetic_and_bit_manipulation() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module bit_ops(input wire [7:0] a, input wire [7:0] b, output reg [15:0] result);
            wire [7:0] temp1, temp2, temp3;
            assign temp1 = a & b;
@@ -782,7 +782,7 @@ fn test_arithmetic_and_bit_manipulation() -> miette::Result<()> {
               end
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module bit_ops(input wire[7:0] a, input wire[7:0] b, output reg[15:0] result);
@@ -811,7 +811,7 @@ fn test_arithmetic_and_bit_manipulation() -> miette::Result<()> {
 
 #[test]
 fn test_edge_triggered_state_machine() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module state_machine(input wire  clk, input wire  rst, input wire  start, output reg [1:0] state, output reg  done);
            localparam IDLE = 2'b00;
            localparam ACTIVE = 2'b01;
@@ -849,7 +849,7 @@ fn test_edge_triggered_state_machine() -> miette::Result<()> {
               end
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module state_machine(input wire clk, input wire rst, input wire start, output reg[1:0] state, output reg done);
@@ -899,7 +899,7 @@ fn test_edge_triggered_state_machine() -> miette::Result<()> {
 
 #[test]
 fn test_dynamic_indexing_variations() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module indexing_test(input wire [7:0] data, input wire [2:0] offset, output reg [15:0] result);
            always @(*) begin
               result[7:0] = data[offset+:4];
@@ -908,7 +908,7 @@ fn test_dynamic_indexing_variations() -> miette::Result<()> {
               result[11:8] = data[6-:4];
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module indexing_test(input wire[7:0] data, input wire[2:0] offset, output reg[15:0] result);
@@ -928,7 +928,7 @@ fn test_dynamic_indexing_variations() -> miette::Result<()> {
 
 #[test]
 fn test_mixed_literal_formats() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module literal_formats(input wire [7:0] data, output reg [31:0] result);
            localparam DECIMAL_VAL = 42;
            localparam HEX_VAL = 8'hA5;
@@ -941,7 +941,7 @@ fn test_mixed_literal_formats() -> miette::Result<()> {
               result[31:24] = data | OCT_VAL;
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module literal_formats(input wire[7:0] data, output reg[31:0] result);
@@ -965,7 +965,7 @@ fn test_mixed_literal_formats() -> miette::Result<()> {
 
 #[test]
 fn test_complex_sensitivity_lists() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module sensitivity_test(input wire  clk1, input wire  clk2, input wire  rst, input wire [3:0] data, output reg [7:0] out1, output reg [7:0] out2);
            always @(posedge clk1, negedge rst) begin
               if (!rst) begin
@@ -983,7 +983,7 @@ fn test_complex_sensitivity_lists() -> miette::Result<()> {
               end
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module sensitivity_test(input wire clk1, input wire clk2, input wire rst, input wire[3:0] data, output reg[7:0] out1, output reg[7:0] out2);
@@ -1014,7 +1014,7 @@ fn test_complex_sensitivity_lists() -> miette::Result<()> {
 
 #[test]
 fn test_nested_concatenations_and_replications() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module concat_test(input wire [3:0] a, input wire [3:0] b, input wire [1:0] sel, output reg [15:0] result);
            wire [7:0] temp1, temp2;
            assign temp1 = {2{a}};
@@ -1028,7 +1028,7 @@ fn test_nested_concatenations_and_replications() -> miette::Result<()> {
               endcase
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module concat_test(input wire[3:0] a, input wire[3:0] b, input wire[1:0] sel, output reg[15:0] result);
@@ -1054,7 +1054,7 @@ fn test_nested_concatenations_and_replications() -> miette::Result<()> {
 
 #[test]
 fn test_signed_unsigned_operations() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module signed_ops(input wire signed [7:0] signed_data, input wire [7:0] unsigned_data, output reg signed [15:0] signed_result, output reg [15:0] unsigned_result);
            wire signed [7:0] temp_signed;
            wire [7:0] temp_unsigned;
@@ -1071,7 +1071,7 @@ fn test_signed_unsigned_operations() -> miette::Result<()> {
               end
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module signed_ops(input wire signed[7:0] signed_data, input wire[7:0] unsigned_data, output reg signed[15:0] signed_result, output reg[15:0] unsigned_result);
@@ -1102,7 +1102,7 @@ fn test_signed_unsigned_operations() -> miette::Result<()> {
 
 #[test]
 fn test_memory_declaration_and_access() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module memory_test(input wire  clk, input wire [2:0] addr, input wire [7:0] data_in, input wire  we, output reg [7:0] data_out);
            reg [7:0] memory[0:7];
            always @(posedge clk) begin
@@ -1112,7 +1112,7 @@ fn test_memory_declaration_and_access() -> miette::Result<()> {
               data_out <= memory[addr];
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module memory_test(input wire clk, input wire[2:0] addr, input wire[7:0] data_in, input wire we, output reg[7:0] data_out);
@@ -1133,7 +1133,7 @@ fn test_memory_declaration_and_access() -> miette::Result<()> {
 
 #[test]
 fn test_multi_dimensional_memory_operations() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module dual_port_memory(input wire  clk, input wire [3:0] addr_a, input wire [3:0] addr_b, input wire [15:0] data_in_a, input wire [15:0] data_in_b, input wire  we_a, input wire  we_b, output reg [15:0] data_out_a, output reg [15:0] data_out_b);
            reg [15:0] mem_bank_0[0:15];
            reg [15:0] mem_bank_1[0:15];
@@ -1159,7 +1159,7 @@ fn test_multi_dimensional_memory_operations() -> miette::Result<()> {
               data_out_b <= bank_sel_b ? mem_bank_1[addr_b[2:0]] : mem_bank_0[addr_b[2:0]];
            end
         endmodule
-    "#]];
+    "]];
     let modules = test_parse::<ModuleList>(
         "
             module dual_port_memory(input wire clk, input wire[3:0] addr_a, input wire[3:0] addr_b, input wire[15:0] data_in_a, input wire[15:0] data_in_b, input wire we_a, input wire we_b, output reg[15:0] data_out_a, output reg[15:0] data_out_b);

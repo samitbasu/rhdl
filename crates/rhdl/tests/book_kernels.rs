@@ -1051,5 +1051,5 @@ fn test_iterator_timed_from_map() {
         .map(|(ndx, s)| timed_sample(ndx as u64 * 50, s));
     i.take(10).for_each(|x| {
         println!("{x}");
-    })
+    });
 }

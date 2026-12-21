@@ -342,6 +342,7 @@ pub struct VariantTag {
     discriminant: i64,
 }
 
+#[must_use]
 pub fn make_variant_tag(name: &str, discriminant: i64) -> VariantTag {
     VariantTag {
         name: name.to_string().into(),
@@ -396,6 +397,7 @@ impl Default for UnifyContext {
 }
 
 impl UnifyContext {
+    #[must_use]
     pub fn modification_state(&self) -> ModificationState {
         ModificationState {
             update_count: self.update_count,
@@ -634,7 +636,7 @@ impl UnifyContext {
             AppType::Tuple(tuple) => tuple
                 .elements
                 .get(index)
-                .cloned()
+                .copied()
                 .ok_or_else(|| self.raise_type_error(UnifyError::IndexOutOfBounds { index })),
             AppType::Struct(strukt) => strukt
                 .fields
@@ -1076,7 +1078,7 @@ impl UnifyContext {
         if x.elements.is_empty() {
             return Ok(());
         }
-        for a in x.elements.iter() {
+        for a in &x.elements {
             self.unify(*a, y)?;
         }
         Ok(())
@@ -1103,7 +1105,7 @@ impl UnifyContext {
         self.unify(x.len, y.len)
     }
     fn unify_uncolored_struct(&mut self, x: &AppStruct, y: TypeId) -> Result<(), RHDLError> {
-        for (_, t) in x.fields.iter() {
+        for (_, t) in &x.fields {
             self.unify(*t, y)?;
         }
         Ok(())
@@ -1132,7 +1134,7 @@ impl UnifyContext {
     }
     fn unify_uncolored_enum(&mut self, x: &AppEnum, y: TypeId) -> Result<(), RHDLError> {
         self.unify(x.discriminant, y)?;
-        for (_, t) in x.variants.iter() {
+        for (_, t) in &x.variants {
             self.unify(*t, y)?;
         }
         Ok(())
@@ -1274,7 +1276,7 @@ mod tests {
         let z = ctx.ty_var(id);
         assert!(ctx.unify(x, y).is_ok());
         assert!(ctx.unify(x, z).is_ok());
-        debug!("{}", ctx);
+        debug!("{ctx}");
         let m = ctx.into_kind(z).unwrap();
         println!("{m:?}");
     }

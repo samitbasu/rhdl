@@ -180,7 +180,7 @@ impl std::fmt::Debug for MirContext<'_> {
         for (lit, (expr, _)) in self.symtab.iter_lit() {
             writeln!(f, "{lit:?} -> {expr:?}")?;
         }
-        for (id, func) in self.stash.iter() {
+        for (id, func) in &self.stash {
             writeln!(f, "Function f{id:?} {func:?}")?;
         }
         for op in &self.ops {
@@ -283,7 +283,7 @@ impl<'a> MirContext<'a> {
     // resulting register.
     fn bind(&mut self, name: &'static str, id: NodeId) {
         let reg = self.reg_named(id, name);
-        debug!("Binding {}#{:?} to {:?}", name, id, reg);
+        debug!("Binding {name}#{id:?} to {reg:?}");
         self.scopes[self.active_scope.0].names.insert(name, reg);
     }
     // Rebind a local variable to a new slot.  We need
@@ -306,7 +306,7 @@ impl<'a> MirContext<'a> {
                 .into());
         };
         self.scopes[scope.0].names.insert(name, reg);
-        debug!("Rebound {} from {:?} to {:?}", name, prev, reg);
+        debug!("Rebound {name} from {prev:?} to {reg:?}");
         Ok(Rebind {
             from: prev,
             to: reg,
@@ -484,7 +484,7 @@ impl<'a> MirContext<'a> {
     }
     fn coerce_literal_to_i32(&self, val: &ExprLit, loc: NodeId) -> Result<i32> {
         match val {
-            ExprLit::Int(i) => i.parse::<i32>().map_err(|err| err.into()),
+            ExprLit::Int(i) => i.parse::<i32>().map_err(std::convert::Into::into),
             ExprLit::Bool(b) => Ok(if *b { 1 } else { 0 }),
             ExprLit::TypedBits(tb) => tb.value.as_i64().map(|x| x as i32),
             ExprLit::Empty => Err(self.raise_ice(ICE::CannotCoerceEmptyToInteger, loc).into()),
@@ -553,13 +553,13 @@ impl<'a> MirContext<'a> {
                 Ok(CaseArgument::Slot(disc))
             }
             ArmKind::Enum(arm_enum) => {
-                log::trace!("arm enum {:?}", arm_enum);
+                log::trace!("arm enum {arm_enum:?}");
                 self.new_scope();
                 // Allocate the local bindings for the match pattern
                 // In the above example, this simply means we get names for `a` and `b`.
                 self.bind_pattern(&arm_enum.pat)?;
                 let discriminant = arm_enum.discriminant.clone();
-                log::trace!("arm discriminant {:?}", discriminant);
+                log::trace!("arm discriminant {discriminant:?}");
                 // The discriminant is stored in a literal slot to build the case
                 // block with later on.
                 let discriminant_slot = self.lit(
@@ -685,7 +685,7 @@ impl<'a> MirContext<'a> {
         Ok(result)
     }
     fn type_pattern(&mut self, pattern: &Pat, kind: Kind) -> Result<()> {
-        debug!("Type pattern {:?} {:?}", pattern, kind);
+        debug!("Type pattern {pattern:?} {kind:?}");
         match &pattern.kind {
             PatKind::Ident(ident) => {
                 let (slot, _) = self.lookup_name(ident.name).ok_or_else(|| {
@@ -696,7 +696,7 @@ impl<'a> MirContext<'a> {
                         pattern.id,
                     )
                 })?;
-                debug!("Binding {:?} to {:?} via {:?}", ident, kind, slot);
+                debug!("Binding {ident:?} to {kind:?} via {slot:?}");
                 self.bind_slot_to_type(slot, kind);
                 Ok(())
             }
@@ -791,7 +791,7 @@ impl<'a> MirContext<'a> {
                 BitsKind::Unsigned => self.op(op_as_bits_inferred(lhs, arg), id),
                 BitsKind::Signed => self.op(op_as_signed_inferred(lhs, arg), id),
             }
-        };
+        }
         Ok(lhs)
     }
     fn call(&mut self, id: NodeId, call: &ExprCall) -> Result<Slot> {
@@ -807,7 +807,7 @@ impl<'a> MirContext<'a> {
             KernelFnKind::BitConstructor(len) => self.op(op_as_bits(lhs, args[0], *len), id),
             KernelFnKind::SignedBitsConstructor(len) => {
                 self.bind_slot_to_type(args[0], Kind::make_signed(128));
-                self.op(op_as_signed(lhs, args[0], *len), id)
+                self.op(op_as_signed(lhs, args[0], *len), id);
             }
             KernelFnKind::TupleStructConstructor(tb) => {
                 let fields = args
@@ -843,7 +843,7 @@ impl<'a> MirContext<'a> {
                 match wrap_op {
                     WrapOp::None => self.op(op_wrap(lhs, empty, *wrap_op), id),
                     _ => self.op(op_wrap(lhs, args[0], *wrap_op), id),
-                };
+                }
             }
         }
         Ok(lhs)
@@ -944,7 +944,7 @@ impl<'a> MirContext<'a> {
         let lhs = self.reg(id);
         let arg = self.expr(&field.expr)?;
         let path = field.member.clone().into();
-        debug!("field path {:?}", path);
+        debug!("field path {path:?}");
         self.op(op_index(lhs, arg, path), id);
         Ok(lhs)
     }
@@ -1045,14 +1045,14 @@ impl<'a> MirContext<'a> {
     fn if_expr(&mut self, id: NodeId, if_expr: &ExprIf) -> Result<Slot> {
         let op_result = self.reg(id);
         let then_result = self.reg(if_expr.then_branch.id);
-        let else_id = if_expr.else_branch.as_ref().map(|x| x.id).unwrap_or(id);
+        let else_id = if_expr.else_branch.as_ref().map_or(id, |x| x.id);
         let else_result = self.reg(else_id);
         let cond = self.expr(&if_expr.cond)?;
         let locals_prior_to_branch = self.locals();
-        debug!("Locals prior to branch {:?}", locals_prior_to_branch);
+        debug!("Locals prior to branch {locals_prior_to_branch:?}");
         self.block(then_result, &if_expr.then_branch)?;
         let locals_after_then_branch = self.locals().clone();
-        debug!("Locals after then branch {:?}", locals_after_then_branch);
+        debug!("Locals after then branch {locals_after_then_branch:?}");
         self.set_locals(&locals_prior_to_branch, id)?;
         if let Some(expr) = if_expr.else_branch.as_ref() {
             self.wrap_expr_in_block(else_result, expr)?;
@@ -1078,7 +1078,7 @@ impl<'a> MirContext<'a> {
             .iter()
             .map(|x| self.rebind(x.name, id).map(|r| (x.clone(), r)))
             .collect::<Result<_>>()?;
-        debug!("post_branch bindings set {:?}", post_branch_bindings);
+        debug!("post_branch bindings set {post_branch_bindings:?}");
         for (var, rebind) in &post_branch_bindings {
             let then_binding = *locals_after_then_branch.get(var).ok_or_else(|| {
                 self.raise_ice(
@@ -1172,7 +1172,7 @@ impl<'a> MirContext<'a> {
             let cases = arguments
                 .iter()
                 .cloned()
-                .zip(arm_bindings.into_iter().cloned())
+                .zip(arm_bindings.into_iter().copied())
                 .collect::<Vec<_>>();
             let new_binding = rebind.to;
             self.op(op_case(new_binding, discriminant, cases), id);
@@ -1427,7 +1427,7 @@ impl<'a> MirContext<'a> {
         }
     }
     fn struct_expr(&mut self, id: NodeId, strukt: &ExprStruct) -> Result<Slot> {
-        debug!("Struct expr {:?}", strukt,);
+        debug!("Struct expr {strukt:?}");
         let lhs = self.reg(id);
         let fields = strukt
             .fields
@@ -1541,9 +1541,10 @@ pub fn compile_mir(func: &ast_impl::KernelFn, mode: CompilationMode) -> Result<M
     let source = func.sources()?;
     for id in 0..func.id.as_u32() {
         let node = NodeId::new(id);
-        if !source.span_map.contains_key(&node) {
-            panic!("Missing span for node {node:?}");
-        }
+        assert!(
+            source.span_map.contains_key(&node),
+            "Missing span for node {node:?}"
+        );
     }
     let copy_source = source.clone();
     let mut compiler = MirContext::new(&source, mode, func.fn_id);

@@ -105,7 +105,7 @@ impl<T: Digital, const N: usize> SyncBRAM<T, N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// Create a new [SyncBRAM] with the provided initial contents.
+    /// Create a new [`SyncBRAM`] with the provided initial contents.
     pub fn new(initial: impl IntoIterator<Item = (Bits<N>, T)>) -> Self {
         let len = (1 << N) as usize;
         Self {
@@ -134,7 +134,7 @@ pub struct In<T: Digital, const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// The read address to provide to the [SyncBRAM]
+    /// The read address to provide to the [`SyncBRAM`]
     pub read_addr: Bits<N>,
     /// The write parameters as a [Write] struct.
     pub write: Write<T, N>,
@@ -389,7 +389,7 @@ mod tests {
     fn test_hdl_output() -> miette::Result<()> {
         type UC = SyncBRAM<b8, 4>;
         let uut: UC = SyncBRAM::new((0..).map(|ndx| (bits(ndx), bits(0))));
-        let expect = expect_test::expect![[r#"
+        let expect = expect_test::expect![[r"
             module top(input wire [1:0] clock_reset, input wire [16:0] i, output reg [7:0] o);
                wire [3:0] read_addr;
                wire [3:0] write_addr;
@@ -429,7 +429,7 @@ mod tests {
                   end
                end
             endmodule
-        "#]];
+        "]];
         let hdl = uut.hdl("top")?.modules.pretty();
         expect.assert_eq(&hdl);
         let stream = random_command_stream(1000);
@@ -456,7 +456,7 @@ mod tests {
         ];
         let inputs = test
             .into_iter()
-            .map(|x| x.into())
+            .map(std::convert::Into::into)
             .with_reset(1)
             .clock_pos_edge(100);
         let sim = uut.run(inputs)?;

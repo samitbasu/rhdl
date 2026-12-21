@@ -291,12 +291,11 @@ impl<'a> NetListHDLBuilder<'a> {
             .inputs
             .iter()
             .enumerate()
-            .flat_map(|(ndx, x)| {
-                (!x.is_empty()).then(|| {
-                    let name = format_ident!("arg_{ndx}");
-                    let width = vlog::unsigned_width(x.len());
-                    parse_quote! { input wire #width #name }
-                })
+            .filter(|&(_ndx, x)| !x.is_empty())
+            .map(|(ndx, x)| {
+                let name = format_ident!("arg_{ndx}");
+                let width = vlog::unsigned_width(x.len());
+                parse_quote! { input wire #width #name }
             })
             .chain(std::iter::once({
                 let name = format_ident!("out");
@@ -317,7 +316,7 @@ impl<'a> NetListHDLBuilder<'a> {
         let mut wires = BTreeSet::default();
         for lop in &self.ntl.ops {
             if let OpCode::BlackBox(black_box) = &lop.op {
-                wires.extend(black_box.lhs.iter().copied().flat_map(Wire::reg))
+                wires.extend(black_box.lhs.iter().copied().filter_map(Wire::reg));
             }
         }
         let declarations = registers
@@ -337,7 +336,7 @@ impl<'a> NetListHDLBuilder<'a> {
                 let target = self.reg(Wire::Register(reg), None)?;
                 let bit = syn::Index::from(bit);
                 let arg = format_ident!("arg_{ndx}");
-                self.add_stmt(parse_quote! {#target = #arg[#bit]})
+                self.add_stmt(parse_quote! {#target = #arg[#bit]});
             }
         }
         let submodules = self

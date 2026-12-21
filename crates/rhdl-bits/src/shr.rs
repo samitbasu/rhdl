@@ -23,7 +23,7 @@
 //! assert_eq!(b, b8(0b0000_1101));
 //! ```
 //!
-//! We can convert them to [DynBits] and right shift them too:
+//! We can convert them to [`DynBits`] and right shift them too:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -32,7 +32,7 @@
 //! let b = a >> 4; // 0b0000_1101
 //! assert_eq!(b.as_bits::<8>(), b8(0b0000_1101));
 //! ```
-//! We can also right shift [DynBits] by a [Bits] value:
+//! We can also right shift [`DynBits`] by a [Bits] value:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -53,7 +53,7 @@
 //! assert_eq!(b, s8(-19));
 //! ```
 //!
-//! You can also right shift [SignedBits] by a [Bits] value:
+//! You can also right shift [`SignedBits`] by a [Bits] value:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -63,7 +63,7 @@
 //! assert_eq!(b, s8(-19));
 //! ```
 //!
-//! You can convert them to [SignedDynBits] and right shift them too:
+//! You can convert them to [`SignedDynBits`] and right shift them too:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -73,7 +73,7 @@
 //! assert_eq!(b.as_signed_bits::<8>(), s8(-19));
 //! ```
 //!
-//! You can also right shift [SignedDynBits] by a [Bits] value:
+//! You can also right shift [`SignedDynBits`] by a [Bits] value:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;

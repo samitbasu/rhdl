@@ -24,7 +24,7 @@ impl Pass for SymbolTableIsComplete {
                         &input,
                         ICE::IncompleteSymbolTableInNetList,
                         lop.loc,
-                    )))
+                    )));
                 }
             });
             if let Some(err) = err {

@@ -30,7 +30,7 @@ use rhdl::{
 };
 
 #[derive(Clone)]
-/// The [SingleStage] test fixture
+/// The [`SingleStage`] test fixture
 ///
 /// Create this with the `single_stage` helper function.
 /// The result can be simulated, but not synthesized.

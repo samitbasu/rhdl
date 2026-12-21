@@ -77,6 +77,7 @@ pub mod step_5 {
     // ANCHOR: xor-step-5
     /*
     👇 needed! */
+    #[must_use]
     pub fn xor_gate(i: Signal<(bool, bool), Red>, _q: ()) -> (Signal<bool, Red>, ()) {
         todo!()
     }
@@ -88,6 +89,7 @@ pub mod step_6 {
     use rhdl::prelude::*;
 
     // ANCHOR: xor-step-6
+    #[must_use]
     pub fn xor_gate(i: Signal<(bool, bool), Red>, _q: ()) -> (Signal<bool, Red>, ()) {
         let (a, b) = i.val(); // 👈 a and b are both bool
         let c = a ^ b; // 👈 Exclusive OR
@@ -112,13 +114,13 @@ pub mod step_7 {
     // ANCHOR: xor-step-8
     #[test]
     fn test_xor_gate() {
-        let (out, _) = xor_gate(signal((true, false)), ());
+        let (out, ()) = xor_gate(signal((true, false)), ());
         assert!(out.val());
-        let (out, _) = xor_gate(signal((true, true)), ());
+        let (out, ()) = xor_gate(signal((true, true)), ());
         assert!(!out.val());
-        let (out, _) = xor_gate(signal((false, false)), ());
+        let (out, ()) = xor_gate(signal((false, false)), ());
         assert!(!out.val());
-        let (out, _) = xor_gate(signal((false, true)), ());
+        let (out, ()) = xor_gate(signal((false, true)), ());
         assert!(out.val());
     }
     // ANCHOR_END: xor-step-8
@@ -159,7 +161,7 @@ pub mod step_8 {
         let inputs = [(false, false), (false, true), (true, false), (true, true)];
         let outputs = [false, true, true, false];
         inputs.iter().zip(outputs.iter()).for_each(|(inp, outp)| {
-            let (y, _) = xor_gate(signal(*inp), ());
+            let (y, ()) = xor_gate(signal(*inp), ());
             assert_eq!(y.val(), *outp);
         });
     }
@@ -185,7 +187,7 @@ pub mod step_8 {
         let it = inputs.into_iter().cycle().take(5).map(signal).uniform(100);
         let uut = XorGate;
         for y in uut.run(it)? {
-            eprintln!("{}", y);
+            eprintln!("{y}");
         }
         Ok(())
     }

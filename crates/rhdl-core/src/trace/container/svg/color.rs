@@ -48,11 +48,14 @@ fn compute_trace_color(kind: Kind) -> Option<TraceColor> {
             inner
                 .fields
                 .iter()
-                .flat_map(|x| compute_trace_color(x.kind)),
+                .filter_map(|x| compute_trace_color(x.kind)),
         ),
-        Kind::Tuple(inner) => {
-            color_merged(inner.elements.iter().flat_map(|x| compute_trace_color(*x)))
-        }
+        Kind::Tuple(inner) => color_merged(
+            inner
+                .elements
+                .iter()
+                .filter_map(|x| compute_trace_color(*x)),
+        ),
         Kind::Array(inner) => compute_trace_color(*inner.base),
     }
 }

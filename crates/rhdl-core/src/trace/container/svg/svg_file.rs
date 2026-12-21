@@ -88,7 +88,7 @@ impl SvgFile {
             .map(|(time, value)| (*time, try_path(value, path)));
         bucketize(tail, sliced, trace_color)
             .iter()
-            .map(|bucket| bucket.into())
+            .map(std::convert::Into::into)
             .collect()
     }
     fn trace_out(&self, tail: u64, name: &str, trace_id: TraceId, waves: &mut Vec<Waveform>) {
@@ -111,7 +111,7 @@ impl SvgFile {
                         data,
                     }
                 }),
-        )
+        );
     }
     fn write(&self, tail: u64, top: &str, tree: &TraceTree, waves: &mut Vec<Waveform>) {
         for (name, subtree) in &tree.children {
@@ -144,8 +144,7 @@ impl SvgFile {
                 options
                     .name_filters
                     .as_ref()
-                    .map(|f| f.is_match(&w.hint))
-                    .unwrap_or(true)
+                    .is_none_or(|f| f.is_match(&w.hint))
             })
             .map(|w| w.split_at_gaps(&gaps).render(options, &gaps))
             .collect::<Vec<_>>();
@@ -155,9 +154,13 @@ impl SvgFile {
             wave.set_start_y((i + 1) as i32 * spacing);
         }
         // Calculate the maximum label width
-        let max_width = svg_waves.iter().map(|w| w.label_width()).max().unwrap_or(0);
+        let max_width = svg_waves
+            .iter()
+            .map(super::drawable::DrawableList::label_width)
+            .max()
+            .unwrap_or(0);
         // Shift all waveforms so they have the same label width
-        for wave in svg_waves.iter_mut() {
+        for wave in &mut svg_waves {
             wave.set_label_width(max_width);
         }
         let doc = make_svg_document(&svg_waves, &self.times, &gaps, options);

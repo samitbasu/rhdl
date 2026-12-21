@@ -19,7 +19,7 @@
 //!
 //! The internal circuitry of the reset conditioner is
 //! show below.  The reset conditioner is essentially a
-//! [Sync1Bit] one-bit synchronizer, with a constant
+//! [`Sync1Bit`] one-bit synchronizer, with a constant
 //! input (and inverted output).  The difference is that
 //! the resets of both flip flops are tied to the input
 //! reset.  
@@ -94,7 +94,7 @@ use rhdl::{
 use syn::parse_quote;
 
 #[derive(PartialEq, Debug, Clone, Default)]
-/// The [ResetConditioner] circuit.  Here `W` is the
+/// The [`ResetConditioner`] circuit.  Here `W` is the
 /// domain where the `reset` circuit originates, and
 /// `R` is the domain where the reset is being sent to
 /// (i.e., is synchronous with).
@@ -104,7 +104,7 @@ pub struct ResetConditioner<W: Domain, R: Domain> {
 }
 
 #[derive(PartialEq, Debug, Digital, Copy, Timed, Clone)]
-/// The inputs to the [ResetConditioner].
+/// The inputs to the [`ResetConditioner`].
 pub struct In<W: Domain, R: Domain> {
     /// The raw reset signal that is asserted asynchronously
     pub reset: Signal<Reset, W>,
@@ -261,7 +261,7 @@ mod tests {
 
     #[test]
     fn test_hdl_generation() -> miette::Result<()> {
-        let expect = expect_test::expect![[r#"
+        let expect = expect_test::expect![[r"
             module top(input wire [1:0] i, output wire [0:0] o);
                wire [0:0] i_reset;
                wire [0:0] clock;
@@ -280,7 +280,7 @@ mod tests {
                   end
                end
             endmodule
-        "#]];
+        "]];
         let uut = ResetConditioner::<Red, Blue>::default();
         let hdl = uut.hdl("top")?.modules.pretty();
         expect.assert_eq(&hdl);

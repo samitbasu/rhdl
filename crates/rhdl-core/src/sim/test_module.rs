@@ -36,7 +36,7 @@ impl TestModule {
             .status()
             .expect("Icarus Verilog should be installed and in your PATH.");
         if !status.success() {
-            return Err(anyhow::anyhow!("Failed to compile testbench with {}", status).into());
+            return Err(anyhow::anyhow!("Failed to compile testbench with {status}").into());
         }
         let mut cmd = std::process::Command::new("vvp");
         cmd.arg(d_path.join("testbench"));

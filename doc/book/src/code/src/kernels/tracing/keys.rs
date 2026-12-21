@@ -30,7 +30,7 @@ pub mod step_1 {
             let traced = session.traced_at_time(ndx as u64 * 100, || {
                 kernel_3(b6::from(*a), b6::from(b));
             });
-            trace::container::TraceContainer::record(&mut svg, &traced).unwrap()
+            trace::container::TraceContainer::record(&mut svg, &traced).unwrap();
         }
         if !std::path::PathBuf::from("trace_keys.svg").exists() {
             let mut file = std::fs::File::create("trace_keys.svg").unwrap();
@@ -67,7 +67,7 @@ pub mod step_2 {
             let traced = session.traced_at_time(ndx as u64 * 100, || {
                 kernel_4(b6::from(*a), b6::from(b));
             });
-            trace::container::TraceContainer::record(&mut svg, &traced).unwrap()
+            trace::container::TraceContainer::record(&mut svg, &traced).unwrap();
         }
         if !std::path::PathBuf::from("trace_keys_2.svg").exists() {
             let mut file = std::fs::File::create("trace_keys_2.svg").unwrap();

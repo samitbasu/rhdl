@@ -73,7 +73,7 @@ pub struct Rhdl2Axi<T: Digital> {
 }
 
 #[derive(Debug, PartialEq, Digital, Clone, Copy)]
-/// Inputs for the [Rhdl2Axi] core
+/// Inputs for the [`Rhdl2Axi`] core
 pub struct In<T: Digital> {
     /// The data signal on the RHDL upstream
     pub data: Option<T>,
@@ -82,7 +82,7 @@ pub struct In<T: Digital> {
 }
 
 #[derive(Debug, PartialEq, Digital, Clone, Copy)]
-/// Outputs from the [Rhdl2Axi] core
+/// Outputs from the [`Rhdl2Axi`] core
 pub struct Out<T: Digital> {
     /// The data signal on the AXI downstream
     pub tdata: T,

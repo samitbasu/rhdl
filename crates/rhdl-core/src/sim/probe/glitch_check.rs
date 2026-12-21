@@ -1,9 +1,9 @@
 //! Probe to check for glitches in a stream of traced samples
 use crate::{Clock, Digital, trace::trace_sample::TracedSample};
 
-/// The GlitchCheck struct.  Not intended to be used directly;
-/// use the [glitch_check] function to create one, or use
-/// the extension trait in [crate::sim::probe::ext].
+/// The `GlitchCheck` struct.  Not intended to be used directly;
+/// use the [`glitch_check`] function to create one, or use
+/// the extension trait in [`crate::sim::probe::ext`].
 /// See the [book] for an example of its use.
 pub struct GlitchCheck<T, I, F> {
     clk: Clock,
@@ -75,13 +75,12 @@ where
             let (clk, value) = (self.func)(&sample);
             let pos_edge = clk.raw() && !self.clk.raw();
             let output_changed = value != self.prev_val;
-            if output_changed && !pos_edge && sample.time - self.edge_time > self.tolerance {
-                panic!(
-                    "Glitch detected at time: {time}, sample = {value:?}, prev_val = {prev:?}",
-                    time = sample.time,
-                    prev = self.prev_val
-                );
-            }
+            assert!(
+                !(output_changed && !pos_edge && sample.time - self.edge_time > self.tolerance),
+                "Glitch detected at time: {time}, sample = {value:?}, prev_val = {prev:?}",
+                time = sample.time,
+                prev = self.prev_val
+            );
             if pos_edge {
                 self.edge_time = sample.time;
             }

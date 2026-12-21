@@ -24,7 +24,7 @@ impl From<&BitString> for vlog::LitVerilog {
             BitString::Signed(bits) => bitx_string(bits),
             BitString::Unsigned(bits) => bitx_string(bits),
         };
-        vlog::lit_verilog(len as u32, &format!("{}{}", sign_base, s))
+        vlog::lit_verilog(len as u32, &format!("{sign_base}{s}"))
     }
 }
 
@@ -48,10 +48,12 @@ impl From<BitString> for Kind {
 
 impl BitString {
     /// Is this a signed bit string?
+    #[must_use]
     pub fn is_signed(&self) -> bool {
         matches!(self, BitString::Signed(_))
     }
     /// Get the length of the bit string
+    #[must_use]
     pub fn len(&self) -> usize {
         match self {
             BitString::Signed(bits) => bits.len(),
@@ -59,10 +61,12 @@ impl BitString {
         }
     }
     /// Is this an empty bit string?
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
     /// Get the bits of the bit string
+    #[must_use]
     pub fn bits(&self) -> &[BitX] {
         match self {
             BitString::Signed(bits) => bits,
@@ -88,18 +92,22 @@ impl BitString {
         Ok(bs.into())
     }
     /// Is this bit string all zeros?
+    #[must_use]
     pub fn is_zero(&self) -> bool {
         self.bits().iter().all(|b| *b == BitX::Zero)
     }
     /// Is this bit string all ones?
+    #[must_use]
     pub fn is_ones(&self) -> bool {
         self.bits().iter().all(|b| *b == BitX::One)
     }
     /// Create a bit string of the given length, filled with zeros
+    #[must_use]
     pub fn zeros(len: usize) -> BitString {
         BitString::Unsigned(std::iter::repeat_n(BitX::Zero, len).collect())
     }
     /// Create a bit string of the given length, filled with don't cares
+    #[must_use]
     pub fn dont_care(&self) -> BitString {
         match self {
             BitString::Signed(bits) => BitString::Signed(bits.iter().map(|_| BitX::X).collect()),
@@ -109,6 +117,7 @@ impl BitString {
         }
     }
     /// Create a bit string of the given kind, filled with don't cares
+    #[must_use]
     pub fn dont_care_from_kind(kind: Kind) -> BitString {
         if kind.is_signed() {
             BitString::Signed(std::iter::repeat_n(BitX::X, kind.bits()).collect())

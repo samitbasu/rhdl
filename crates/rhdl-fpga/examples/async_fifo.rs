@@ -22,7 +22,7 @@ fn main() -> Result<(), RHDLError> {
             input.next = signal(false);
             if output.data.val().is_some() && rand::random::<bool>() {
                 input.next = signal(true);
-                assert_eq!(output_seq.next(), output.data.val())
+                assert_eq!(output_seq.next(), output.data.val());
             }
         },
         50,

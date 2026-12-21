@@ -79,16 +79,18 @@ impl IntoIterator for TypedBits {
 }
 
 impl TypedBits {
-    /// An empty TypedBits value
+    /// An empty `TypedBits` value
     pub const EMPTY: TypedBits = TypedBits {
         bits: Vec::new(),
         kind: Kind::Empty,
     };
-    /// Create a new TypedBits value
+    /// Create a new `TypedBits` value
+    #[must_use]
     pub fn new(bits: Vec<BitX>, kind: Kind) -> Self {
         TypedBits { bits, kind }
     }
-    /// Returns the kind of the TypedBits.
+    /// Returns the kind of the `TypedBits`.
+    #[must_use]
     pub fn kind(&self) -> Kind {
         self.kind
     }
@@ -97,25 +99,30 @@ impl TypedBits {
         self.bits.iter()
     }
     /// Returns the number of bits.
+    #[must_use]
     pub fn len(&self) -> usize {
         self.bits.len()
     }
     /// Returns a slice of the bits.
+    #[must_use]
     pub fn bits(&self) -> &[BitX] {
         &self.bits
     }
     /// Returns true if this type has no bits
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.bits.is_empty()
     }
-    /// Returns a TypedBits with all bits set to X for the given kind.
+    /// Returns a `TypedBits` with all bits set to X for the given kind.
+    #[must_use]
     pub fn dont_care_from_kind(kind: Kind) -> Self {
         Self {
             bits: vec![BitX::X; kind.bits()],
             kind,
         }
     }
-    /// Returns a TypedBits with all bits set to X.
+    /// Returns a `TypedBits` with all bits set to X.
+    #[must_use]
     pub fn dont_care(self) -> Self {
         Self {
             bits: vec![BitX::X; self.bits.len()],
@@ -130,7 +137,7 @@ impl TypedBits {
             kind,
         })
     }
-    /// Splice a value into this TypedBits at the given path.
+    /// Splice a value into this `TypedBits` at the given path.
     pub fn splice(&self, path: &Path, value: TypedBits) -> Result<TypedBits> {
         let (range, kind) = bit_range(self.kind, path)?;
         if kind != value.kind {
@@ -141,13 +148,13 @@ impl TypedBits {
             }));
         }
         let mut new_bits = self.bits.clone();
-        new_bits.splice(range, value.bits.iter().cloned());
+        new_bits.splice(range, value.bits.iter().copied());
         Ok(TypedBits {
             bits: new_bits,
             kind: self.kind,
         })
     }
-    /// Get the discriminant of an enum TypedBits.
+    /// Get the discriminant of an enum `TypedBits`.
     pub fn discriminant(&self) -> Result<TypedBits> {
         if self.kind.is_enum() {
             self.path(&Path::default().discriminant())
@@ -155,7 +162,7 @@ impl TypedBits {
             Ok(self.clone())
         }
     }
-    /// Resize the TypedBits as an unsigned value.
+    /// Resize the `TypedBits` as an unsigned value.
     fn resize_unsigned(&self, bits: usize) -> TypedBits {
         if bits <= self.bits.len() {
             return TypedBits {
@@ -174,7 +181,7 @@ impl TypedBits {
             kind: Kind::make_bits(bits),
         }
     }
-    /// Resize the TypedBits as a signed value.
+    /// Resize the `TypedBits` as a signed value.
     fn resize_signed(&self, bits: usize) -> TypedBits {
         if bits <= self.bits.len() {
             return TypedBits {
@@ -182,7 +189,7 @@ impl TypedBits {
                 kind: Kind::make_signed(bits),
             };
         }
-        let sign_bit = self.bits.last().cloned().unwrap_or(BitX::Zero);
+        let sign_bit = self.bits.last().copied().unwrap_or(BitX::Zero);
         TypedBits {
             bits: self
                 .bits
@@ -194,7 +201,7 @@ impl TypedBits {
             kind: Kind::make_signed(bits),
         }
     }
-    /// Resize the TypedBits to the given number of bits.
+    /// Resize the `TypedBits` to the given number of bits.
     pub fn resize(&self, bits: usize) -> Result<TypedBits> {
         match &self.kind {
             Kind::Bits(_) => Ok(self.resize_unsigned(bits)),
@@ -205,7 +212,7 @@ impl TypedBits {
             })),
         }
     }
-    /// Extend the TypedBits with zeros.
+    /// Extend the `TypedBits` with zeros.
     pub fn xext(&self, len: usize) -> Result<TypedBits> {
         self.resize(self.kind.bits() + len)
     }
@@ -241,7 +248,7 @@ impl TypedBits {
         let bits = self.bits.iter().copied().skip(len).collect();
         Ok(TypedBits { bits, kind })
     }
-    /// Cast this TypedBits to an unsigned TypedBits of the given length.
+    /// Cast this `TypedBits` to an unsigned `TypedBits` of the given length.
     pub fn unsigned_cast(&self, bits: usize) -> Result<TypedBits> {
         if bits > self.kind.bits() {
             return Ok(TypedBits {
@@ -267,10 +274,10 @@ impl TypedBits {
             kind: Kind::make_bits(bits),
         })
     }
-    /// Cast this TypedBits to a signed TypedBits of the given length.
+    /// Cast this `TypedBits` to a signed `TypedBits` of the given length.
     pub fn signed_cast(&self, bits: usize) -> Result<TypedBits> {
         if bits > self.kind.bits() {
-            let sign_bit = self.bits.last().cloned().unwrap_or(BitX::Zero);
+            let sign_bit = self.bits.last().copied().unwrap_or(BitX::Zero);
             return Ok(TypedBits {
                 bits: self
                     .bits
@@ -283,7 +290,7 @@ impl TypedBits {
             });
         }
         let (base, rest) = self.bits.split_at(bits);
-        let new_sign_bit = base.last().cloned().unwrap_or(BitX::Zero);
+        let new_sign_bit = base.last().copied().unwrap_or(BitX::Zero);
         if rest.iter().any(|b| *b != new_sign_bit) {
             return Err(rhdl_error(DynamicTypeError::SignedCastWithWidthFailed {
                 value: self.clone(),
@@ -295,7 +302,7 @@ impl TypedBits {
             kind: Kind::make_signed(bits),
         })
     }
-    /// Interpret this TypedBits as an i64.
+    /// Interpret this `TypedBits` as an i64.
     pub fn as_i64(&self) -> Result<i64> {
         let tb64 = match &self.kind {
             Kind::Bits(_) => self.unsigned_cast(64)?,
@@ -315,14 +322,16 @@ impl TypedBits {
         Ok(ret as i64)
     }
     /// Return true if any bit is 1.
+    #[must_use]
     pub fn any(&self) -> TypedBits {
         self.bits.iter().fold(BitX::Zero, |a, b| a | *b).into()
     }
     /// Return true if all bits are 1.
+    #[must_use]
     pub fn all(&self) -> TypedBits {
         self.bits.iter().fold(BitX::One, |a, b| a & *b).into()
     }
-    /// Cast this TypedBits to a signed TypedBits.
+    /// Cast this `TypedBits` to a signed `TypedBits`.
     pub fn as_signed(&self) -> Result<TypedBits> {
         if let Kind::Bits(ndx) = self.kind {
             Ok(TypedBits {
@@ -335,7 +344,7 @@ impl TypedBits {
             }))
         }
     }
-    /// Cast this TypedBits to an unsigned TypedBits.
+    /// Cast this `TypedBits` to an unsigned `TypedBits`.
     pub fn as_unsigned(&self) -> Result<TypedBits> {
         if let Kind::Signed(ndx) = self.kind {
             Ok(TypedBits {
@@ -348,10 +357,10 @@ impl TypedBits {
             }))
         }
     }
-    /// Returns the sign bit of this TypedBits.
+    /// Returns the sign bit of this `TypedBits`.
     pub fn sign_bit(&self) -> Result<TypedBits> {
         if self.kind.is_signed() {
-            Ok(self.bits.last().cloned().unwrap_or(BitX::Zero).into())
+            Ok(self.bits.last().copied().unwrap_or(BitX::Zero).into())
         } else {
             Err(rhdl_error(DynamicTypeError::CannotGetSignBit {
                 value: self.clone(),
@@ -359,10 +368,11 @@ impl TypedBits {
         }
     }
     /// Compute the XOR of all bits.
+    #[must_use]
     pub fn xor(&self) -> TypedBits {
         self.bits.iter().fold(BitX::Zero, |a, b| a ^ *b).into()
     }
-    /// Interpret this TypedBits as a bool.
+    /// Interpret this `TypedBits` as a bool.
     pub fn as_bool(&self) -> Result<bool> {
         if self.kind.is_bool() {
             match self.bits[0] {
@@ -378,14 +388,15 @@ impl TypedBits {
             }))
         }
     }
-    /// Repeat this TypedBits a given number of times to form an array.
+    /// Repeat this `TypedBits` a given number of times to form an array.
+    #[must_use]
     pub fn repeat(&self, count: usize) -> TypedBits {
         let my_len = self.bits.len();
         TypedBits {
             bits: self
                 .bits
                 .iter()
-                .cloned()
+                .copied()
                 .cycle()
                 .take(count * my_len)
                 .collect(),
@@ -426,7 +437,7 @@ impl TypedBits {
             kind: self.kind,
         })
     }
-    /// Slice the TypedBits from offset for count bits.
+    /// Slice the `TypedBits` from offset for count bits.
     pub fn slice(&self, offset: usize, count: usize) -> Result<TypedBits> {
         if self.kind.is_composite() {
             return Err(rhdl_error(DynamicTypeError::CannotSliceComposite {
@@ -445,21 +456,23 @@ impl TypedBits {
             kind: Kind::make_bits(count),
         })
     }
-    /// Return a new TypedBits wrapped into a signal with the given color.
+    /// Return a new `TypedBits` wrapped into a signal with the given color.
+    #[must_use]
     pub fn with_clock(self, color: Color) -> TypedBits {
         TypedBits {
             bits: self.bits,
             kind: Kind::make_signal(self.kind, color),
         }
     }
-    /// Return the value part of this TypedBits, removing any wrapping signal.
+    /// Return the value part of this `TypedBits`, removing any wrapping signal.
+    #[must_use]
     pub fn val(&self) -> TypedBits {
         TypedBits {
             bits: self.bits.clone(),
             kind: self.kind.val(),
         }
     }
-    /// Wrap this TypedBits in a Some variant of the given option kind.
+    /// Wrap this `TypedBits` in a Some variant of the given option kind.
     pub fn wrap_some(self, option_kind: &Kind) -> Result<TypedBits> {
         if !option_kind.is_option() {
             return Err(rhdl_error(DynamicTypeError::CannotWrapOption {
@@ -487,7 +500,7 @@ impl TypedBits {
             kind: *option_kind,
         })
     }
-    /// Wrap this TypedBits in a None variant of the given option kind.
+    /// Wrap this `TypedBits` in a None variant of the given option kind.
     pub fn wrap_none(self, option_kind: &Kind) -> Result<TypedBits> {
         if !option_kind.is_option() {
             return Err(rhdl_error(DynamicTypeError::CannotWrapOption {
@@ -512,7 +525,7 @@ impl TypedBits {
             kind: *option_kind,
         })
     }
-    /// Wrap this TypedBits in a Err variant of the given result kind.
+    /// Wrap this `TypedBits` in a Err variant of the given result kind.
     pub fn wrap_err(self, result_kind: &Kind) -> Result<TypedBits> {
         if !result_kind.is_result() {
             return Err(rhdl_error(DynamicTypeError::CannotWrapResult {
@@ -537,7 +550,7 @@ impl TypedBits {
             kind: *result_kind,
         })
     }
-    /// Wrap this TypedBits in a Ok variant of the given result kind.
+    /// Wrap this `TypedBits` in a Ok variant of the given result kind.
     pub fn wrap_ok(self, result_kind: &Kind) -> Result<TypedBits> {
         if !result_kind.is_result() {
             return Err(rhdl_error(DynamicTypeError::CannotWrapResult {
@@ -562,7 +575,7 @@ impl TypedBits {
             kind: *result_kind,
         })
     }
-    /// Wrap this TypedBits according to the given WrapOp and kind.
+    /// Wrap this `TypedBits` according to the given `WrapOp` and kind.
     pub fn wrap(self, op: WrapOp, kind: &Kind) -> Result<TypedBits> {
         match op {
             WrapOp::Some => self.wrap_some(kind),
@@ -571,15 +584,18 @@ impl TypedBits {
             WrapOp::Ok => self.wrap_ok(kind),
         }
     }
-    /// Is this TypedBits all zeros?
+    /// Is this `TypedBits` all zeros?
+    #[must_use]
     pub fn is_zero(&self) -> bool {
         self.bits.iter().all(|b| *b == BitX::Zero)
     }
-    /// Count the number of ones in this TypedBits.
+    /// Count the number of ones in this `TypedBits`.
+    #[must_use]
     pub fn num_ones(&self) -> usize {
         self.bits.iter().filter(|b| **b == BitX::One).count()
     }
-    /// Count the number of trailing zeros in this TypedBits.
+    /// Count the number of trailing zeros in this `TypedBits`.
+    #[must_use]
     pub fn trailing_zeros(&self) -> usize {
         self.bits.iter().take_while(|b| **b == BitX::Zero).count()
     }
@@ -797,8 +813,8 @@ impl std::cmp::PartialOrd for TypedBits {
                 a_as_i128 |= (self.bits[ndx] as i128) << ndx;
                 b_as_i128 |= (other.bits[ndx] as i128) << ndx;
             }
-            let me_sign = self.bits.last().cloned().unwrap_or(BitX::Zero);
-            let other_sign = other.bits.last().cloned().unwrap_or(BitX::Zero);
+            let me_sign = self.bits.last().copied().unwrap_or(BitX::Zero);
+            let other_sign = other.bits.last().copied().unwrap_or(BitX::Zero);
             for ndx in self.bits.len()..128 {
                 a_as_i128 |= (me_sign as i128) << ndx;
                 b_as_i128 |= (other_sign as i128) << ndx;
@@ -949,7 +965,7 @@ fn write_signed(bits: &[BitX], f: &mut std::fmt::Formatter<'_>) -> std::fmt::Res
     }
     // We know that the bits array will fit into a i128.
     let bit_len = bits.len();
-    let sign_bit = bits.last().cloned().unwrap_or(BitX::Zero);
+    let sign_bit = bits.last().copied().unwrap_or(BitX::Zero);
     let val = std::iter::repeat_n(&sign_bit, 128 - bit_len)
         .chain(bits.iter().rev())
         .fold(0_i128, |acc, b| (acc << 1_i128) | (*b as i128));
@@ -1165,29 +1181,29 @@ mod tests {
         assert_eq!(Foo::BITS, Foo::static_kind().bits());
         assert_eq!(Bar::BITS, Bar::static_kind().bits());
 
-        let a_expect = expect_test::expect![[r#"
+        let a_expect = expect_test::expect![[r"
             47_b8
-        "#]];
+        "]];
         let a = b8(0x47).typed_bits();
         a_expect.assert_debug_eq(&a);
-        let c_expect = expect_test::expect![[r#"
+        let c_expect = expect_test::expect![[r"
             (12_b8, 80_b8, false)
-        "#]];
+        "]];
         let c = (b8(0x12), b8(0x80), false).typed_bits();
         c_expect.assert_debug_eq(&c);
-        let b_expect = expect_test::expect![[r#"
+        let b_expect = expect_test::expect![[r"
             -83_s32
-        "#]];
+        "]];
         let b = (s32(-0x53)).typed_bits();
         b_expect.assert_debug_eq(&b);
-        let d_expect = expect_test::expect![[r#"
+        let d_expect = expect_test::expect![[r"
             [1_b8, 3_b8, 4_b8]
-        "#]];
+        "]];
         let d = [b8(1), b8(3), b8(4)].typed_bits();
         d_expect.assert_debug_eq(&d);
-        let e_expect = expect_test::expect![[r#"
+        let e_expect = expect_test::expect![[r"
             Foo {a: 47_b8, b: 80_b8, c: true}
-        "#]];
+        "]];
         let e = Foo {
             a: b8(0x47),
             b: b8(0x80),
@@ -1196,23 +1212,23 @@ mod tests {
         .typed_bits();
         e_expect.assert_debug_eq(&e);
         let e = Bar(b8(0x47), b8(0x80), true).typed_bits();
-        let e_expect = expect_test::expect![[r#"
+        let e_expect = expect_test::expect![[r"
             Bar {0: 47_b8, 1: 80_b8, 2: true}
-        "#]];
+        "]];
         e_expect.assert_debug_eq(&e);
         let d = [
             Bar(b8(0x47), b8(0x80), true),
             Bar(b8(0x42), b8(0x13), false),
         ]
         .typed_bits();
-        let d_expect = expect_test::expect![[r#"
+        let d_expect = expect_test::expect![[r"
             [Bar {0: 47_b8, 1: 80_b8, 2: true}, Bar {0: 42_b8, 1: 13_b8, 2: false}]
-        "#]];
+        "]];
         d_expect.assert_debug_eq(&d);
         let h = Baz::A(Bar(b8(0x47), b8(0x80), true)).typed_bits();
-        let h_expect = expect_test::expect![[r#"
+        let h_expect = expect_test::expect![[r"
             rhdl_core::types::typed_bits::tests::Baz::A(Bar {0: 47_b8, 1: 80_b8, 2: true})
-        "#]];
+        "]];
         h_expect.assert_debug_eq(&h);
     }
 

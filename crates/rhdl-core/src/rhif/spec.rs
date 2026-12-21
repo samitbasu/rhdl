@@ -50,6 +50,7 @@ pub enum OpCode {
 }
 
 impl OpCode {
+    #[must_use]
     pub fn lhs(&self) -> Option<Slot> {
         match self {
             OpCode::Noop => None,
@@ -202,6 +203,7 @@ pub enum AluBinary {
 }
 
 impl AluBinary {
+    #[must_use]
     pub fn is_comparison(&self) -> bool {
         matches!(
             self,

@@ -74,19 +74,22 @@ where
                     let path = self
                         .source_path
                         .as_ref()
-                        .map_or("".to_string(), |p| p.to_string_lossy().to_string());
+                        .map_or(String::new(), |p| p.to_string_lossy().to_string());
                     context.consume(&path);
                     context.consume(&self.captured_tag);
                     context.consume(self.block_counter.to_le_bytes());
                     context.consume(&self.block_text);
                     let hash = context.finalize();
                     // Check to see if a cache file exists for this block already
-                    let cache_key = format!("db/{:x}.json", hash);
+                    let cache_key = format!("db/{hash:x}.json");
                     let mut fetched = false;
                     if let Some(cached) = std::fs::read_to_string(&cache_key).ok()
                         && let Ok(cached) = serde_json::from_str::<Vec<Event<'_>>>(&cached)
                     {
-                        self.spool = cached.into_iter().map(|e| e.into_static()).collect();
+                        self.spool = cached
+                            .into_iter()
+                            .map(pulldown_cmark::Event::into_static)
+                            .collect();
                         fetched = true;
                     }
                     if !fetched || !self.cached {

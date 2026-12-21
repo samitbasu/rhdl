@@ -60,7 +60,7 @@ use crate::core::dff::DFF;
 
 #[derive(Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-/// The FilterMap Core
+/// The `FilterMap` Core
 ///
 /// Here `T` is the input type, and `S` is the
 /// output type.  The provided combinatorial function
@@ -94,10 +94,10 @@ where
     }
 }
 
-/// The input for the [FilterMap] pipeline
+/// The input for the [`FilterMap`] pipeline
 pub type In<T> = Option<T>;
 
-/// The output for the [FilterMap] pipeline
+/// The output for the [`FilterMap`] pipeline
 pub type Out<S> = Option<S>;
 
 impl<T, S> SynchronousIO for FilterMap<T, S>

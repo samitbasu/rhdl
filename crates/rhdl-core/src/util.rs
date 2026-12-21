@@ -15,9 +15,11 @@ pub struct IndentingFormatter {
 }
 
 impl IndentingFormatter {
+    #[must_use]
     pub fn buffer(self) -> String {
         self.buffer
     }
+    #[must_use]
     pub fn location(&self) -> usize {
         self.buffer.len()
     }
@@ -70,12 +72,14 @@ fn test_indenting_formatter() {
     println!("{}", f.buffer());
 }
 
+#[must_use]
 pub fn binary_string(x: &[bool]) -> String {
     x.iter().rev().map(|b| if *b { '1' } else { '0' }).collect()
 }
 
 // Put an underscore every 4 bits, with the first underscore at the 4th bit
 // from the right (lsb).
+#[must_use]
 pub fn binary_string_nibbles(x: &[bool]) -> String {
     let mut s = String::new();
     for (i, b) in x.iter().rev().enumerate() {
@@ -87,6 +91,7 @@ pub fn binary_string_nibbles(x: &[bool]) -> String {
     s
 }
 
+#[must_use]
 pub fn hash_id(fn_id: std::any::TypeId) -> u64 {
     // Hash the typeID into a 64 bit unsigned int
     let mut hasher = fnv::FnvHasher::default();
@@ -94,12 +99,14 @@ pub fn hash_id(fn_id: std::any::TypeId) -> u64 {
     hasher.finish()
 }
 
+#[must_use]
 pub fn id<T: 'static>() -> u64 {
     hash_id(std::any::TypeId::of::<T>())
 }
 
 // This should return the number of bits
 // required to hold a value of x.
+#[must_use]
 pub fn clog2(x: usize) -> usize {
     if x == 0 {
         return 0;
@@ -122,6 +129,7 @@ fn test_clog2() {
     assert_eq!(clog2(255), 8);
 }
 
+#[must_use]
 pub fn delim_list_optional_strings(args: &[Option<String>], delim: &str) -> String {
     args.iter()
         .flatten()
@@ -130,6 +138,7 @@ pub fn delim_list_optional_strings(args: &[Option<String>], delim: &str) -> Stri
         .join(delim)
 }
 
+#[must_use]
 pub fn terminate_list_optional_strings(args: &[Option<String>], term: &str) -> String {
     let ret = args
         .iter()

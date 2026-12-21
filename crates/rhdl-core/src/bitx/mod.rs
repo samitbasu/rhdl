@@ -1,5 +1,5 @@
 #![warn(missing_docs)]
-//! Module for BitX type and related utilities.
+//! Module for `BitX` type and related utilities.
 //!
 //! This module defines the `BitX` enum representing a tri-state logic value
 //! with possible values 0, 1, and X (unknown).
@@ -20,17 +20,20 @@ pub enum BitX {
 }
 
 /// Create a boxed slice of `BitX` from a slice of booleans.
+#[must_use]
 pub fn bitx_vec(x: &[bool]) -> Box<[BitX]> {
     x.iter().map(|&b| b.into()).collect()
 }
 
 /// Create a printable string from a slice of `BitX`.
+#[must_use]
 pub fn bitx_string(x: &[BitX]) -> String {
     x.iter().rev().map(|b| char::from(*b)).collect()
 }
 
 /// Parse a string into a boxed slice of `BitX`. Returns `None` if the string
 /// contains invalid characters.
+#[must_use]
 pub fn bitx_parse(x: &str) -> Option<Box<[BitX]>> {
     x.chars()
         .map(|c| match c {
@@ -46,6 +49,7 @@ pub fn bitx_parse(x: &str) -> Option<Box<[BitX]>> {
 impl BitX {
     /// Convert the `BitX` value to an `Option<bool>`.
     /// Returns `Some(true)` for `One`, `Some(false)` for `Zero`, and `None` for `X`.
+    #[must_use]
     pub fn to_bool(self) -> Option<bool> {
         match self {
             BitX::Zero => Some(false),

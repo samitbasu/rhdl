@@ -19,6 +19,7 @@ impl<const N: usize> U<N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
+    #[must_use]
     pub fn new(threshold: Bits<N>) -> Self {
         Self {
             counter: dff::DFF::new(Bits::ZERO),

@@ -20,7 +20,7 @@ fn main() -> Result<(), RHDLError> {
     let consume = move |data: Option<b4>| {
         if let Some(data) = data {
             // Only even values kept
-            assert!(data.raw() & 1 == 0);
+            assert_eq!(data.raw() & 1, 0);
         }
         rand::random::<f64>() > 0.2
     };

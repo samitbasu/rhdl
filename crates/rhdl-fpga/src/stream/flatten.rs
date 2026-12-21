@@ -143,10 +143,10 @@ where
     }
 }
 
-/// Inputs for the [FlattenPipe] core
+/// Inputs for the [`FlattenPipe`] core
 pub type In<T, const N: usize> = StreamIO<[T; N], T>;
 
-/// Outputs from the [FlattenPipe] core
+/// Outputs from the [`FlattenPipe`] core
 pub type Out<T, const N: usize> = StreamIO<T, [T; N]>;
 
 impl<T: Digital, const M: usize, const N: usize> SynchronousIO for Flatten<T, M, N>
@@ -227,14 +227,14 @@ where
         // The write signal indicates the delay line should
         // shift
         for i in 1..N {
-            d.delay[i - 1] = q.delay[i]
+            d.delay[i - 1] = q.delay[i];
         }
     }
     if load_line {
         if let Some(idata) = q.input_buffer.data {
             // Reload the delay line from the input buffer
             for i in 0..N {
-                d.delay[i] = idata[i]
+                d.delay[i] = idata[i];
             }
         }
     }

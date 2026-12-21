@@ -26,7 +26,7 @@ pub struct TracePage {
     /// track changes in scope during execution.
     path: Vec<&'static str>,
     /// The shared details about the trace.  We hold these
-    /// in a RwLock to allow sharing of the details across
+    /// in a `RwLock` to allow sharing of the details across
     /// threads and across pages.
     pub(crate) details: Arc<RwLock<TraceMetadata>>,
 }
@@ -85,7 +85,7 @@ impl TracePage {
             let details = TraceDetails {
                 trace_id,
                 path: self.path.clone(),
-                key: key.as_string().to_string(),
+                key: key.as_string().clone(),
                 width: (T::BITS as u32).max(1) as usize,
                 kind: value.kind(),
             };
@@ -112,6 +112,7 @@ pub fn set_trace_page(page: Option<Box<TracePage>>) {
 }
 
 /// Take the current trace page for tracing in this thread
+#[must_use]
 pub fn take_trace_page() -> Option<Box<TracePage>> {
     PAGE.take()
 }
@@ -162,12 +163,12 @@ mod tests {
         trace_pop_path();
         let page = PAGE.take();
         let page = page.expect("Trace page should be set");
-        let expect = expect_test::expect![[r#"
+        let expect = expect_test::expect![[r"
             TracePage:
               fn1/fn2/a (1 bits)
               fn1/a (6 bits)
-        "#]];
-        expect.assert_eq(&format!("{}", page));
+        "]];
+        expect.assert_eq(&format!("{page}"));
     }
 
     #[test]

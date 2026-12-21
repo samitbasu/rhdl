@@ -17,7 +17,7 @@ use rhdl::{
 use crate::stream::Ready;
 
 #[derive(Clone)]
-/// The [SourceFromFn] core
+/// The [`SourceFromFn`] core
 ///
 /// This is the core to include in your design/test fixture if you want
 /// to use a closure or other general Rust function to provide test
@@ -29,7 +29,7 @@ pub struct SourceFromFn<T: Digital> {
 }
 
 impl<T: Digital> SourceFromFn<T> {
-    /// Create a new [SourceFromFn] object from the given iterator
+    /// Create a new [`SourceFromFn`] object from the given iterator
     ///
     /// Note that the iterator will return a sequence of [Option<T>].
     /// When the iterator is exhausted, no further data items will be
@@ -104,35 +104,34 @@ impl<T: Digital> Synchronous for SourceFromFn<T> {
                     me.value = None;
                     State::Done
                 }
-                Some(t) => match t {
-                    None => {
+                Some(t) => {
+                    if t.is_none() {
                         me.value = None;
                         State::Stalled
-                    }
-                    Some(_) => {
+                    } else {
                         me.value = t;
                         State::Hold
                     }
-                },
+                }
             }
         };
         match me.state {
             State::Init => {
                 if !clock_reset.reset.any() && clock_reset.clock.raw() {
-                    me.state = gen_fn()
+                    me.state = gen_fn();
                 }
             }
             State::Stalled => {
                 if pos_edge {
                     // Positive edge.  Try to generate data
-                    me.state = gen_fn()
+                    me.state = gen_fn();
                 }
             }
             State::Hold => {
                 // We are holding valid data.  If the ready signal was true when our
                 // edge arrived, then we can release this value
                 if pos_edge && me.latched_ready {
-                    me.state = gen_fn()
+                    me.state = gen_fn();
                 }
             }
             State::Done => {}

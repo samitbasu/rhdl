@@ -94,6 +94,7 @@ pub mod step_5 {
 pub mod step_6 {
     use super::*;
     // ANCHOR: step_6
+    #[must_use]
     pub fn extend<const N: usize, const NP1: usize>(_a: Bits<N>) -> Bits<NP1>
     where
         rhdl::bits::W<N>: BitWidth,

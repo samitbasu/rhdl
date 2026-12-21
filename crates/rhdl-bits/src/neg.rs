@@ -1,6 +1,6 @@
 //! # Negation via the `-` operator
 //!
-//! You can use the unary `-` operator to negate a [SignedBits] value:
+//! You can use the unary `-` operator to negate a [`SignedBits`] value:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -9,7 +9,7 @@
 //! assert_eq!(b, s8(-38));
 //! ```
 //!
-//! You can also negate a [SignedDynBits] value:
+//! You can also negate a [`SignedDynBits`] value:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -29,7 +29,7 @@
 //! assert_eq!(b, s8(-128));
 //! ```
 //!
-//! If you want to perform negation without wrapping, use the [XNeg](crate::xneg::XNeg) operator instead.
+//! If you want to perform negation without wrapping, use the [`XNeg`](crate::xneg::XNeg) operator instead.
 use crate::bitwidth::W;
 
 use super::signed_bits_impl::signed_wrapped;

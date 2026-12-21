@@ -32,6 +32,7 @@ pub fn trace_type_width_in_bits(ty: &TraceType) -> usize {
 }
 
 /// Return kind for a binary representation
+#[must_use]
 pub fn color_for_binary_representation(s: &str) -> ValueKind {
     if s.contains('x') {
         ValueKind::Undef
@@ -48,6 +49,7 @@ pub fn color_for_binary_representation(s: &str) -> ValueKind {
     }
 }
 
+#[must_use]
 pub fn not_present(ty: &TraceType) -> TranslationResult {
     match ty {
         TraceType::Empty | TraceType::Bits(_) | TraceType::Signed(_) => TranslationResult {
@@ -154,6 +156,7 @@ pub fn discriminant<'a>(
     ))
 }
 
+#[must_use]
 pub fn trace_type_to_variable_info(ty: &TraceType) -> VariableInfo {
     match ty {
         TraceType::Signed(1) | TraceType::Bits(1) => VariableInfo::Bool,

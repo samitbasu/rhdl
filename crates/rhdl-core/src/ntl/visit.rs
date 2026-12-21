@@ -75,7 +75,7 @@ pub fn visit_wires<F: FnMut(Sense, &Wire)>(op: &OpCode, mut f: F) {
 
 fn vec_m<F: FnMut(Sense, &mut Wire)>(f: &mut F, sense: Sense, v: &mut [Wire]) {
     for op in v {
-        f(sense, op)
+        f(sense, op);
     }
 }
 
@@ -148,13 +148,13 @@ pub fn visit_wires_mut<F: FnMut(Sense, &mut Wire)>(op: &mut OpCode, mut f: F) {
 
 pub fn visit_object_wires<F: FnMut(Sense, &Wire)>(object: &Object, mut f: F) {
     for arg in object.inputs.iter().flatten() {
-        f(Sense::Write, &Wire::Register(*arg))
+        f(Sense::Write, &Wire::Register(*arg));
     }
     for lop in &object.ops {
         visit_wires(&lop.op, &mut f);
     }
     for out in &object.outputs {
-        f(Sense::Read, out)
+        f(Sense::Read, out);
     }
 }
 
@@ -166,10 +166,10 @@ pub fn visit_object_wires_mut<F: FnMut(Sense, &mut Wire)>(object: &mut Object, m
             .reg()
             .expect("Argument operands must remain registers.  Do not mutate them into literals");
     }
-    for lop in object.ops.iter_mut() {
+    for lop in &mut object.ops {
         visit_wires_mut(&mut lop.op, &mut f);
     }
-    for out in object.outputs.iter_mut() {
-        f(Sense::Read, out)
+    for out in &mut object.outputs {
+        f(Sense::Read, out);
     }
 }

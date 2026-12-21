@@ -23,10 +23,10 @@
 //!
 //!# Internals
 //!
-//! Unlike [Flatten] or [Chunked], the [FilterPipe] does not
+//! Unlike [Flatten] or [Chunked], the [`FilterPipe`] does not
 //! impose any flow control on the upstream.  Because it can
 //! at most produce as many items as the source, it can be
-//! implemented with a [StreamBuffer] buffers at the input
+//! implemented with a [`StreamBuffer`] buffers at the input
 //! which is needed to isolate the combinatorial
 //! filter function from the remaining parts of the stream.  
 //! Note that if you need a more expensive filter function (i.e., one
@@ -134,7 +134,7 @@ pub fn kernel<T: Digital>(_cr: ClockReset, i: In<T>, q: Q<T>) -> (Out<T>, D<T>) 
         if tag {
             o.data = Some(data);
         }
-    };
+    }
     (o, d)
 }
 
@@ -168,7 +168,7 @@ mod tests {
         let consume = move |data: Option<b4>| {
             if let Some(data) = data {
                 // Only even values kept
-                assert!(data.raw() & 1 == 0);
+                assert_eq!(data.raw() & 1, 0);
             }
             rand::random::<f64>() > 0.2
         };

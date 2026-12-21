@@ -34,7 +34,7 @@ pub mod step_1 {
             let traced = session.traced_at_time(ndx as u64 * 100, || {
                 kernel_5(b6::from(*a), b6::from(b));
             });
-            trace::container::TraceContainer::record(&mut svg, &traced).unwrap()
+            trace::container::TraceContainer::record(&mut svg, &traced).unwrap();
         }
         if !std::path::PathBuf::from("trace_nesting.svg").exists() {
             let mut file = std::fs::File::create("trace_nesting.svg").unwrap();

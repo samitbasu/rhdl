@@ -54,7 +54,7 @@ impl<I: Timed, O: Timed> CircuitDQ for AsyncFunc<I, O> {
 }
 
 impl<I: Timed, O: Timed> AsyncFunc<I, O> {
-    /// Create a new [AsyncFunc] wrapping the given pure function type `T`.
+    /// Create a new [`AsyncFunc`] wrapping the given pure function type `T`.
     /// The function type `T` must be marked with `#[digital]`, and must
     /// accept a `I: Timed` argument and return an `O: Timed`.
     pub fn new<T>() -> Result<Self, RHDLError>

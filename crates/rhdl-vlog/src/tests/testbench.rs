@@ -12,7 +12,7 @@ fn test_vlog_files() -> miette::Result<()> {
         };
         if !file_type.is_file() {
             continue;
-        };
+        }
         eprintln!("Path: {:?}", entry.path());
         let path = entry.path();
         let Some(extension) = path.extension() else {

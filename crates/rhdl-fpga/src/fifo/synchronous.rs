@@ -27,7 +27,7 @@
 //! do not lend themselves to the regular `input -> uut -> output`
 //! type of testing.  
 //!
-//! Instead, we can either build custom testing harnesses (see [SyncFIFOTester])
+//! Instead, we can either build custom testing harnesses (see [`SyncFIFOTester`])
 //! or use the feedback testing mechanism.  The feedback testing
 //! mechanism allows you to provide a closure that computes the next
 //! set of inputs given the current outputs.  For synchronous
@@ -112,7 +112,7 @@ where
 }
 
 #[kernel]
-/// The compute kernel for the [SyncFIFO]
+/// The compute kernel for the [`SyncFIFO`]
 pub fn fifo_kernel<T: Digital, const N: usize>(
     _cr: ClockReset,
     i: In<T>,

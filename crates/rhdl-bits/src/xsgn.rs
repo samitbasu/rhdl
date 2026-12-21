@@ -1,6 +1,6 @@
 //! Signed promotion without wrap around
 //!
-//! This module provides the [XSgn] trait, which defines the `xsgn` method for performing
+//! This module provides the [`XSgn`] trait, which defines the `xsgn` method for performing
 //! sign promotion operations that preserve the bit width of the operand, resulting in an output
 //! that is one bit larger than the input. This is particularly useful in scenarios
 //! where overflow needs to be avoided.
@@ -17,7 +17,7 @@
 //! assert_eq!(b.as_signed_bits::<9>(), s9(200)); // b is a SignedDynBits with 9 bits
 //! ```
 //!
-//! You can also use `xsgn` on [DynBits]:
+//! You can also use `xsgn` on [`DynBits`]:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;

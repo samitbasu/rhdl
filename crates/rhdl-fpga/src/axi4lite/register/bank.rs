@@ -1,9 +1,9 @@
 //! A Register bank on the AXI Bus
 //!
 //! This is a simple dual ported bank fo registers
-//! with an AXI4Lite bus interface.  The bank decodes
+//! with an `AXI4Lite` bus interface.  The bank decodes
 //! the addresses and supports concurrent read and
-//! write operations from both the AXI4Lite bus interface
+//! write operations from both the `AXI4Lite` bus interface
 //! and from the core itself.
 //!
 //!# Schematic Symbol
@@ -25,8 +25,8 @@
 //!
 //!# Internal Details
 //!
-//! Internally, the register contains both a [ReadEndpoint] and
-//! [WriteEndpoint] for communication with the AXI bus.  The
+//! Internally, the register contains both a [`ReadEndpoint`] and
+//! [`WriteEndpoint`] for communication with the AXI bus.  The
 //! address is checked against a provided value.  Write contention
 //! (i.e., writes to the register from both the client side
 //! and the AXI side on the same clock cycle) are resolved in
@@ -66,7 +66,7 @@ use crate::{
 /// AXI Register
 ///
 /// This core provides a bank of dual-ported registers
-/// that has an AXI4Lite bus interface.  The base address
+/// that has an `AXI4Lite` bus interface.  The base address
 /// of the registers are provided at construction time.
 pub struct AxiRegBank<const N: usize> {
     read: ReadEndpoint,
@@ -82,6 +82,7 @@ impl<const N: usize> AxiRegBank<N> {
     /// Where `address` is the address of the register
     /// and `reset_val` is the reset value of the
     /// register.
+    #[must_use]
     pub fn new(address: AxilAddr, reset_val: [AxilData; N]) -> Self {
         assert!(N > 0 && N <= 256);
         Self {
@@ -95,7 +96,7 @@ impl<const N: usize> AxiRegBank<N> {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [AxiRegBank]
+/// Input for the [`AxiRegBank`]
 pub struct In {
     /// AXI signals from the bus for reading
     pub read_axi: ReadMOSI,
@@ -106,7 +107,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output for the [AxiRegBank]
+/// Output for the [`AxiRegBank`]
 pub struct Out<const N: usize> {
     /// AXI signals to the bus for reading
     pub read_axi: ReadMISO,

@@ -35,6 +35,7 @@ pub struct GenerateIp {
 }
 
 impl GenerateIp {
+    #[must_use]
     pub fn new(module_name: &str) -> Self {
         GenerateIp {
             module_name: module_name.into(),
@@ -59,6 +60,7 @@ pub struct ConfigureIp {
 }
 
 impl ConfigureIp {
+    #[must_use]
     pub fn new(module_name: &str, key: &str, value: &str) -> Self {
         ConfigureIp {
             module_name: module_name.into(),
@@ -89,6 +91,7 @@ pub struct CreateIp {
 }
 
 impl CreateIp {
+    #[must_use]
     pub fn xilinx(ip_name: &str, version: &str, module_name: &str) -> CreateIp {
         CreateIp {
             name: ip_name.into(),

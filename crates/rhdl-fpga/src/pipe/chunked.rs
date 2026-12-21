@@ -18,7 +18,7 @@ out               [d0..d3]         [d4..d7]
 //!
 //!# Schematic Symbol
 //!
-//! Here is the schematic symbol for the [ChunkedPipe] core.
+//! Here is the schematic symbol for the [`ChunkedPipe`] core.
 //!
 #![doc = badascii_formal!("
      ++Chunked+---+        
@@ -159,7 +159,7 @@ where
     let o = if q.valid {
         let mut tmp = <[T; N]>::dont_care();
         for i in 0..N {
-            tmp[N - 1 - i] = q.delay_line[i]
+            tmp[N - 1 - i] = q.delay_line[i];
         }
         Some(tmp)
     } else {

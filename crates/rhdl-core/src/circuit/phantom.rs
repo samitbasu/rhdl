@@ -57,7 +57,7 @@ impl<T: Digital + 'static> Synchronous for std::marker::PhantomData<T> {
             kernel: None,
             netlist: None,
             hdl: Some(HDLDescriptor {
-                name: name.to_string(),
+                name: name.clone(),
                 modules: module.into(),
             }),
             _phantom: std::marker::PhantomData,
@@ -110,7 +110,7 @@ impl<T: Digital + 'static> Circuit for std::marker::PhantomData<T> {
             kernel: None,
             netlist: None,
             hdl: Some(HDLDescriptor {
-                name: name.to_string(),
+                name: name.clone(),
                 modules: module.into(),
             }),
             _phantom: std::marker::PhantomData,

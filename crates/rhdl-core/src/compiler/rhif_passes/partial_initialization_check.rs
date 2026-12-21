@@ -237,7 +237,7 @@ fn check_for_partial_initialization(map: &mut CoverageMap) -> Result<(), RHDLErr
                 if let Some(rest) = inner.rest {
                     template = map.coverage(rest);
                 }
-                for field in inner.fields.iter() {
+                for field in &inner.fields {
                     let path = Path::default().member(&field.member);
                     let (bits, _) = bit_range(kind, &path)?;
                     let value = map.coverage(field.value);

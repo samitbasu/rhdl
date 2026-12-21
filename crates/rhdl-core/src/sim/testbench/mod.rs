@@ -13,6 +13,7 @@ pub struct TestBenchOptions {
 
 impl TestBenchOptions {
     /// Add VCD instrumentation to the testbench
+    #[must_use]
     pub fn vcd(self, vcd_file: &str) -> Self {
         Self {
             vcd_file: Some(vcd_file.into()),
@@ -20,6 +21,7 @@ impl TestBenchOptions {
         }
     }
     /// Skip the specified number of initial test cases
+    #[must_use]
     pub fn skip(self, skip_first_cases: usize) -> Self {
         Self {
             skip_first_cases,
@@ -27,6 +29,7 @@ impl TestBenchOptions {
         }
     }
     /// Set the hold time (in time units) for signals in the testbench
+    #[must_use]
     pub fn hold_time(self, hold_time: u64) -> Self {
         assert!(hold_time > 0, "hold_time must be positive");
         Self { hold_time, ..self }

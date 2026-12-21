@@ -39,7 +39,7 @@ use crate::core::dff;
 
 #[derive(Clone, Debug, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-/// The [XorShift] core.  Note that resetting the
+/// The [`XorShift`] core.  Note that resetting the
 /// core resets the sequence.
 pub struct XorShift {
     x: dff::DFF<Bits<32>>,
@@ -63,6 +63,7 @@ impl Default for XorShift {
 
 impl XorShift {
     /// Use the provided seed instead of the default.
+    #[must_use]
     pub fn new(seed: u128) -> Self {
         Self {
             x: dff::DFF::new(bits(seed & 0xFFFF_FFFF)),

@@ -66,7 +66,7 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     let input_node = dep.input_node;
     let mut space = DfsSpace::new(&dep.graph);
     let code = &ntl.code;
-    for output in ntl.outputs.iter().copied().flat_map(Wire::reg) {
+    for output in ntl.outputs.iter().copied().filter_map(Wire::reg) {
         let source = dep.reg_map[&output];
         match source {
             WriteSource::ClockReset => {}
@@ -98,7 +98,7 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
                             WriteSource::OpCode(ndx) => Some(ndx),
                             _ => None,
                         })
-                        .flat_map(|x| ntl.ops[x].loc)
+                        .filter_map(|x| ntl.ops[x].loc)
                         .map(|loc| SourceSpan::from(code.span(loc)))
                         .collect();
                     return Err(miette::Report::new(CombinatorialPath {

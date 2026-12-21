@@ -533,7 +533,7 @@ fn test_generics() -> miette::Result<()> {
 
     let a = [s4(1), s4(2), s4(3), s4(-1), s4(-3)];
     let inputs =
-        iproduct!(a.iter().cloned().map(red), a.iter().cloned().map(red)).collect::<Vec<_>>();
+        iproduct!(a.iter().copied().map(red), a.iter().copied().map(red)).collect::<Vec<_>>();
     test_kernel_vm_and_verilog::<do_stuff<s4, Red>, _, _, _>(do_stuff, inputs.into_iter())?;
     Ok(())
 }
@@ -581,13 +581,13 @@ fn test_match_with_identifiers() {
     let x = 2u8;
     match x {
         ONE => {
-            eprintln!("X is one!")
+            eprintln!("X is one!");
         }
         TWO => {
-            eprintln!("X is two!")
+            eprintln!("X is two!");
         }
         _ => {
-            eprintln!("X is something else!")
+            eprintln!("X is something else!");
         }
     }
 }

@@ -1,6 +1,6 @@
 //! A Single register on the AXI Bus
 //!
-//! A simple dual ported register with an AXI4Lite bus interface.
+//! A simple dual ported register with an `AXI4Lite` bus interface.
 //! The address of the register is provided when the core is
 //! instantiated.
 //!
@@ -21,8 +21,8 @@
 //!
 //!# Internal Details
 //!
-//! Internally, the register contains both a [ReadEndpoint] and
-//! [WriteEndpoint] for communication with the AXI bus.  The
+//! Internally, the register contains both a [`ReadEndpoint`] and
+//! [`WriteEndpoint`] for communication with the AXI bus.  The
 //! address is checked against a provided value.  Write contention
 //! (i.e., writes to the register from both the client side
 //! and the AXI side on the same clock cycle) are resolved in
@@ -61,7 +61,7 @@ use crate::{
 /// AXI Register
 ///
 /// This core provides a single dual-ported register
-/// that has an AXI4Lite bus interface.  The address
+/// that has an `AXI4Lite` bus interface.  The address
 /// of the register is provided at construction time.
 pub struct AxiRegister {
     read: ReadEndpoint,
@@ -76,6 +76,7 @@ impl AxiRegister {
     /// Where `address` is the address of the register
     /// and `reset_val` is the reset value of the
     /// register.
+    #[must_use]
     pub fn new(address: AxilAddr, reset_val: AxilData) -> Self {
         Self {
             read: ReadEndpoint::default(),
@@ -87,7 +88,7 @@ impl AxiRegister {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [AxiRegister]
+/// Input for the [`AxiRegister`]
 pub struct In {
     /// AXI signals from the bus for reading
     pub read_axi: ReadMOSI,
@@ -98,7 +99,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output for the [AxiRegister]
+/// Output for the [`AxiRegister`]
 pub struct Out {
     /// AXI signals to the bus for reading
     pub read_axi: ReadMISO,
@@ -162,7 +163,6 @@ mod tests {
     #[test]
     fn no_combinatorial_paths() -> miette::Result<()> {
         let uut = AxiRegister::new(bits(0), bits(0));
-        AxiRegister::new(bits(0), bits(0));
         drc::no_combinatorial_paths(&uut)?;
         Ok(())
     }

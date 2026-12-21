@@ -212,20 +212,25 @@ pub fn unary(op: AluUnary, arg1: TypedBits) -> Result<TypedBits, RHDLError> {
     }
 }
 
+#[must_use]
 pub fn tuple(fields: &[TypedBits]) -> TypedBits {
     let bits = fields
         .iter()
-        .flat_map(|x| x.iter().cloned())
+        .flat_map(|x| x.iter().copied())
         .collect::<Vec<_>>();
-    let kinds = fields.iter().map(|x| x.kind()).collect::<Vec<_>>();
+    let kinds = fields
+        .iter()
+        .map(super::super::types::typed_bits::TypedBits::kind)
+        .collect::<Vec<_>>();
     let kind = Kind::make_tuple(kinds.into());
     TypedBits::new(bits, kind)
 }
 
+#[must_use]
 pub fn array(elements: &[TypedBits]) -> TypedBits {
     let bits = elements
         .iter()
-        .flat_map(|x| x.iter().cloned())
+        .flat_map(|x| x.iter().copied())
         .collect::<Vec<_>>();
     let kind = Kind::make_array(elements[0].kind(), elements.len());
     TypedBits::new(bits, kind)

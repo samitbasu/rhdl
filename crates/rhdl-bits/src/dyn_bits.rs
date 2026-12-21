@@ -1,6 +1,6 @@
 //! Support for bit vectors with run-time defined size
 //!
-//! A [DynBits] value can be created from a [Bits] using the [Bits::dyn_bits] method:
+//! A [`DynBits`] value can be created from a [Bits] using the [`Bits::dyn_bits`] method:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;
@@ -9,10 +9,10 @@
 //! assert_eq!(b.as_bits::<8>(), b8(0b1101_1010));
 //! ```
 //!
-//! The reason we need [DynBits] is that Rust support for const generics is still limited,
+//! The reason we need [`DynBits`] is that Rust support for const generics is still limited,
 //! and we cannot write functions that change the number of bits in a [Bits] value at compile time.
 //! For example, we cannot write a function that takes a [Bits] of size `Bits::<N>` and returns
-//! a [Bits] of size `Bits::<N+1>`. With [DynBits], we can write such functions, and then convert
+//! a [Bits] of size `Bits::<N+1>`. With [`DynBits`], we can write such functions, and then convert
 //! back to [Bits] if needed.
 //!
 //! The RHDL compiler will check that the bit conversions are valid.
@@ -44,14 +44,16 @@ impl DynBits {
         }
     }
     /// Returns a mask with the lower `bits` bits set to 1.
+    #[must_use]
     pub const fn mask(self) -> u128 {
         u128::MAX >> (128 - self.bits)
     }
-    /// Zero extend the [DynBits] value to a larger size, returning a [DynBits] value.
+    /// Zero extend the [`DynBits`] value to a larger size, returning a [`DynBits`] value.
     /// The output size is increased by M bits.
     ///
     /// # Panics
     /// Panics if the resulting size would be greater than 128 bits.
+    #[must_use]
     pub const fn xext<const M: usize>(self) -> DynBits {
         assert!((M + self.bits) <= 128);
         DynBits {
@@ -59,11 +61,12 @@ impl DynBits {
             bits: M + self.bits,
         }
     }
-    /// Shift right by a constant amount, returning a [DynBits] value.
+    /// Shift right by a constant amount, returning a [`DynBits`] value.
     /// The output size is decreased by the shift amount.
     ///
     /// # Panics
     /// Panics if the resulting size would be zero or negative.
+    #[must_use]
     pub const fn xshr<const M: usize>(self) -> DynBits {
         assert!(self.bits > M);
         DynBits {
@@ -71,11 +74,12 @@ impl DynBits {
             bits: self.bits - M,
         }
     }
-    /// Shift left by a constant amount, returning a [DynBits] value.
+    /// Shift left by a constant amount, returning a [`DynBits`] value.
     /// The output size is increased by the shift amount.
     ///
     /// # Panics
     /// Panics if the resulting size would be greater than 128 bits.
+    #[must_use]
     pub const fn xshl<const M: usize>(self) -> DynBits {
         assert!((M + self.bits) <= 128);
         DynBits {
@@ -83,12 +87,13 @@ impl DynBits {
             bits: self.bits + M,
         }
     }
-    /// Resize the [DynBits] value to a different size, returning a [DynBits] value.
+    /// Resize the [`DynBits`] value to a different size, returning a [`DynBits`] value.
     /// If the new size is smaller, the value is truncated.  If the new size is larger,
     /// the value is zero-extended.
     ///
     /// # Panics
     /// Panics if the new size is zero or greater than 128 bits.
+    #[must_use]
     pub const fn resize<const M: usize>(self) -> DynBits {
         assert!(M <= 128);
         assert!(M != 0);
@@ -100,12 +105,14 @@ impl DynBits {
     }
     /// Returns the raw value of the bits, without masking.
     /// Only the lower `bits` bits are valid.
+    #[must_use]
     pub const fn raw(self) -> u128 {
         self.val
     }
-    /// Convert to a [SignedDynBits] value, interpreting the value as a signed integer
+    /// Convert to a [`SignedDynBits`] value, interpreting the value as a signed integer
     /// in two's complement representation.
     /// The output size is the same as the input size.
+    #[must_use]
     pub const fn as_signed(self) -> SignedDynBits {
         if self.val & (1 << (self.bits - 1)) != 0 {
             SignedDynBits {
@@ -121,16 +128,19 @@ impl DynBits {
     }
     /// Returns true if any bit is set.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn any(self) -> bool {
         (self.val & self.mask()) != 0
     }
     /// Returns true if all bits are set.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn all(self) -> bool {
         (self.val & self.mask()) == self.mask()
     }
     /// Returns true if the number of set bits is odd.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn xor(self) -> bool {
         let mut x = self.val & self.mask();
         x ^= x >> 1;
@@ -142,8 +152,9 @@ impl DynBits {
         x ^= x >> 64;
         x & 1 == 1
     }
-    /// Wrap the value to fit in the specified number of bits, returning a [DynBits] value.
+    /// Wrap the value to fit in the specified number of bits, returning a [`DynBits`] value.
     /// The output size is the same as the input size.
+    #[must_use]
     pub const fn wrapped(self) -> DynBits {
         DynBits {
             val: self.val & self.mask(),
@@ -154,6 +165,7 @@ impl DynBits {
     /// # Panics
     /// Panics if the size does not match the number of bits in this value.
     /// Can be called in a synthesizable context
+    #[must_use]
     pub const fn as_bits<const N: usize>(self) -> Bits<N>
     where
         W<N>: BitWidth,
@@ -161,7 +173,8 @@ impl DynBits {
         assert!(self.bits == N);
         bits_masked(self.val)
     }
-    /// The number of bits in this [DynBits] value.
+    /// The number of bits in this [`DynBits`] value.
+    #[must_use]
     pub const fn bits(self) -> usize {
         self.bits
     }

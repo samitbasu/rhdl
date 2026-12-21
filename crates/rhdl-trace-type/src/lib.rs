@@ -138,6 +138,7 @@ pub enum Color {
 }
 
 /// Helper function to construct an array trace type
+#[must_use]
 pub fn make_array(base: TraceType, size: usize) -> TraceType {
     TraceType::Array(Array {
         base: Box::new(base),
@@ -146,6 +147,7 @@ pub fn make_array(base: TraceType, size: usize) -> TraceType {
 }
 
 /// Helper function to construct a tuple trace type
+#[must_use]
 pub fn make_tuple(elements: Box<[TraceType]>) -> TraceType {
     if elements.is_empty() {
         TraceType::Empty
@@ -155,6 +157,7 @@ pub fn make_tuple(elements: Box<[TraceType]>) -> TraceType {
 }
 
 /// Helper function to construct a field trace type
+#[must_use]
 pub fn make_field(name: &str, ty: TraceType) -> Field {
     Field {
         name: name.to_string(),
@@ -163,6 +166,7 @@ pub fn make_field(name: &str, ty: TraceType) -> Field {
 }
 
 /// Helper function to construct a variant trace type
+#[must_use]
 pub fn make_variant(name: &str, ty: TraceType, discriminant: i64) -> Variant {
     Variant {
         name: name.to_string(),
@@ -172,11 +176,13 @@ pub fn make_variant(name: &str, ty: TraceType, discriminant: i64) -> Variant {
 }
 
 /// Helper function to construct a signal trace type
+#[must_use]
 pub fn make_signal(ty: TraceType, color: Color) -> TraceType {
     TraceType::Signal(Box::new(ty), color)
 }
 
 /// Helper function to construct a struct trace type
+#[must_use]
 pub fn make_struct(name: &str, fields: Box<[Field]>) -> TraceType {
     TraceType::Struct(Struct {
         name: name.to_string(),
@@ -185,6 +191,7 @@ pub fn make_struct(name: &str, fields: Box<[Field]>) -> TraceType {
 }
 
 /// Helper function to construct a discriminant layout
+#[must_use]
 pub fn make_discriminant_layout(
     width: usize,
     alignment: DiscriminantAlignment,
@@ -198,6 +205,7 @@ pub fn make_discriminant_layout(
 }
 
 /// Helper function to construct an enum trace type
+#[must_use]
 pub fn make_enum(
     name: &str,
     variants: Vec<Variant>,

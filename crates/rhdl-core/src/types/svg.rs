@@ -218,7 +218,7 @@ fn generate_kind_layout(
 fn get_chars_per_bit(layout: &[KindLayout]) -> usize {
     layout
         .iter()
-        .flat_map(|x| x.label.as_ref().map(|t| (x.cols.clone(), t)))
+        .filter_map(|x| x.label.as_ref().map(|t| (x.cols.clone(), t)))
         .map(|(cols, x)| x.len().div_ceil(cols.len()))
         .max()
         .unwrap_or(0)

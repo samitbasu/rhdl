@@ -60,7 +60,7 @@ impl<'a> TryFrom<&'a syn::Fields> for FieldSet<'a> {
     fn try_from(fields: &'a syn::Fields) -> syn::Result<Self> {
         let mut component_name = Vec::new();
         let mut component_ty = Vec::new();
-        for field in fields.iter() {
+        for field in fields {
             if parse_rhdl_skip_attribute(&field.attrs) {
                 continue;
             }

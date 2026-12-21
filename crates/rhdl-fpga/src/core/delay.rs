@@ -143,7 +143,7 @@ mod tests {
         let output = uut.run(input)?.synchronous_sample();
         let output = output.collect::<Vec<_>>();
         let count = output.iter().filter(|t| t.output.is_some()).count();
-        assert!(count == 1);
+        assert_eq!(count, 1);
         let start_delay = output
             .iter()
             .enumerate()
@@ -154,7 +154,7 @@ mod tests {
             .enumerate()
             .find_map(|(ndx, t)| t.output.map(|_| ndx))
             .unwrap();
-        assert!(end_delay - start_delay == 4);
+        assert_eq!(end_delay - start_delay, 4);
         Ok(())
     }
 
@@ -163,7 +163,7 @@ mod tests {
         let uut = Delay::<Option<Bits<4>>, 2>::default();
         let desc = uut.descriptor("top".into())?;
         let hdl = desc.hdl()?.modules.pretty();
-        let expect = expect![[r#"
+        let expect = expect![[r"
             module top(input wire [1:0] clock_reset, input wire [4:0] i, output wire [4:0] o);
                wire [14:0] od;
                wire [9:0] d;
@@ -235,7 +235,7 @@ mod tests {
                   end
                end
             endmodule
-        "#]];
+        "]];
         expect.assert_eq(&hdl);
         Ok(())
     }

@@ -20,7 +20,7 @@
 //!
 //!# Internal Details
 //!
-//! Internally, the register contains a [ReadEndpoint]
+//! Internally, the register contains a [`ReadEndpoint`]
 //! for communication with the AXI bus.  The
 //! address is checked against a provided value.
 #![doc = badascii!(r"
@@ -56,7 +56,7 @@ use crate::{
 /// AXI ROM
 ///
 /// This core provides a single ROM that has an
-/// AXI4Lite bus interface.  The base (byte) address
+/// `AXI4Lite` bus interface.  The base (byte) address
 /// of the ROM is provided at construction time.
 pub struct AxiRom<const N: usize> {
     read: ReadEndpoint,
@@ -71,6 +71,7 @@ impl<const N: usize> AxiRom<N> {
     /// Where `address` is the address of the register
     /// and `reset_val` is the reset value of the
     /// register.
+    #[must_use]
     pub fn new(address: AxilAddr, reset_val: [AxilData; N]) -> Self {
         assert!(N > 0 && N <= 256);
         Self {
@@ -83,14 +84,14 @@ impl<const N: usize> AxiRom<N> {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [AxiRegBank]
+/// Input for the [`AxiRegBank`]
 pub struct In {
     /// AXI signals from the bus for reading
     pub axi: ReadMOSI,
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output for the [AxiRegBank]
+/// Output for the [`AxiRegBank`]
 pub struct Out<const N: usize> {
     /// AXI signals to the bus for reading
     pub read_axi: ReadMISO,

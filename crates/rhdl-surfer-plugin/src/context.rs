@@ -29,9 +29,9 @@ impl RHDLContext {
             );
         }
         let rtt_data =
-            read_file(&rtt_path).with_context(|| format!("Reading RHDL RTT file: {}", rtt_path))?;
+            read_file(&rtt_path).with_context(|| format!("Reading RHDL RTT file: {rtt_path}"))?;
         let RTT::TraceInfo(rtt) = ron::de::from_bytes::<RTT>(&rtt_data)
-            .with_context(|| format!("Parsing RHDL RTT file: {}", rtt_path))?;
+            .with_context(|| format!("Parsing RHDL RTT file: {rtt_path}"))?;
         Ok(RHDLContext {
             rtt,
             ..Default::default()
@@ -45,6 +45,7 @@ impl RHDLContext {
         };
         crate::translate::translate_raw(&val_vcd_raw.0[..], ty, ValueKind::Normal)
     }
+    #[must_use]
     pub fn lookup<'a>(&'a self, var: &VariableRef<(), ()>) -> Option<&'a TraceType> {
         if let Some(name) = self.symbols.get(var)
             && let Some(ty) = self.rtt.get(name)
@@ -54,12 +55,15 @@ impl RHDLContext {
             None
         }
     }
+    #[must_use]
     pub fn info<'a>(&'a self, var: &VariableRef<(), ()>) -> Option<&'a VariableInfo> {
         self.info.get(var)
     }
+    #[must_use]
     pub fn is_skipped(&self, var: &VariableRef<(), ()>) -> bool {
         self.skip_list.contains(var)
     }
+    #[must_use]
     pub fn rtt(&self, name: &str) -> Option<&TraceType> {
         self.rtt.get(name)
     }

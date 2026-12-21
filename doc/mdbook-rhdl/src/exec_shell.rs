@@ -10,13 +10,13 @@ pub const SHELL_PREFIX: &str = "shell,rhdl";
 pub const SHELL_SILENT_PREFIX: &str = "shell,rhdl-silent";
 
 fn do_shell_thing(start_dir: &str, txt: &str) -> String {
-    log::info!("Executing shell command: {}", txt);
+    log::info!("Executing shell command: {txt}");
     // Constant directory for now - you can modify this path as needed
 
     // Split input into individual commands
     let commands: Vec<&str> = txt
         .lines()
-        .map(|line| line.trim())
+        .map(str::trim)
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
         .collect();
 
@@ -37,8 +37,7 @@ fn do_shell_thing(start_dir: &str, txt: &str) -> String {
         // Get the relative path from the shell directory
         let relative_path = current_dir.strip_prefix(shell_dir).unwrap().display();
         // Create and display the prompt
-        let prompt =
-            format!("\x1b[36m{relative_path} {PROMPT_STR}\x1b[0m \x1b[1m{command}\x1b[0m",);
+        let prompt = format!("\x1b[36m{relative_path} {PROMPT_STR}\x1b[0m \x1b[1m{command}\x1b[0m");
         result.push_str(&prompt);
         result.push('\n');
 
@@ -62,7 +61,7 @@ pwd
             current_dir.display()
         );
 
-        log::info!("Running script:\n{}", script);
+        log::info!("Running script:\n{script}");
         // Execute the command
         let output = Command::new("zsh").arg("-c").arg(&script).output();
 
@@ -71,7 +70,7 @@ pwd
                 // Always capture both stdout and stderr
                 let stdout = String::from_utf8_lossy(&output.stdout);
                 let stderr = String::from_utf8_lossy(&output.stderr);
-                let full_output = format!("{}{}", stdout, stderr);
+                let full_output = format!("{stdout}{stderr}");
 
                 // Split the output to extract the current directory
                 if let Some(dir_marker_pos) = full_output.find("___CURRENT_DIR___\n") {
@@ -100,7 +99,7 @@ pwd
                 }
             }
             Err(e) => {
-                result.push_str(&format!("Error executing command: {}\n", e));
+                result.push_str(&format!("Error executing command: {e}\n"));
             }
         }
     }
@@ -148,7 +147,7 @@ mod test {
     #[test]
     fn test_shell_function() {
         let result = do_shell_thing("", "ls");
-        println!("Shell output:\n{}", result);
+        println!("Shell output:\n{result}");
 
         // Basic checks - the output should contain the prompt and some files
         assert!(result.contains(PROMPT_STR));
@@ -158,7 +157,7 @@ mod test {
     #[test]
     fn test_shell_with_colors() {
         let result = do_shell_thing("", "ls -la --color=always");
-        println!("Colored shell output:\n{}", result);
+        println!("Colored shell output:\n{result}");
 
         // The output should contain ANSI escape sequences for colors
         assert!(result.contains(PROMPT_STR));
@@ -169,7 +168,7 @@ mod test {
     fn test_stderr_capture() {
         // Test with a command that writes to stderr
         let result = do_shell_thing("", "echo 'stdout message'; echo 'stderr message' >&2");
-        println!("Stderr test output:\n{}", result);
+        println!("Stderr test output:\n{result}");
 
         // Should contain both stdout and stderr output
         assert!(result.contains("stdout message"));
@@ -181,7 +180,7 @@ mod test {
     fn test_error_command_stderr() {
         // Test with a command that fails and writes to stderr
         let result = do_shell_thing("", "cat /nonexistent/file/path");
-        println!("Error command output:\n{}", result);
+        println!("Error command output:\n{result}");
 
         // Should contain stderr error message (varies by system, but typically contains "No such file")
         assert!(result.contains("No such file") || result.contains("cannot access"));
