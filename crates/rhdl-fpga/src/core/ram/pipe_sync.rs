@@ -100,7 +100,7 @@ use super::option_sync::OptionSyncBRAM;
 
 #[derive(PartialEq, Debug, Clone, Default, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-/// The unit that implements the [PipeBRAM]
+/// The unit that implements the [`PipeBRAM`]
 /// The `T` parameter indicates the type of data held in the BRAM.
 /// The `N` parameter indicates the number of address bits.
 pub struct PipeSyncBRAM<T: Digital, const N: usize>
@@ -115,7 +115,7 @@ impl<T: Digital, const N: usize> PipeSyncBRAM<T, N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// Construct a new [PipeSyncBRAM] with the provided initial contents.
+    /// Construct a new [`PipeSyncBRAM`] with the provided initial contents.
     pub fn new(initial: impl IntoIterator<Item = (Bits<N>, T)>) -> Self {
         Self {
             ram: OptionSyncBRAM::new(initial),
@@ -125,7 +125,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// The inputs for the [PipeBRAM]
+/// The inputs for the [`PipeBRAM`]
 pub struct In<T: Digital, const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
@@ -134,7 +134,7 @@ where
     /// valid, you provide [Some] address.  And then
     /// one cycle later, the output will also be [Some].
     pub read: Option<Bits<N>>,
-    /// The write commands.  See [OptionSyncBRAM] for how
+    /// The write commands.  See [`OptionSyncBRAM`] for how
     /// to use this.
     pub write: Option<(Bits<N>, T)>,
 }
@@ -149,7 +149,7 @@ where
 }
 
 #[kernel]
-/// The kernel for the [PipeBRAM]
+/// The kernel for the [`PipeBRAM`]
 pub fn kernel<T: Digital, const N: usize>(
     _cr: ClockReset,
     i: In<T, N>,

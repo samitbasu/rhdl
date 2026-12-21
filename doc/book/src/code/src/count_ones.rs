@@ -31,6 +31,7 @@ pub mod step_2 {
     #![allow(unused_variables)]
     use rhdl::prelude::*;
     // ANCHOR: ones-step-2
+    #[must_use]
     pub fn one_counter(input: Signal<b8, Red>, _q: ()) -> (Signal<b4, Red>, ()) {
         todo!()
     }
@@ -253,7 +254,7 @@ pub mod step_5 {
     // ANCHOR: ones-step-14
     #[test]
     fn test_count_ones() {
-        assert_eq!(count_ones::<8, 4>(b8(0b1011_0010)), b4(4))
+        assert_eq!(count_ones::<8, 4>(b8(0b1011_0010)), b4(4));
     }
     // ANCHOR_END: ones-step-14
 }

@@ -14,7 +14,7 @@
 //! assert_eq!(c, b8(200));
 //! ```
 //!
-//! We can convert them to [DynBits] and multiply them too:
+//! We can convert them to [`DynBits`] and multiply them too:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;

@@ -45,7 +45,7 @@ fn build_test_case(
     let arguments = args
         .into_iter()
         .enumerate()
-        .flat_map(|(ndx, arg)| maybe_assign(&format!("arg_{ndx}"), &arg));
+        .filter_map(|(ndx, arg)| maybe_assign(&format!("arg_{ndx}"), &arg));
     let delay = vlog::delay_stmt(0);
     let assertion = assert_stmt(q, "out", &ndx.to_string());
     parse_quote! {
@@ -353,9 +353,9 @@ where
     let vm_inputs = vals.clone();
     debug!("Testing kernel function");
     debug!("----- RHIF -----");
-    debug!("{:?}", design);
+    debug!("{design:?}");
     debug!("----- RTL ------");
-    debug!("{:?}", rtl);
+    debug!("{rtl:?}");
     debug!("Running RHIF VM check");
     for input in vm_inputs {
         let args_for_vm = input.vec_tb();
@@ -371,7 +371,7 @@ where
         let args_for_rtl: Vec<BitString> = input
             .vec_tb()
             .into_iter()
-            .map(|x| x.into())
+            .map(std::convert::Into::into)
             .collect::<Vec<_>>();
         let expected: BitString = uut.apply(input).typed_bits().into();
         let actual = crate::rtl::vm::execute(&rtl, args_for_rtl)?;
@@ -395,7 +395,7 @@ where
     let desc = ntl.as_vlog("dut")?;
     let tm = test_module_for_netlist(uut, desc.modules, vals);
     debug!("Running netlist test");
-    debug!("{}", tm);
+    debug!("{tm}");
     tm.run_iverilog()?;
     Ok(())
 }

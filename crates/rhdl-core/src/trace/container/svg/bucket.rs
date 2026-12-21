@@ -1,7 +1,7 @@
 use crate::{TypedBits, trace::container::svg::color::TraceColor};
 
 /// A bucket representing a contiguous time span where the value is the same.
-/// Stores the data as [TypedBits] along with start and end time.  Also
+/// Stores the data as [`TypedBits`] along with start and end time.  Also
 /// stores the color to be used when rendering this bucket.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Bucket {
@@ -20,7 +20,7 @@ pub(crate) fn bucketize(
     let mut last_time = !0;
     let mut last_data = None;
     let mut start_time = !0;
-    for (time, data) in data.into_iter() {
+    for (time, data) in data {
         if last_time == !0 {
             last_time = time;
             start_time = time;

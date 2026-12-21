@@ -56,7 +56,7 @@ pub mod fixture_new {
         let fixture = Fixture::new("and_fixture", uut);
         let module = fixture.module()?;
         // ANCHOR_END: empty-fixture
-        std::fs::write("and_fixture_empty.v", format!("{}", module)).into_diagnostic()?;
+        std::fs::write("and_fixture_empty.v", format!("{module}")).into_diagnostic()?;
         Ok(())
     }
 }
@@ -81,7 +81,7 @@ pub mod step_2 {
         // Compile fixture into module (Verilog)
         let module = fixture.module()?;
         // Write to file
-        std::fs::write("and_fixture_step_2.v", format!("{}", module)).into_diagnostic()?;
+        std::fs::write("and_fixture_step_2.v", format!("{module}")).into_diagnostic()?;
         // ANCHOR_END: fixture-with-inputs
         Ok(())
     }
@@ -105,7 +105,7 @@ pub mod step_3 {
         // New! Pass through the outputs           👇 Extract path
         fixture.pass_through_output("out", &path!(output.val()))?;
         let module = fixture.module()?;
-        std::fs::write("and_fixture_step_3.v", format!("{}", module)).into_diagnostic()?;
+        std::fs::write("and_fixture_step_3.v", format!("{module}")).into_diagnostic()?;
         // ANCHOR_END: fixture-with-io
         Ok(())
     }
@@ -128,7 +128,7 @@ pub mod step_4 {
         bind!(fixture, b_in -> input.val().1);
         bind!(fixture, out <- output.val());
         let module = fixture.module()?;
-        std::fs::write("and_fixture_step_4.v", format!("{}", module)).into_diagnostic()?;
+        std::fs::write("and_fixture_step_4.v", format!("{module}")).into_diagnostic()?;
         // ANCHOR_END: fixture-with-bind
         Ok(())
     }
@@ -151,7 +151,7 @@ pub mod step_5 {
         fixture.constant_input(true, &path!(input.val().1))?;
         bind!(fixture, out <- output.val());
         let module = fixture.module()?;
-        std::fs::write("and_fixture_step_5.v", format!("{}", module)).into_diagnostic()?;
+        std::fs::write("and_fixture_step_5.v", format!("{module}")).into_diagnostic()?;
         // ANCHOR_END: fixture-with-constant
         Ok(())
     }
@@ -237,7 +237,7 @@ pub mod blinky_xem7010 {
         let module = fixture.module()?;
         let constraints = fixture.constraints();
         // ANCHOR_END: blinker-fixture
-        std::fs::write("blinky_fixture.v", format!("{}", module)).into_diagnostic()?;
+        std::fs::write("blinky_fixture.v", format!("{module}")).into_diagnostic()?;
         std::fs::write("blinky_constraints.xdc", constraints).into_diagnostic()?;
         Ok(())
     }

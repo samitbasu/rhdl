@@ -39,10 +39,10 @@ pub fn build<T: CircuitIO>(
         .map(|(index, location)| {
             let pin = location.to_string();
             format!(
-                r#"
+                r"
 set_property IOSTANDARD {} [get_ports {{ {}[{}] }}]
 set_property PACKAGE_PIN {} [get_ports {{ {}[{}] }}]
-"#,
+",
                 options.io_standard, name, index, pin, name, index
             )
         })
@@ -78,20 +78,20 @@ mod tests {
         }
         let o = <U as CircuitIO>::O::dont_care();
         let driver = build::<U>("led", &path!(o.0.val()), &options).unwrap();
-        let hdl = expect_test::expect![[r#"
+        let hdl = expect_test::expect![[r"
             wire [1:0] _drive_led;
             assign _drive_led = inner_output[1:0];
             assign led[0] = (_drive_led[0] == 1'b1) ? (1'b0) : (1'bz);
             assign led[1] = (_drive_led[1] == 1'b1) ? (1'b0) : (1'bz);
-        "#]];
-        let xdc = expect_test::expect![[r#"
+        "]];
+        let xdc = expect_test::expect![[r"
 
             set_property IOSTANDARD LVCMOS33 [get_ports { led[0] }]
             set_property PACKAGE_PIN A1 [get_ports { led[0] }]
 
             set_property IOSTANDARD LVCMOS33 [get_ports { led[1] }]
             set_property PACKAGE_PIN B3 [get_ports { led[1] }]
-        "#]];
+        "]];
         hdl.assert_eq(&driver.hdl.pretty());
         xdc.assert_eq(&driver.constraints);
     }

@@ -29,14 +29,14 @@ fn test_all_inputs() {
     let inputs = [(false, false), (false, true), (true, false), (true, true)];
     let outputs = [false, true, true, false];
     inputs.iter().zip(outputs.iter()).for_each(|(inp, outp)| {
-        let (y, _) = xor_gate(signal(*inp), ());
+        let (y, ()) = xor_gate(signal(*inp), ());
         assert_eq!(y.val(), *outp);
     });
 }
 
 #[test]
 fn test_verilog_output() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module xor_gate(input wire [1:0] i, output wire [0:0] o);
            wire [0:0] od;
            assign o = od[0:0];
@@ -55,7 +55,7 @@ fn test_verilog_output() -> miette::Result<()> {
                  end
            endfunction
         endmodule
-    "#]];
+    "]];
     let gate = XorGate;
     let descriptor = gate.descriptor("xor_gate".into())?;
     let hdl = descriptor.hdl()?;
@@ -86,7 +86,7 @@ fn test_svg() {
         let sample = session.traced_at_time((time * 100) as u64, || {
             let _output = gate.sim(signal(*inp), &mut state);
         });
-        eprintln!("{}", sample);
+        eprintln!("{sample}");
         svg.record(&sample).unwrap();
     }
     expect_test::expect_file!["expect/xor.svg"]

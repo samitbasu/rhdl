@@ -279,7 +279,7 @@ impl TranslationContext<'_> {
             .arguments
             .iter()
             .enumerate()
-            .flat_map(|(ndx, x)| x.map(|r| (ndx, r)))
+            .filter_map(|(ndx, x)| x.map(|r| (ndx, r)))
             .map(|(ndx, reg)| {
                 let width: vlog::SignedWidth = self.rtl.symtab[&reg].into();
                 let name = format_ident!("arg_{ndx}");

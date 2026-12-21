@@ -85,7 +85,7 @@ fn test_left_signed_shift_with_constant_argument() -> miette::Result<()> {
                 op: AluBinary::Shl,
                 ..
             })
-        ))
+        ));
     });
     test_kernel_vm_and_verilog::<foo, _, _, _>(foo, s8_red())?;
     Ok(())
@@ -107,7 +107,7 @@ fn test_left_shift_with_constant_argument() -> miette::Result<()> {
                 op: AluBinary::Shl,
                 ..
             })
-        ))
+        ));
     });
     test_kernel_vm_and_verilog::<foo, _, _, _>(foo, tuple_exhaustive_red())?;
     Ok(())
@@ -129,7 +129,7 @@ fn test_right_shift_with_constant_argument() -> miette::Result<()> {
                 op: AluBinary::Shr,
                 ..
             })
-        ))
+        ));
     });
     test_kernel_vm_and_verilog::<foo, _, _, _>(foo, tuple_exhaustive_red())?;
     Ok(())
@@ -151,7 +151,7 @@ fn test_right_signed_shift_with_constant_argument() -> miette::Result<()> {
                 op: AluBinary::Shr,
                 ..
             })
-        ))
+        ));
     });
     test_kernel_vm_and_verilog::<foo, _, _, _>(foo, s8_red())?;
     Ok(())
@@ -555,10 +555,7 @@ fn test_empty_case_dropped() -> miette::Result<()> {
 fn test_two_way_match_becomes_select() -> miette::Result<()> {
     #[kernel]
     fn on_bool(a: bool, x: b4, y: b4) -> b4 {
-        match a {
-            true => x,
-            false => y,
-        }
+        if a { x } else { y }
     }
     #[kernel]
     fn on_option(a: Option<b4>, y: b4) -> b4 {

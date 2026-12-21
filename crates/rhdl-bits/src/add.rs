@@ -12,7 +12,7 @@
 //! assert_eq!(c, b8(30));
 //! ```
 //!
-//! We can convert them to [DynBits] and add them too:
+//! We can convert them to [`DynBits`] and add them too:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;

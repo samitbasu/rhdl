@@ -46,7 +46,7 @@ fn test_adt_use() -> miette::Result<()> {
             (Foo::Green(bits(4), true), true),
         ]
         .iter()
-        .cloned()
+        .copied()
         .map(|(a, b)| (signal(a), signal(b))),
     )?;
     Ok(())

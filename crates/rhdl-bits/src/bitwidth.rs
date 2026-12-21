@@ -11,7 +11,7 @@
 //! currently supported in Rust.
 
 /// A marker trait used to constrain a const generic parameter to the range `1..=128`
-/// This is used to ensure that the number of bits in a [Bits](crate::Bits) or [SignedBits](crate::SignedBits)
+/// This is used to ensure that the number of bits in a [Bits](crate::Bits) or [`SignedBits`](crate::SignedBits)
 /// value is in a valid range.
 /// ```
 /// use rhdl_bits::*;

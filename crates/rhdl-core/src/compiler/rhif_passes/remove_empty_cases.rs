@@ -14,7 +14,7 @@ impl Pass for RemoveEmptyCasesPass {
     }
     fn run(mut input: Object) -> Result<Object, RHDLError> {
         let mut ops = std::mem::take(&mut input.ops);
-        for lop in ops.iter_mut() {
+        for lop in &mut ops {
             match &lop.op {
                 OpCode::Case(case) => {
                     if input.kind(case.lhs).is_empty() {

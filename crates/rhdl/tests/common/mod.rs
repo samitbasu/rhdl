@@ -79,6 +79,7 @@ pub fn red<T: Digital>(x: T) -> Signal<T, Red> {
     signal(x)
 }
 
+#[must_use]
 pub fn miette_report(err: RHDLError) -> String {
     diagnostic_report(&err)
 }

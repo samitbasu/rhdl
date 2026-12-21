@@ -31,10 +31,12 @@ pub enum HDLKind {
 
 impl HDLKind {
     /// Returns true if the kind is `Reg`.
+    #[must_use]
     pub fn is_reg(&self) -> bool {
         matches!(self, HDLKind::Reg)
     }
     /// Returns true if the kind is `Wire`.
+    #[must_use]
     pub fn is_wire(&self) -> bool {
         matches!(self, HDLKind::Wire)
     }
@@ -86,14 +88,17 @@ pub enum Direction {
 
 impl Direction {
     /// Returns true if the direction is `Input`.
+    #[must_use]
     pub fn is_input(&self) -> bool {
         matches!(self, Direction::Input)
     }
     /// Returns true if the direction is `Output`.
+    #[must_use]
     pub fn is_output(&self) -> bool {
         matches!(self, Direction::Output)
     }
     /// Returns true if the direction is `Inout`.
+    #[must_use]
     pub fn is_inout(&self) -> bool {
         matches!(self, Direction::Inout)
     }
@@ -114,9 +119,7 @@ impl Parse for Direction {
         } else {
             let next: TokenTree = input.parse()?;
             log::error!(
-                "Expected input, output, or inout, but got token: {:?}.  Remainer of input is {}",
-                next,
-                input
+                "Expected input, output, or inout, but got token: {next:?}.  Remainer of input is {input}"
             );
             Err(lookahead.error())
         }
@@ -199,10 +202,12 @@ pub struct WidthSpec {
 
 impl WidthSpec {
     /// Returns the length of the width specification.
+    #[must_use]
     pub fn len(&self) -> usize {
         (self.bit_range.end - self.bit_range.start + 1) as usize
     }
     /// Returns true if the width specification is empty.
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -245,12 +250,14 @@ pub enum SignedWidth {
 
 impl SignedWidth {
     /// Returns the length of the width specification.
+    #[must_use]
     pub fn len(&self) -> usize {
         match self {
             SignedWidth::Signed(width) | SignedWidth::Unsigned(width) => width.len(),
         }
     }
     /// Returns true if the width specification is empty.
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -398,8 +405,9 @@ pub struct Declaration {
 
 impl Declaration {
     /// Returns the width of the declaration.
+    #[must_use]
     pub fn width(&self) -> usize {
-        self.signed_width.as_ref().map(|w| w.len()).unwrap_or(1)
+        self.signed_width.as_ref().map_or(1, SignedWidth::len)
     }
 }
 
@@ -451,6 +459,7 @@ pub struct Port {
 
 impl Port {
     /// Returns the width of the port.
+    #[must_use]
     pub fn width(&self) -> usize {
         self.decl.width()
     }
@@ -715,7 +724,7 @@ impl Pretty for ConstExpr {
         match self {
             ConstExpr::LitVerilog(lit) => lit.pretty_print(formatter),
             ConstExpr::LitInt(i) => formatter.write(&i.to_string()),
-            ConstExpr::LitStr(s) => formatter.write(&format!("\"{}\"", s)),
+            ConstExpr::LitStr(s) => formatter.write(&format!("\"{s}\"")),
             ConstExpr::LitReal(r) => formatter.write(r),
         }
     }

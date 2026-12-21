@@ -27,6 +27,7 @@ pub struct LocatedOpCode {
 }
 
 impl LocatedOpCode {
+    #[must_use]
     pub fn new(op: OpCode, id: NodeId, func: FunctionId) -> Self {
         Self {
             op,
@@ -41,6 +42,7 @@ impl From<(OpCode, SourceLocation)> for LocatedOpCode {
     }
 }
 
+#[must_use]
 pub fn lop(op: OpCode, id: NodeId, func: FunctionId) -> LocatedOpCode {
     LocatedOpCode::new(op, id, func)
 }
@@ -57,12 +59,15 @@ pub struct Object {
 }
 
 impl Object {
+    #[must_use]
     pub fn op_name(&self, op: Operand) -> String {
         format!("{op}")
     }
+    #[must_use]
     pub fn op_alias(&self, op: Operand) -> Option<String> {
         self.symtab[op].name.clone()
     }
+    #[must_use]
     pub fn hash_value(&self) -> u64 {
         let mut hasher = FnvHasher::default();
         self.hash(&mut hasher);

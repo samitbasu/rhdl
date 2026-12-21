@@ -129,11 +129,11 @@ fn check_type_correctness(obj: &Object) -> Result<(), RHDLError> {
             ))
         }
     };
-    debug!("Checking RHIF type correctness {:?}", obj);
+    debug!("Checking RHIF type correctness {obj:?}");
     for lop in &obj.ops {
         let op = &lop.op;
         let loc = lop.loc;
-        log::trace!("Checking {:?}", op);
+        log::trace!("Checking {op:?}");
         match op {
             OpCode::Noop => {}
             OpCode::Binary(Binary {

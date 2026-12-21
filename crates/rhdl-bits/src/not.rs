@@ -1,6 +1,6 @@
 //! # Bitwise NOT operation via `!`
 //!
-//! You can use the unary `!` operator to compute the bitwise NOT of a [Bits] or [SignedBits] values.
+//! You can use the unary `!` operator to compute the bitwise NOT of a [Bits] or [`SignedBits`] values.
 //!
 //!```
 //! # use rhdl_bits::*;
@@ -10,7 +10,7 @@
 //! assert_eq!(b, b8(0b0010_0101));
 //!```
 //!
-//! We can also compute the bitwise NOT of [SignedBits]:
+//! We can also compute the bitwise NOT of [`SignedBits`]:
 //!```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;

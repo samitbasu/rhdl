@@ -2,17 +2,17 @@
 //!
 //! This module includes basic types and type definitions required
 //! by the AXI specification.  Although there are clearly more
-//! ergonomic ways to represent these values in `rhdl` (the [ResponseKind],
+//! ergonomic ways to represent these values in `rhdl` (the [`ResponseKind`],
 //! for example, could easily be an `enum`), we use basic raw
 //! types here since we need to export these signals to other cores
 //! that are likely not implemented in `rhdl`.
 
 use rhdl::prelude::*;
 
-/// The [ResponseKind] called out in the AXI specification
+/// The [`ResponseKind`] called out in the AXI specification
 pub type ResponseKind = Bits<2>;
 
-/// This module [response_codes] includes definitions
+/// This module [`response_codes`] includes definitions
 /// for the 4 responses defined in the specification
 pub mod response_codes {
     use rhdl::prelude::*;
@@ -39,8 +39,8 @@ pub type AxilData = Bits<32>;
 pub type AxilAddr = Bits<32>;
 /// AXI Strobe Mask
 ///
-/// This data type includes a bit-per-byte of the [AxilData] type.  Thus
-/// it should have `N` bits where [AxilData] has `2^(8*N)` bits.
+/// This data type includes a bit-per-byte of the [`AxilData`] type.  Thus
+/// it should have `N` bits where [`AxilData`] has `2^(8*N)` bits.
 pub type AxilStrobe = Bits<4>;
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy, Default)]
@@ -56,8 +56,8 @@ pub struct StrobedData {
 /// The response to a read transaction
 ///
 /// The spec indicates that a read transaction
-/// returns data and a [ResponseKind].  
-/// Presumably, if the [ResponseKind] indicates
+/// returns data and a [`ResponseKind`].\
+/// Presumably, if the [`ResponseKind`] indicates
 /// an error, then we should ignore the data lines.
 pub struct ReadResponse {
     /// The response to the transaction
@@ -112,7 +112,7 @@ pub fn strobe_to_mask(strobe: Bits<4>) -> Bits<32> {
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy, Default)]
 /// An AXI4-Error Enum meant to capture the two cases of
-/// SLVERR and DECERR.  The [AXI4Error] enum is
+/// SLVERR and DECERR.  The [`AXI4Error`] enum is
 /// easier to work with in `rhdl`.
 pub enum AXI4Error {
     #[default]
@@ -143,7 +143,7 @@ pub type ReadResult = Result<AxilData, AXI4Error>;
 /// Helper function to recode a [ReadResponse] into a [Result].
 ///
 /// Because the [ReadResponse] is a bit cryptic, this function converts
-/// it into a [Result].  Note that the [ResponseKind::OKAY] and [ResponseKind::EXOKAY]
+/// it into a [Result].  Note that the [`ResponseKind::OKAY`] and [`ResponseKind::EXOKAY`]
 /// variants are collapsed into a single [Ok] variant.
 pub fn read_response_to_result(resp: ReadResponse) -> Result<AxilData, AXI4Error> {
     match resp.resp {
@@ -180,10 +180,10 @@ pub fn result_to_read_response(resp: Result<AxilData, AXI4Error>) -> ReadRespons
 }
 
 #[kernel]
-/// Convert from a [Result] to a [ResponseKind] for write transactions
+/// Convert from a [Result] to a [`ResponseKind`] for write transactions
 pub fn result_to_write_response(resp: Result<(), AXI4Error>) -> ResponseKind {
     match resp {
-        Ok(_) => response_codes::OKAY,
+        Ok(()) => response_codes::OKAY,
         Err(e) => match e {
             AXI4Error::SLVERR => response_codes::SLVERR,
             AXI4Error::DECERR => response_codes::DECERR,
@@ -192,7 +192,7 @@ pub fn result_to_write_response(resp: Result<(), AXI4Error>) -> ResponseKind {
 }
 
 #[kernel]
-/// Convert a [ResponseKind] to a [Result] for a write transaction
+/// Convert a [`ResponseKind`] to a [Result] for a write transaction
 pub fn write_response_to_result(resp: ResponseKind) -> Result<(), AXI4Error> {
     match resp {
         response_codes::OKAY => Ok(()),

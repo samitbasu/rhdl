@@ -73,7 +73,7 @@ pub fn translate_raw(
         TraceType::Struct(inner) => {
             let mut subfields = vec![];
             let mut bits = bits;
-            for field in inner.fields.iter() {
+            for field in &inner.fields {
                 let width = trace_type_width_in_bits(&field.ty);
                 let sub = translate_raw(&bits[0..width], &field.ty, kind)?;
                 bits = &bits[width..];

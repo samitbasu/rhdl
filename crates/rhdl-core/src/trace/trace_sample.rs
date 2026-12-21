@@ -41,7 +41,7 @@ impl<T: Digital, S: Digital> TracedSample<T, S> {
     pub fn drop_trace(self) -> TracedSample<T, S> {
         TracedSample { page: None, ..self }
     }
-    /// Demote to a [TimedSample], combining the input and output values into a tuple.
+    /// Demote to a [`TimedSample`], combining the input and output values into a tuple.
     pub fn to_timed_sample(self) -> TimedSample<(T, S)> {
         TimedSample {
             time: self.time,
@@ -53,7 +53,7 @@ impl<T: Digital, S: Digital> TracedSample<T, S> {
             },
         }
     }
-    /// Allows you to remap the value of a [TraceSample] while keeping the
+    /// Allows you to remap the value of a [`TraceSample`] while keeping the
     /// time and debug page information untouched.
     pub fn map<U: Digital, V: Digital>(
         self,

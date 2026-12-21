@@ -6,7 +6,7 @@ pub trait Digital: Copy + PartialEq + Sized + Clone + 'static {
     const BITS: usize;
     /// Returns the [Kind] (run time type descriptor) of the value as a static method
     fn static_kind() -> Kind;
-    /// Returns the binary representation of the value as a vector of [BitX].
+    /// Returns the binary representation of the value as a vector of [`BitX`].
     fn bin(self) -> Box<[BitX]>;
     /// Returns a "don't care" value for the type.
     fn dont_care() -> Self;

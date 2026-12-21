@@ -25,7 +25,7 @@ pub mod step_1 {
             let traced = session.traced_at_time(ndx as u64 * 100, || {
                 kernel_2((b4::from(a.0), b4::from(a.1)), b4::from(b));
             });
-            trace::container::TraceContainer::record(&mut svg, &traced).unwrap()
+            trace::container::TraceContainer::record(&mut svg, &traced).unwrap();
         }
         let mut file = std::fs::File::create("trace_complex.svg").unwrap();
         svg.finalize(&SvgOptions::default(), &mut file).unwrap();

@@ -11,9 +11,9 @@
 //!
 //! Note that Pipe Cores do _not_ provide a means of supplying
 //! backpressure.  If a data element is present at the entrance
-//! of the pipeline, it _must_ be accepted and processed.  
+//! of the pipeline, it _must_ be accepted and processed.\
 //! If you need a pipeline that supports backpressure then look
-//! at the [crate::stream] module, which provides cores that
+//! at the [`crate::stream`] module, which provides cores that
 //! support backpressure.
 //!
 //! Pipe cores generally accept items of type `Option<T>`, and

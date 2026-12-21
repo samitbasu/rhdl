@@ -79,8 +79,8 @@ write.enable   +-------+       +-----------------------+
 ")]
 //!
 //! In general, I don't recommend using an [AsyncBRAM].
-//! It's easier and more idiomatic to use an [OptionAsyncBRAM]
-//! or a [PipeAsyncBRAM] which provide [Option]-based interfaces.
+//! It's easier and more idiomatic to use an [`OptionAsyncBRAM`]
+//! or a [`PipeAsyncBRAM`] which provide [Option]-based interfaces.
 //!
 //!# Example
 //!
@@ -102,7 +102,7 @@ use rhdl::{
 use syn::parse_quote;
 
 #[derive(PartialEq, Debug, Clone, Default)]
-/// The [AsyncBRAM] core.  It stores elements of
+/// The [`AsyncBRAM`] core.  It stores elements of
 /// type `T`.  The write side is on the `W` clock domain,
 /// and the read side is on the `R` clock domain.
 /// The `N` parameter indicates the number of address bits
@@ -120,7 +120,7 @@ impl<T: Digital, W: Domain, R: Domain, const N: usize> AsyncBRAM<T, W, R, N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// Create a new [AsyncBRAM] with the given initialization values.
+    /// Create a new [`AsyncBRAM`] with the given initialization values.
     pub fn new(initial: impl IntoIterator<Item = (Bits<N>, T)>) -> Self {
         let len = (1 << N) as usize;
         Self {
@@ -131,7 +131,7 @@ where
     }
 }
 
-/// For the input interface, we have write and read parts.  
+/// For the input interface, we have write and read parts.\
 /// These are on different clock domains, so we need to split
 /// them out.
 /// The read input lines contain the current address and the
@@ -166,7 +166,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Copy, Timed, Clone)]
-/// The inputs for the [AsyncBRAM] core
+/// The inputs for the [`AsyncBRAM`] core
 pub struct In<T: Digital, W: Domain, R: Domain, const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,
@@ -428,8 +428,8 @@ mod tests {
         let stream_write = write_data.without_reset().clock_pos_edge(write_clock);
         stream_write.map(|t| {
             t.map(|(cr, val)| WriteI {
-                addr: val.map(|(a, _)| a).unwrap_or_else(|| bits(0)),
-                data: val.map(|(_, d)| d).unwrap_or_else(|| T::dont_care()),
+                addr: val.map_or_else(|| bits(0), |(a, _)| a),
+                data: val.map_or_else(|| T::dont_care(), |(_, d)| d),
                 enable: val.is_some(),
                 clock: cr.clock,
             })
@@ -458,7 +458,7 @@ mod tests {
                 .enumerate()
                 .map(|(ndx, _)| (bits(ndx as u128), bits((15 - ndx) as u128))),
         );
-        let expect = expect_test::expect![[r#"
+        let expect = expect_test::expect![[r"
             module uut(input wire [18:0] i, output reg [7:0] o);
                wire [3:0] read_addr;
                wire [0:0] read_clk;
@@ -500,9 +500,9 @@ mod tests {
                   end
                end
             endmodule
-        "#]];
+        "]];
         let module = uut.hdl("uut")?.modules.pretty();
-        expect.assert_eq(&module.to_string());
+        expect.assert_eq(&module.clone());
         let stream_read = get_scan_out_stream(100, 34);
         // The write interface will be dormant
         let stream_write = get_write_stream(70, std::iter::repeat_n(None, 50));

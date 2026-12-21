@@ -40,6 +40,7 @@ pub struct Mir {
 }
 
 impl Mir {
+    #[must_use]
     pub fn build_slot_equivalence_map(&self) -> HashMap<Slot, Slot> {
         self.ops
             .iter()
@@ -52,20 +53,22 @@ impl Mir {
             })
             .collect()
     }
+    #[must_use]
     pub fn slot_span(&self, slot: Slot) -> Range<usize> {
         self.symbols.span(self.symtab[slot])
     }
+    #[must_use]
     pub fn find_root_for_slot(&self, context: SourceLocation, slot: Slot) -> Slot {
         let context_span = self.symbols.span(context);
-        debug!("Context span: {:?}", context_span);
+        debug!("Context span: {context_span:?}");
         let eq_map = self.build_slot_equivalence_map();
         let mut slot = slot;
-        debug!("Initial slot: {:?}", slot);
+        debug!("Initial slot: {slot:?}");
         debug!("Initial span: {:?}", self.slot_span(slot));
         while let Some(&next) = eq_map.get(&slot) {
-            debug!("Next slot: {:?}", next);
+            debug!("Next slot: {next:?}");
             let next_span = self.slot_span(next);
-            debug!("Next span: {:?}", next_span);
+            debug!("Next span: {next_span:?}");
             if context_span.contains(&next_span.start)
                 && context_span.contains(&next_span.end.saturating_sub(1))
             {
@@ -74,7 +77,7 @@ impl Mir {
                 break;
             }
         }
-        debug!("Final slot: {:?}", slot);
+        debug!("Final slot: {slot:?}");
         slot
     }
 }

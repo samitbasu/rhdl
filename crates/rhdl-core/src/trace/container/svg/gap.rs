@@ -18,7 +18,7 @@ impl GapList {
     ) -> Vec<RangeInclusive<u64>> {
         let mut result = Vec::new();
         let mut current_start = *interval.start();
-        for gap in self.0.iter() {
+        for gap in &self.0 {
             if gap.end() < &current_start {
                 // gap is before current start, ignore
                 continue;
@@ -70,7 +70,7 @@ impl GapList {
 
 /// Given a list of time stamps, this function
 /// scans them to determine if breaks are present using
-/// the algorithm described in [SvgOptions].  It then
+/// the algorithm described in [`SvgOptions`].  It then
 /// returns a list of contiguous segments to break
 /// the time axis into.
 pub fn segment_time(time: &[u64], options: &SvgOptions) -> GapList {
@@ -116,14 +116,14 @@ fn manual_segmentation(time: &[u64], gap: u64) -> GapList {
     )
 }
 
-/// Calculate the median delta_t, and use that as the segmentation gap
+/// Calculate the median `delta_t`, and use that as the segmentation gap
 fn median_segmentation(time: &[u64], glitch_len: u64) -> GapList {
     let mut intervals = time
         .windows(2)
         .map(|x| x[1] - x[0])
         .filter(|x| *x > glitch_len)
         .collect::<Vec<_>>();
-    intervals.sort();
+    intervals.sort_unstable();
     let median_time = intervals[intervals.len() / 2];
     manual_segmentation(time, median_time)
 }
@@ -136,19 +136,19 @@ mod tests {
     fn test_gap_selection() {
         let times: &[u64] = &[0, 1000, 2000, 3000, 4000, 5000, 10000, 11000, 12000];
         let gaps = segment_time(times, &SvgOptions::default().with_median_gap_detection());
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             GapList(
                 [
                     6000..=10000,
                 ],
             )
-        "#]]
+        "]]
         .assert_debug_eq(&gaps);
         let remapped_times = times
             .iter()
             .map(|t| gaps.gap_time(*t, 5))
             .collect::<Vec<_>>();
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             [
                 0,
                 1000,
@@ -160,7 +160,7 @@ mod tests {
                 7005,
                 8005,
             ]
-        "#]]
+        "]]
         .assert_debug_eq(&remapped_times);
     }
 
@@ -168,31 +168,31 @@ mod tests {
     fn test_break_interval() {
         let gaps = GapList(vec![10..=20, 30..=40].into());
         let intervals = gaps.break_interval_at_gaps(&(5..=35));
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             [
                 5..=9,
                 21..=29,
             ]
-        "#]]
+        "]]
         .assert_debug_eq(&intervals);
         let intervals = gaps.break_interval_at_gaps(&(0..=8));
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             [
                 0..=8,
             ]
-        "#]]
+        "]]
         .assert_debug_eq(&intervals);
         let intervals = gaps.break_interval_at_gaps(&(22..=28));
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             [
                 22..=28,
             ]
-        "#]]
+        "]]
         .assert_debug_eq(&intervals);
         let intervals = gaps.break_interval_at_gaps(&(35..=39));
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             []
-        "#]]
+        "]]
         .assert_debug_eq(&intervals);
     }
 
@@ -206,20 +206,20 @@ mod tests {
             &times,
             &SvgOptions::default().with_manual_gap_detection(100),
         );
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             GapList(
                 [
                     0..=1351,
                     1800..=2951,
                 ],
             )
-        "#]]
+        "]]
         .assert_debug_eq(&gaps);
         let remapped_times = times
             .iter()
             .map(|t| gaps.gap_time(*t, 5))
             .collect::<Vec<_>>();
-        expect_test::expect![[r#"
+        expect_test::expect![[r"
             [
                 5,
                 54,
@@ -244,7 +244,7 @@ mod tests {
                 759,
                 808,
             ]
-        "#]]
+        "]]
         .assert_debug_eq(&remapped_times);
     }
 }

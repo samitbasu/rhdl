@@ -11,7 +11,7 @@ fn parse_and_encode<T: Parse + Serialize>(
     let json_data = serde_json::to_string(&parsed).map_err(|err| {
         syn::Error::new(
             proc_macro2::Span::call_site(),
-            format!("Serialization error: {}", err),
+            format!("Serialization error: {err}"),
         )
     })?;
     let typename = format_ident!("{}", typename);

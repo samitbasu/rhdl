@@ -12,7 +12,7 @@
 /// - Also, any "_" characters are ignored in the string
 use std::num::ParseIntError;
 pub fn parse_u128(x: &str) -> Result<u128, ParseIntError> {
-    let x = x.replace("_", "");
+    let x = x.replace('_', "");
     if let Some(rest) = x.strip_prefix("0b") {
         u128::from_str_radix(rest, 2)
     } else if let Some(rest) = x.strip_prefix("0B") {
@@ -41,7 +41,7 @@ pub fn parse_u128(x: &str) -> Result<u128, ParseIntError> {
 /// - Also, any "_" characters are ignored in the string
 ///
 pub fn parse_i128(x: &str) -> Result<i128, ParseIntError> {
-    let x = x.replace("_", "");
+    let x = x.replace('_', "");
     if let Some(rest) = x.strip_prefix("0b") {
         i128::from_str_radix(rest, 2)
     } else if let Some(rest) = x.strip_prefix("0B") {

@@ -30,7 +30,7 @@ where
 }
 
 #[kernel]
-/// Kernel for the [SyncTester]
+/// Kernel for the [`SyncTester`]
 pub fn fixture_kernel<const N: usize, const Z: usize>(
     _cr: ClockReset,
     _i: (),

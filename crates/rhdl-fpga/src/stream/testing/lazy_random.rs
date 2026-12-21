@@ -25,7 +25,7 @@
 //!# Internal Details
 //!
 //! The [LazyRng] core is simply a [FIFOFiller]
-//! coupled to a [FIFOToStream] core that implements
+//! coupled to a [`FIFOToStream`] core that implements
 //! the stream interface.
 //!
 //! Roughly:
@@ -76,8 +76,9 @@ pub struct LazyRng {
 }
 
 impl LazyRng {
-    /// Construct a new [LazyRng] with controlled sleep
+    /// Construct a new [`LazyRng`] with controlled sleep
     /// durations and write probabilities
+    #[must_use]
     pub fn new(sleep_len: u8, write_probability: f32) -> Self {
         Self {
             filler: FIFOFiller::new(sleep_len, write_probability),
@@ -87,7 +88,7 @@ impl LazyRng {
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// Input for the [LazyRng] the `ready` signal
+/// Input for the [`LazyRng`] the `ready` signal
 /// provides backpressure.
 pub struct In {
     /// Ready signal from downstream
@@ -95,7 +96,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// Data from the [LazyRng] stream.
+/// Data from the [`LazyRng`] stream.
 /// Will be [None] if the source is stalling.
 pub struct Out {
     /// RNG to flow to downstream

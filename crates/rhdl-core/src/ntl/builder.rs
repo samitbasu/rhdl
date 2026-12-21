@@ -44,7 +44,7 @@ impl Builder {
                 };
                 self.object.symtab.reg((), wd)
             })
-            .flat_map(Wire::reg)
+            .filter_map(Wire::reg)
             .collect::<Vec<_>>();
         self.object.inputs.push(ret.clone());
         ret
@@ -61,7 +61,7 @@ impl Builder {
             })
             .collect::<Vec<_>>();
         self.object.outputs = ret.clone();
-        ret.into_iter().flat_map(Wire::reg).collect()
+        ret.into_iter().filter_map(Wire::reg).collect()
     }
     pub fn build(mut self, mode: BuilderMode) -> Result<Object, RHDLError> {
         match mode {
@@ -90,7 +90,7 @@ impl Builder {
                 rhs: rhs.into(),
             }),
             loc: None,
-        })
+        });
     }
 }
 

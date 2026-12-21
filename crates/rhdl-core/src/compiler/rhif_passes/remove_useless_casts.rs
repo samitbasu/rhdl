@@ -16,7 +16,7 @@ impl Pass for RemoveUselessCastsPass {
         "Remove useless casts"
     }
     fn run(mut input: Object) -> Result<Object, RHDLError> {
-        for lop in input.ops.iter_mut() {
+        for lop in &mut input.ops {
             match lop.op.clone() {
                 OpCode::AsBits(cast) => {
                     if let Some(literal) = cast.arg.lit() {
@@ -28,7 +28,7 @@ impl Pass for RemoveUselessCastsPass {
                             lop.op = OpCode::Assign(Assign {
                                 lhs: cast.lhs,
                                 rhs: cast.arg,
-                            })
+                            });
                         }
                     }
                 }
@@ -42,7 +42,7 @@ impl Pass for RemoveUselessCastsPass {
                             lop.op = OpCode::Assign(Assign {
                                 lhs: cast.lhs,
                                 rhs: cast.arg,
-                            })
+                            });
                         }
                     }
                 }

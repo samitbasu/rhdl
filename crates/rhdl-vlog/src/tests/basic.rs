@@ -10,7 +10,7 @@ use test_log::test;
 fn test_to_tokens_signed_width() -> miette::Result<()> {
     let expect = expect_test::expect!["signed [4:0]"];
     let synth = test_parse_quote::<SignedWidth>("signed [4:0]")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -18,7 +18,7 @@ fn test_to_tokens_signed_width() -> miette::Result<()> {
 fn test_quote_parse_hdl() -> miette::Result<()> {
     let expect = expect_test::expect!["reg"];
     let synth = test_parse_quote::<HDLKind>("reg")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -26,7 +26,7 @@ fn test_quote_parse_hdl() -> miette::Result<()> {
 fn test_quote_parse_direction() -> miette::Result<()> {
     let expect = expect_test::expect!["inout"];
     let synth = test_parse_quote::<Direction>("inout")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -34,7 +34,7 @@ fn test_quote_parse_direction() -> miette::Result<()> {
 fn test_quote_parse_signed_width() -> miette::Result<()> {
     let expect = expect_test::expect!["signed [4:0]"];
     let synth = test_parse_quote::<SignedWidth>("signed [4:0]")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -42,7 +42,7 @@ fn test_quote_parse_signed_width() -> miette::Result<()> {
 fn test_quote_parse_declaration() -> miette::Result<()> {
     let expect = expect_test::expect!["wire signed [4:0] baz"];
     let synth = test_parse_quote::<Declaration>("wire signed [4:0] baz")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -50,7 +50,7 @@ fn test_quote_parse_declaration() -> miette::Result<()> {
 fn test_quote_parse_literal() -> miette::Result<()> {
     let expect = expect_test::expect!["41'sd2332"];
     let synth = test_parse_quote::<LitVerilog>("41'sd2332")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -58,7 +58,7 @@ fn test_quote_parse_literal() -> miette::Result<()> {
 fn test_quote_parse_width_spec() -> miette::Result<()> {
     let expect = expect_test::expect!["[4:0]"];
     let synth = test_parse_quote::<WidthSpec>("[4:0]")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -66,7 +66,7 @@ fn test_quote_parse_width_spec() -> miette::Result<()> {
 fn test_quote_parse_port() -> miette::Result<()> {
     let expect = expect_test::expect!["input reg signed [3:0] nibble"];
     let synth = test_parse_quote::<Port>("input reg signed [3:0] nibble")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -74,7 +74,7 @@ fn test_quote_parse_port() -> miette::Result<()> {
 fn test_quote_parse_expr() -> miette::Result<()> {
     let expect = expect_test::expect!["d + 3 + ~(^4 + 4 * c * 6 % 8 & 5)"];
     let synth = test_parse_quote::<Expr>("d+3+~(^4+4*c*6%8&5)")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -82,7 +82,7 @@ fn test_quote_parse_expr() -> miette::Result<()> {
 fn test_quote_parse_ternary() -> miette::Result<()> {
     let expect = expect_test::expect!["a > 3 ? 1 : 7"];
     let synth = test_parse_quote::<Expr>("a > 3 ? 1 : 7")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -90,7 +90,7 @@ fn test_quote_parse_ternary() -> miette::Result<()> {
 fn test_quote_parse_concat() -> miette::Result<()> {
     let expect = expect_test::expect!["{a, 3, 1}"];
     let synth = test_parse_quote::<Expr>("{a, 3, 1}")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -98,7 +98,7 @@ fn test_quote_parse_concat() -> miette::Result<()> {
 fn test_quote_parse_index() -> miette::Result<()> {
     let expect = expect_test::expect!["a[3] + b[5:2] - {4{w}}"];
     let synth = test_parse_quote::<Expr>("a[3] + b[5:2] - {4 {w}}")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -106,7 +106,7 @@ fn test_quote_parse_index() -> miette::Result<()> {
 fn test_quote_parse_higher_order() -> miette::Result<()> {
     let expect = expect_test::expect!["h[a+:3]"];
     let synth = test_parse_quote::<Expr>("h[a +: 3]")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -114,7 +114,7 @@ fn test_quote_parse_higher_order() -> miette::Result<()> {
 fn test_quote_parse_signed() -> miette::Result<()> {
     let expect = expect_test::expect!["$signed(a)"];
     let synth = test_parse_quote::<Expr>("$signed(a)")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -122,7 +122,7 @@ fn test_quote_parse_signed() -> miette::Result<()> {
 fn test_quote_parse_equality() -> miette::Result<()> {
     let expect = expect_test::expect!["or2 = or1 == or0"];
     let synth = test_parse_quote::<Stmt>("or2 = or1 == or0;")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -130,16 +130,16 @@ fn test_quote_parse_equality() -> miette::Result<()> {
 fn test_quote_parse_equality_expression() -> miette::Result<()> {
     let expect = expect_test::expect!["or1 == or0"];
     let synth = test_parse_quote::<Expr>("or1 == or0")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_quote_parse_stmt_if() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         begin
            if (a > 3) b = 4 else if (a < 7) b = 7 else c = b;
-        end"#]];
+        end"]];
     let synth = test_parse_quote::<Stmt>(
         r"
 begin
@@ -152,13 +152,13 @@ begin
 end    
 ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_quote_parse_stmt_case() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         case (rega)
            16'd0 : result = 10'b0111111111;
            16'd1 : result = 10'b1011111111;
@@ -171,7 +171,7 @@ fn test_quote_parse_stmt_case() -> miette::Result<()> {
            16'd8 : result = 10'b1111111101;
            16'd9 : result = 10'b1111111110;
            default : result = 10'bx;
-        endcase"#]];
+        endcase"]];
     let synth = test_parse_quote::<Stmt>(
         r"
 case (rega)
@@ -189,32 +189,32 @@ default: result = 10'bx;
 endcase
         ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_quote_parse_module_def_empty() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo();
-        endmodule"#]];
+        endmodule"]];
     let synth = test_parse_quote::<ModuleDef>("module foo; endmodule")?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_quote_parse_module_def() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] clock_reset, input wire [7:0] i, output wire [7:0] o);
-        endmodule"#]];
+        endmodule"]];
     let synth = test_parse_quote::<ModuleDef>(
         "
         module foo(input wire[2:0] clock_reset, input wire[7:0] i, output wire[7:0] o);
         endmodule        
 ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -233,7 +233,7 @@ fn test_case_uneq() -> miette::Result<()> {
     end
     ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -261,13 +261,13 @@ fn test_attribute_on_item_parsing() -> miette::Result<()> {
         endmodule
         "#,
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_module_arg_issue() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module uut(input wire [1:0] clock_reset, output wire [0:0] o);
            wire [4:0] od;
            wire [3:0] d;
@@ -289,7 +289,7 @@ fn test_module_arg_issue() -> miette::Result<()> {
                  end
            endfunction
         endmodule
-    "#]];
+    "]];
     let synth = test_parse_quote::<ModuleList>(
         "module uut (input wire [1 : 0] clock_reset , output wire [0 : 0] o) ; wire [4 : 0] od ;
          wire [3 : 0] d ; wire [0 : 0] q ; assign o = od [0 : 0] ; uut_anyer c0 (. clock_reset (clock_reset) , 
@@ -298,20 +298,20 @@ fn test_module_arg_issue() -> miette::Result<()> {
          reg [4 : 0] or1 ; reg [1 : 0] or2 ; localparam ol0 = 4 'b0011 ; begin or2 = arg_0 ; or0 = arg_2 ; 
          or1 = { ol0 , or0 } ; kernel_parent = or1 ; end endfunction endmodule",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_assignment_with_index() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [7:0] a, input wire [7:0] b, output wire [7:0] c);
            c = a[3] + b[5:2];
            c <= a[3] + b[5:2];
            c[a] <= b;
            c[a[3:0]] <= b;
            c[3:0] <= a;
-        endmodule"#]];
+        endmodule"]];
     let synth = test_parse_quote::<ModuleDef>(
         "
       module foo(
@@ -327,13 +327,13 @@ fn test_assignment_with_index() -> miette::Result<()> {
       endmodule
     ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_quote_parse_dff_definition() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module foo(input wire [2:0] clock_reset, input wire [7:0] i, output wire [7:0] o);
            wire [0:0] clock;
            wire [0:0] reset;
@@ -346,7 +346,7 @@ fn test_quote_parse_dff_definition() -> miette::Result<()> {
                  o <= i;
               end
            end
-        endmodule"#]];
+        endmodule"]];
     let synth = test_parse_quote::<ModuleDef>(
         "
         module foo(input wire[2:0] clock_reset, input wire[7:0] i, output wire[7:0] o);
@@ -364,13 +364,13 @@ fn test_quote_parse_dff_definition() -> miette::Result<()> {
         endmodule        
 ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_quote_parse_dut() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module dut(input wire [7:0] arg_0, output reg [7:0] out);
            reg [0:0] r0;
            reg [0:0] r1;
@@ -400,7 +400,7 @@ fn test_quote_parse_dut() -> miette::Result<()> {
               {r15, r14, r13, r12, r11, r10, r9, r8} = {1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b1, 1'b0} + {r7, r6, r5, r4, r3, r2, r1, r0};
               out = {r15, r14, r13, r12, r11, r10, r9, r8};
            end
-        endmodule"#]];
+        endmodule"]];
     let synth = test_parse_quote::<ModuleDef>(
         r"
 module dut(input wire [7:0] arg_0, output reg [7:0] out);
@@ -441,13 +441,13 @@ module dut(input wire [7:0] arg_0, output reg [7:0] out);
 endmodule
     ",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
 #[test]
 fn test_dut_signed_compare() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         module dut(input wire [7:0] arg_0, input wire [7:0] arg_1, output reg [0:0] out);
            reg [0:0] r0;
            reg [0:0] r1;
@@ -486,7 +486,7 @@ fn test_dut_signed_compare() -> miette::Result<()> {
               {r16} = $signed({r7, r6, r5, r4, r3, r2, r1, r0}) >= $signed({r15, r14, r13, r12, r11, r10, r9, r8});
               out = {r16};
            end
-        endmodule"#]];
+        endmodule"]];
     let synth = test_parse_quote::<ModuleDef>(
         r"
     module dut(input wire [7:0] arg_0, input wire [7:0] arg_1, output reg [0:0] out);
@@ -531,7 +531,7 @@ fn test_dut_signed_compare() -> miette::Result<()> {
     end
 endmodule",
     )?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -687,7 +687,7 @@ fn test_parse_kitchen_sink() -> miette::Result<()> {
         endmodule
     "#]];
     let synth = test_parse_quote::<ModuleList>(KITCHEN_SINK)?;
-    expect.assert_eq(&synth.to_string());
+    expect.assert_eq(&synth.clone());
     Ok(())
 }
 
@@ -783,9 +783,9 @@ fn test_pretty_kitchen_idempotence() -> miette::Result<()> {
 
 #[test]
 fn test_item_list_covers_driver_cases() -> miette::Result<()> {
-    let expect = expect_test::expect![[r#"
+    let expect = expect_test::expect![[r"
         assign foo = bar;
-    "#]];
+    "]];
     let driver_ex: &str = "assign foo = bar";
     let synth = test_parse::<ItemList>(driver_ex)?;
     expect.assert_eq(&synth.pretty());

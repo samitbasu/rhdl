@@ -1,4 +1,4 @@
-//! AXI4Lite Blocking ReadWrite Controller
+//! `AXI4Lite` Blocking `ReadWrite` Controller
 //!
 //!# Purpose
 //!
@@ -10,7 +10,7 @@
 //!# Schematic Symbol
 //!
 //! The core sinks a stream of [BlockRequest]s and then sources a
-//! stream of [BlockResponse].  The [BlockRequest] stream will
+//! stream of [`BlockResponse`].  The [BlockRequest] stream will
 //! generally be stalled, as new requests are only accepted when the
 //! previous request has completed.
 //!
@@ -36,7 +36,7 @@ R<BlockRsp>|                |
 //!
 //!# Internal Details
 //!
-//! Internally, the [BlockReadWriteController] splits the
+//! Internally, the [`BlockReadWriteController`] splits the
 //! request streams based on the variant of the [BlockRequest]
 //! but will also blank/void out the request if it is
 //! waiting for the previous transaction to complete.
@@ -88,9 +88,9 @@ use super::{read::ReadController, write::WriteController};
 #[derive(PartialEq, Clone, Copy, Digital)]
 /// Make a blocking read or write request on an AXI bus
 pub enum BlockRequest {
-    /// Make a blocking write request with the given [WriteCommand]
+    /// Make a blocking write request with the given [`WriteCommand`]
     Write(WriteCommand),
-    /// Make a blocking read request to the given [AxilAddr]
+    /// Make a blocking read request to the given [`AxilAddr`]
     Read(AxilAddr),
 }
 
@@ -107,11 +107,11 @@ impl Default for BlockRequest {
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// The response to a [BlockRequest]
+/// The response to a [`BlockRequest`]
 pub enum BlockResponse {
-    /// The response to a write [BlockRequest] in the form of a [WriteResult]
+    /// The response to a write [`BlockRequest`] in the form of a [`WriteResult`]
     Write(WriteResult),
-    /// The response to a read [BlockRequest] in the form of a [ReadResult]
+    /// The response to a read [`BlockRequest`] in the form of a [`ReadResult`]
     Read(ReadResult),
 }
 
@@ -146,9 +146,9 @@ pub struct BlockReadWriteController {
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// Input for the [BlockReadWriteController]
+/// Input for the [`BlockReadWriteController`]
 pub struct In {
-    /// The [BlockRequest] input for the request stream
+    /// The [`BlockRequest`] input for the request stream
     pub request: Option<BlockRequest>,
     /// Backpressure/ready signal for the response stream
     pub resp_ready: Ready<BlockResponse>,
@@ -159,9 +159,9 @@ pub struct In {
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// Output for the [BlockReadWriteController]
+/// Output for the [`BlockReadWriteController`]
 pub struct Out {
-    /// The [BlockResponse] stream output
+    /// The [`BlockResponse`] stream output
     pub response: Option<BlockResponse>,
     /// Backpressure/ready signal for the request stream
     pub req_ready: Ready<BlockRequest>,
@@ -234,7 +234,7 @@ pub fn kernel(_cr: ClockReset, i: In, q: Q) -> (Out, D) {
                     d.state = State::Writing;
                     d.write_controller.req_data = Some(write);
                 }
-            };
+            }
         }
     }
     d.outbuf.ready = i.resp_ready;

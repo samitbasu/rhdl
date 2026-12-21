@@ -17,7 +17,7 @@ pub struct TraceDetails {
     pub kind: Kind,
 }
 
-/// The trace details stores an ID for each trace location.  
+/// The trace details stores an ID for each trace location.\
 /// As these are accessed many many times, we store them in a
 /// structure that can be shared between pages and ultimately
 /// between threads.
@@ -28,10 +28,12 @@ pub struct TraceMetadata {
 
 impl TraceMetadata {
     /// Check if the given trace ID exists in the database.
+    #[must_use]
     pub fn has_key(&self, id: super::TraceId) -> bool {
         self.details.contains_key(&id)
     }
     /// Get the details for a given trace ID.
+    #[must_use]
     pub fn get_details(&self, id: super::TraceId) -> Option<&TraceDetails> {
         self.details.get(&id)
     }
@@ -39,7 +41,7 @@ impl TraceMetadata {
     pub fn insert(&mut self, id: super::TraceId, details: TraceDetails) {
         self.details.insert(id, details);
     }
-    /// Build a [TraceTree] representation of the trace metadata.
+    /// Build a [`TraceTree`] representation of the trace metadata.
     pub(crate) fn build_trace_tree(&self) -> TraceTree {
         TraceTree::build(self.details.values())
     }

@@ -20,8 +20,8 @@ fn format_as_label_inner(t: &TypedBits) -> Option<String> {
     match t.kind() {
         Kind::Array(inner) => {
             let vals = (0..inner.size)
-                .flat_map(|i| t.path(&Path::default().index(i)).ok())
-                .flat_map(|element| format_as_label_inner(&element))
+                .filter_map(|i| t.path(&Path::default().index(i)).ok())
+                .filter_map(|element| format_as_label_inner(&element))
                 .collect::<Vec<_>>()
                 .join(", ");
             Some(format!("[{vals}]"))
@@ -31,8 +31,8 @@ fn format_as_label_inner(t: &TypedBits) -> Option<String> {
                 .elements
                 .iter()
                 .enumerate()
-                .flat_map(|(i, _)| t.path(&Path::default().tuple_index(i)).ok())
-                .flat_map(|element| format_as_label_inner(&element))
+                .filter_map(|(i, _)| t.path(&Path::default().tuple_index(i)).ok())
+                .filter_map(|element| format_as_label_inner(&element))
                 .collect::<Vec<_>>()
                 .join(", ");
             Some(format!("({vals})"))
@@ -41,12 +41,12 @@ fn format_as_label_inner(t: &TypedBits) -> Option<String> {
             let vals = inner
                 .fields
                 .iter()
-                .flat_map(|field| {
+                .filter_map(|field| {
                     t.path(&Path::default().field(&field.name))
                         .map(|x| (field, x))
                         .ok()
                 })
-                .flat_map(|(name, field)| format_as_label_inner(&field).map(|x| (name, x)))
+                .filter_map(|(name, field)| format_as_label_inner(&field).map(|x| (name, x)))
                 .map(|(name, val)| format!("{}: {}", name.name, val))
                 .collect::<Vec<_>>()
                 .join(", ");

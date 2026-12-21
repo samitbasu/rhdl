@@ -47,13 +47,13 @@ pub fn build<T: CircuitIO>(
     let pos_pin = &options.pos_pin;
     let neg_pin = &options.neg_pin;
     driver.constraints = format!(
-        r#"
+        r"
 # IBUFDS {name} ##########################################################
 set_property IOSTANDARD {io_standard} [get_ports {{ {name}_p }}]
 set_property PACKAGE_PIN {pos_pin} [get_ports {{ {name}_p }}]
 set_property IOSTANDARD {io_standard} [get_ports {{ {name}_n }}]
 set_property PACKAGE_PIN {neg_pin} [get_ports {{ {name}_n }}]
-"#
+"
     );
     Ok(driver)
 }
@@ -92,14 +92,14 @@ mod tests {
         let hdl = expect_test::expect![[r#"
             IBUFDS #(.DIFF_TERM("TRUE"), .IBUF_LOW_PWR("FALSE"), .IOSTANDARD("LVCMOS15")) ibufds_clk(.O(inner_input[0:0]), .I(clk_p), .IB(clk_n));
         "#]];
-        let xdc = expect_test::expect![[r#"
+        let xdc = expect_test::expect![[r"
 
             # IBUFDS clk ##########################################################
             set_property IOSTANDARD LVCMOS15 [get_ports { clk_p }]
             set_property PACKAGE_PIN A5 [get_ports { clk_p }]
             set_property IOSTANDARD LVCMOS15 [get_ports { clk_n }]
             set_property PACKAGE_PIN A6 [get_ports { clk_n }]
-        "#]];
+        "]];
         hdl.assert_eq(&driver.hdl.pretty());
         xdc.assert_eq(&driver.constraints);
         Ok(())

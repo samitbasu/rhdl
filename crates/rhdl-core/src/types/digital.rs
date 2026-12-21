@@ -25,7 +25,7 @@ use seq_macro::seq;
 /// # Primitive types
 ///
 /// Only the `bool` type is directly supported.  Otherwise,
-/// use [Bits] or [SignedBits] to ensure that the arithmetic
+/// use [Bits] or [`SignedBits`] to ensure that the arithmetic
 /// operations model the behavior of the hardware.
 ///
 /// # Unit and Unit Struct
@@ -61,6 +61,7 @@ pub trait Digital: Copy + PartialEq + Sized + Clone + 'static {
     /// Returns the [Kind] (run time type descriptor) of the value as a static method
     fn static_kind() -> Kind;
     /// Returns the number of bits needed to represent the value.
+    #[must_use]
     fn bits() -> usize {
         Self::BITS
     }
@@ -68,13 +69,13 @@ pub trait Digital: Copy + PartialEq + Sized + Clone + 'static {
     fn kind(&self) -> Kind {
         Self::static_kind()
     }
-    /// Returns the binary representation of the value as a vector of [BitX].
+    /// Returns the binary representation of the value as a vector of [`BitX`].
     fn bin(self) -> Box<[BitX]>;
-    /// Returns the value as a [TypedBits], which includes both the bits and the kind.
+    /// Returns the value as a [`TypedBits`], which includes both the bits and the kind.
     fn typed_bits(self) -> TypedBits {
         TypedBits::new(self.bin().into(), self.kind())
     }
-    /// Returns the discriminant of the value as a [TypedBits].
+    /// Returns the discriminant of the value as a [`TypedBits`].
     fn discriminant(self) -> TypedBits {
         self.typed_bits()
     }
@@ -369,7 +370,7 @@ impl<T: Digital, const N: usize> Digital for [T; N] {
     }
     fn bin(self) -> Box<[BitX]> {
         let mut v = Vec::with_capacity(Self::BITS);
-        for x in self.iter() {
+        for x in &self {
             v.extend(x.bin());
         }
         v.into()
@@ -385,8 +386,8 @@ impl<T: Digital, const N: usize> Digital for [T; N] {
         }
         let kind = Kind::make_array(self[0].discriminant().kind(), N);
         let mut v = Vec::with_capacity(Self::BITS);
-        for x in self.iter() {
-            v.extend(x.discriminant().bits())
+        for x in &self {
+            v.extend(x.discriminant().bits());
         }
         TypedBits::new(v, kind)
     }

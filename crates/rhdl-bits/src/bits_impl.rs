@@ -19,7 +19,7 @@ use seq_macro::seq;
 ///
 /// Note also that the [Bits] kind is treated as an unsigned value for
 /// the purposes of comparisons.  If you need signed comparisons, you
-/// will need the [SignedBits] type.
+/// will need the [`SignedBits`] type.
 ///
 #[derive(Clone, Copy, PartialEq, PartialOrd, Ord, Eq)]
 pub struct Bits<const N: usize>(pub u128)
@@ -76,6 +76,7 @@ seq!(N in 1..=128 {
         /// A helper type alias for [Bits] of size N.
         pub type b~N = Bits<N>;
         /// A helper function for creating a [Bits] value of size N
+        #[must_use]
         pub const fn b~N(value: u128) -> b~N {
             bits::<N>(value)
         }
@@ -95,6 +96,7 @@ seq!(N in 1..=128 {
 /// # use rhdl_bits::{Bits, bits};
 /// const VALUE : Bits<8> = bits(0b1010_1010);
 /// ```
+#[must_use]
 pub const fn bits<const N: usize>(value: u128) -> Bits<N>
 where
     W<N>: BitWidth,
@@ -116,6 +118,7 @@ where
 /// const VALUE : Bits<8> = bits_masked(0b1_1010_1010);
 /// assert_eq!(VALUE, 0b1010_1010);
 /// ```
+#[must_use]
 pub const fn bits_masked<const N: usize>(value: u128) -> Bits<N>
 where
     W<N>: BitWidth,
@@ -141,10 +144,12 @@ where
     /// Defines a constant Bits value set to zero.
     pub const ZERO: Self = Self(0);
     /// The number of bits in this [Bits] value.
+    #[must_use]
     pub const fn len(&self) -> usize {
         N
     }
     /// Return true if the [Bits] value has zero bits.
+    #[must_use]
     pub const fn is_empty(&self) -> bool {
         N == 0
     }
@@ -154,6 +159,7 @@ where
     /// let bits = Bits::<8>::mask();
     /// assert_eq!(bits, 0xFF);
     /// ```
+    #[must_use]
     pub const fn mask() -> Self {
         Self(u128::MAX >> (128 - { N }))
     }
@@ -168,6 +174,7 @@ where
     /// let new_bits: Bits<16> = bits.resize();
     /// assert_eq!(new_bits, 0b0000_0000_1101_1010);
     /// ```
+    #[must_use]
     pub const fn resize<const M: usize>(self) -> Bits<M>
     where
         W<M>: BitWidth,
@@ -175,7 +182,8 @@ where
         let mask = Bits::<M>::mask();
         bits(self.raw() & mask.raw() & Self::mask().raw())
     }
-    /// Reinterpret the [Bits] value as a [SignedBits] value.
+    /// Reinterpret the [Bits] value as a [`SignedBits`] value.
+    #[must_use]
     pub const fn as_signed(self) -> SignedBits<N> {
         // Need to a sign extension here.
         if self.raw() & (1_u128 << ({ N } - 1)) != 0 {
@@ -185,11 +193,13 @@ where
         }
     }
     /// Extract the raw `u128` behind the [Bits] value.
+    #[must_use]
     pub const fn raw(self) -> u128 {
         self.0
     }
     /// Convert the compile-time sized [Bits] to a run-time
-    /// tracked [DynBits] value.
+    /// tracked [`DynBits`] value.
+    #[must_use]
     pub const fn dyn_bits(self) -> DynBits {
         DynBits {
             val: self.raw(),
@@ -200,6 +210,7 @@ where
     /// Build a (dynamic, stack allocated) vector containing
     /// the bits that make up this value.  This will be slow.
     /// Not available in synthesizable functions.
+    #[must_use]
     pub fn to_bools(self) -> Vec<bool> {
         let mut v = Vec::with_capacity(N);
         let mut x = self.raw();
@@ -211,16 +222,19 @@ where
     }
     /// Return true if any bit is set.
     /// Available in synthesizable functions.
+    #[must_use]
     pub fn any(self) -> bool {
         (self.raw() & Self::mask().raw()) != 0
     }
     /// Return true if all bits are set.
     /// Available in synthesizable functions.
+    #[must_use]
     pub fn all(self) -> bool {
         (self.raw() & Self::mask().raw()) == Self::mask().raw()
     }
     /// Return true if an odd number of bits are set.
     /// Available in synthesizable functions.
+    #[must_use]
     pub fn xor(self) -> bool {
         let mut x = self.raw() & Self::mask().raw();
         x ^= x >> 1;
@@ -232,21 +246,24 @@ where
         x ^= x >> 64;
         x & 1 == 1
     }
-    /// Shift left by a constant amount, returning a [DynBits] value.
+    /// Shift left by a constant amount, returning a [`DynBits`] value.
     /// The output size is increased by the shift amount.
     /// Available in synthesizable functions.
+    #[must_use]
     pub fn xshl<const M: usize>(self) -> DynBits {
         self.dyn_bits().xshl::<M>()
     }
-    /// Shift right by a constant amount, returning a [DynBits] value.
+    /// Shift right by a constant amount, returning a [`DynBits`] value.
     /// The output size is decreased by the shift amount.
     /// Available in synthesizable functions.
+    #[must_use]
     pub fn xshr<const M: usize>(self) -> DynBits {
         self.dyn_bits().xshr::<M>()
     }
-    /// Pad the [Bits] value to a larger size, returning a [DynBits] value.
+    /// Pad the [Bits] value to a larger size, returning a [`DynBits`] value.
     /// The output size is increased by M bits.
     /// Available in synthesizable functions.
+    #[must_use]
     pub fn xext<const M: usize>(self) -> DynBits {
         self.dyn_bits().xext::<M>()
     }

@@ -8,7 +8,7 @@ pub const KERNEL_PREFIX: &str = "rust,kernel";
 
 pub const KERNEL_DIR: &str = "kernels/tests/";
 
-const TEST_HARNESS: &str = r#"
+const TEST_HARNESS: &str = r"
 use rhdl::prelude::*;
 
 ##
@@ -17,7 +17,7 @@ use rhdl::prelude::*;
 fn test_kernel_block() {
     compile_design::<kernel>(CompilationMode::Synchronous).unwrap();
 }
-"#;
+";
 
 pub fn rhdl_write(block: usize, tag: &str, text: &str) -> Vec<Event<'static>> {
     let prefix = tag
@@ -28,7 +28,7 @@ pub fn rhdl_write(block: usize, tag: &str, text: &str) -> Vec<Event<'static>> {
     let text = text.to_string();
     let path = PathBuf::from(SHELL_DIR).join(KERNEL_DIR);
     std::fs::create_dir_all(&path).unwrap();
-    let form = path.join(format!("{prefix}_{}.rs", block));
+    let form = path.join(format!("{prefix}_{block}.rs"));
     let full_text = TEST_HARNESS.replace("##", &text);
     std::fs::write(&form, &full_text).unwrap();
     vec![

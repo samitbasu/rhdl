@@ -17,7 +17,7 @@ impl Pass for RemoveEmptyFunctionArguments {
         let empty_args = input
             .arguments
             .iter()
-            .flat_map(|x| x.as_ref())
+            .filter_map(|x| x.as_ref())
             .filter(|x| input.symtab[*x].bits() == 0)
             .copied()
             .collect::<Vec<_>>();

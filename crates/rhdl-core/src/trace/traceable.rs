@@ -9,9 +9,9 @@ pub trait Traceable {
     fn bits(&self) -> usize;
     /// Get the [Kind] of the stored value
     fn kind(&self) -> Kind;
-    /// Get the binary representation of the stored value as a vector of [BitX]
+    /// Get the binary representation of the stored value as a vector of [`BitX`]
     fn bin(&self) -> Box<[BitX]>;
-    /// Get the [TypedBits] representation of the stored value
+    /// Get the [`TypedBits`] representation of the stored value
     fn typed_bits(&self) -> TypedBits;
 }
 

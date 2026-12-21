@@ -52,6 +52,7 @@ pub mod xor_gate {
     use rhdl::prelude::*;
 
     // ANCHOR: xor_gate_kernel
+    #[must_use]
     pub fn xor_gate(i: Signal<(bool, bool), Red>, _q: ()) -> (Signal<bool, Red>, ()) {
         let (a, b) = i.val(); // a and b are both bool
         let c = a ^ b; // Exclusive OR

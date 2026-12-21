@@ -26,12 +26,15 @@ pub struct SymbolMap {
 }
 
 impl SymbolMap {
+    #[must_use]
     pub fn source(&self) -> SourcePool {
         self.source_set.source()
     }
+    #[must_use]
     pub fn span(&self, loc: SourceLocation) -> Range<usize> {
         self.source_set.span(loc)
     }
+    #[must_use]
     pub fn fallback(&self, func: FunctionId) -> SourceLocation {
         self.source_set.fallback(func)
     }
@@ -44,6 +47,7 @@ pub struct LocatedOpCode {
 }
 
 impl LocatedOpCode {
+    #[must_use]
     pub fn new(op: OpCode, id: NodeId, func: FunctionId) -> Self {
         Self {
             op,
@@ -93,20 +97,24 @@ pub struct Object {
 }
 
 impl Object {
+    #[must_use]
     pub fn kind(&self, slot: Slot) -> Kind {
         match slot {
             Slot::Register(reg) => self.symtab[reg],
             Slot::Literal(lit) => self.symtab[lit].kind(),
         }
     }
+    #[must_use]
     pub fn hash_value(&self) -> u64 {
         let mut hasher = FnvHasher::default();
         self.hash(&mut hasher);
         hasher.finish()
     }
+    #[must_use]
     pub fn filename(&self) -> &str {
         self.symbols.source_set.filename(self.fn_id)
     }
+    #[must_use]
     pub fn slot_span(&self, slot: Slot) -> Range<usize> {
         let loc = &self.symtab[slot];
         self.symbols.span(loc.location)
@@ -129,7 +137,7 @@ impl std::fmt::Debug for Object {
             let kind = tb.kind();
             writeln!(f, "Literal {lit:?} : {kind:?} = {tb:?}")?;
         }
-        for (ndx, func) in self.externals.iter() {
+        for (ndx, func) in &self.externals {
             writeln!(f, "Function {ndx:?} object: {func:?}")?;
         }
         let mut body_str = String::new();

@@ -63,7 +63,7 @@ impl Pretty for Expr {
             Expr::Unary(expr) => expr.pretty_print(formatter),
             Expr::Constant(lit) => lit.pretty_print(formatter),
             Expr::Literal(i) => formatter.write(&i.to_string()),
-            Expr::String(s) => formatter.write(&format!("\"{}\"", s)),
+            Expr::String(s) => formatter.write(&format!("\"{s}\"")),
             Expr::Ident(ident) => formatter.write(ident),
             Expr::Paren(expr) => {
                 formatter.parenthesized(|f| expr.pretty_print(f));
@@ -371,12 +371,12 @@ impl Parse for ExprFunction {
         let name = input.parse::<Ident>()?;
         let args = input.parse::<ParenCommaList<Expr>>()?;
         let name = if dollar.is_some() {
-            format!("${}", name)
+            format!("${name}")
         } else {
             name.to_string()
         };
         Ok(ExprFunction {
-            name: name.to_string(),
+            name: name.clone(),
             args: args.inner.into_iter().collect(),
         })
     }

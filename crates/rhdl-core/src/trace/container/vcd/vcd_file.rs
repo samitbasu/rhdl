@@ -50,6 +50,7 @@ impl<T: Digital, S: Digital> FromIterator<TracedSample<T, S>> for VcdFile {
 
 impl VcdFile {
     /// Create a new empty VCD trace container.
+    #[must_use]
     pub fn new() -> Self {
         let buffer = std::io::BufWriter::new(SpooledTempFile::new(100 * 1024 * 1024));
         Self {
@@ -67,7 +68,7 @@ impl VcdFile {
         top: &str,
         tree: &TraceTree,
     ) -> std::io::Result<()> {
-        out.write_fmt(format_args!("$scope module {} $end\n", top))?;
+        out.write_fmt(format_args!("$scope module {top} $end\n"))?;
         for (name, subtree) in &tree.children {
             self.write_scope(out, name, subtree)?;
         }
@@ -174,8 +175,7 @@ impl TraceContainer for VcdFile {
                 let changed = self
                     .prev_values
                     .get(&record.trace_id)
-                    .map(|prev| *prev != value)
-                    .unwrap_or(true);
+                    .is_none_or(|prev| *prev != value);
                 if !changed {
                     continue;
                 }

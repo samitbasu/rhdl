@@ -25,6 +25,7 @@ impl ScopedName {
         self.0.pop();
     }
     /// Get the last component of the scoped name, if any.
+    #[must_use]
     pub fn last(&self) -> Option<&String> {
         self.0.last()
     }

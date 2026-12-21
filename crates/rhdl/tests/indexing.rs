@@ -321,7 +321,7 @@ fn test_field_indexing_is_order_independent() -> miette::Result<()> {
     fn foo(a: Signal<b6, Red>, b: Signal<b6, Red>) -> Signal<Foo, Red> {
         let a = a.val();
         let b = b.val();
-        let c = Foo { b, a };
+        let c = Foo { a, b };
         signal(c)
     }
 

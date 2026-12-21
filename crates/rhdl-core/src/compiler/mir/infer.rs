@@ -167,7 +167,7 @@ impl<'a> MirTypeInference<'a> {
         })
     }
     fn unify(&mut self, loc: SourceLocation, lhs: TypeId, rhs: TypeId) -> Result<()> {
-        trace!("Unifying {} and {}", lhs, rhs);
+        trace!("Unifying {lhs} and {rhs}");
         if self.ctx.unify(lhs, rhs).is_err() {
             let lhs_span = self.mir.symbols.source_set.span(lhs.loc);
             let rhs_span = self.mir.symbols.source_set.span(rhs.loc);
@@ -594,10 +594,10 @@ impl<'a> MirTypeInference<'a> {
     }
     fn try_type_ops(&mut self, iteration_count: usize, ops: &[TypeOperation]) -> Result<()> {
         for loop_count in 0..iteration_count {
-            debug!("Iteration {}", loop_count);
+            debug!("Iteration {loop_count}");
             let mod_state = self.ctx.modification_state();
             for op in ops {
-                trace!("Type op {:?}", op);
+                trace!("Type op {op:?}");
                 self.try_type_op(op)?;
             }
             if self.ctx.modification_state() == mod_state {
@@ -675,7 +675,7 @@ impl<'a> MirTypeInference<'a> {
                 OpCode::Case(case) => {
                     let lhs = self.slot_ty(case.lhs);
                     let disc = self.slot_ty(case.discriminant);
-                    for (test, value) in case.table.iter() {
+                    for (test, value) in &case.table {
                         match test {
                             CaseArgument::Slot(slot) => {
                                 let ty = self.slot_ty(*slot);
@@ -789,9 +789,9 @@ impl<'a> MirTypeInference<'a> {
                     self.type_ops.push(TypeOperation {
                         loc: op.loc,
                         kind: TypeOperationKind::Select(TypeSelect {
-                            lhs,
                             true_value,
                             false_value,
+                            lhs,
                         }),
                     });
                 }
@@ -982,17 +982,17 @@ pub fn infer(mir: Mir) -> Result<Object> {
     debug!("Before inference");
     for (slot, ty) in &infer.slot_map {
         let ty = infer.ctx.apply(*ty);
-        debug!("Slot {} -> type {}", slot, ty);
+        debug!("Slot {slot} -> type {ty}");
     }
-    for op in mir.ops.iter() {
+    for op in &mir.ops {
         debug!("{:?}", op.op);
     }
     debug!("=================================");
     if let Err(e) = infer.process_ops() {
-        debug!("Error: {}", e);
+        debug!("Error: {e}");
         for (slot, ty) in &infer.slot_map {
             let ty = infer.ctx.apply(*ty);
-            debug!("Slot {} -> type {}", slot, ty);
+            debug!("Slot {slot} -> type {ty}");
         }
         return Err(e);
     }
@@ -1000,7 +1000,7 @@ pub fn infer(mir: Mir) -> Result<Object> {
     let type_ops = infer.type_ops.clone();
     for (slot, ty) in &infer.slot_map {
         let ty = infer.ctx.apply(*ty);
-        debug!("Slot {} -> type {}", slot, ty);
+        debug!("Slot {slot} -> type {ty}");
     }
     // TODO - remove fixed iteration count
     infer.try_type_ops(5, &type_ops)?;
@@ -1012,7 +1012,7 @@ pub fn infer(mir: Mir) -> Result<Object> {
             if infer.ctx.is_unsized_integer(ty) {
                 let i128_len = infer.ctx.ty_const_len(ty.loc, 128);
                 let m128_ty = infer.ctx.ty_maybe_signed(ty.loc, i128_len);
-                debug!("Literal {:?} -> {ty} U {m128_ty}", lit,);
+                debug!("Literal {lit:?} -> {ty} U {m128_ty}");
                 infer.unify(ty.loc, ty, m128_ty)?;
             }
         }
@@ -1041,9 +1041,9 @@ pub fn infer(mir: Mir) -> Result<Object> {
         debug!("Inference failed");
         for (slot, ty) in &infer.slot_map {
             let ty = infer.ctx.apply(*ty);
-            debug!("Slot {} -> type {}", slot, ty);
+            debug!("Slot {slot} -> type {ty}");
         }
-        for op in mir.ops.iter() {
+        for op in &mir.ops {
             debug!("{:?}", op.op);
         }
 
@@ -1052,7 +1052,7 @@ pub fn infer(mir: Mir) -> Result<Object> {
         for lit in mir.symtab.iter_lit().map(|(lid, _)| lid) {
             let ty = infer.slot_ty(lit.into());
             if infer.ctx.into_kind(ty).is_err() {
-                debug!("Literal {:?} -> {ty}", lit);
+                debug!("Literal {lit:?} -> {ty}");
             }
         }
         return Err(infer
@@ -1061,7 +1061,7 @@ pub fn infer(mir: Mir) -> Result<Object> {
     }
     for (slot, ty) in &infer.slot_map {
         let ty = infer.ctx.apply(*ty);
-        debug!("Slot {} -> type {}", slot, ty);
+        debug!("Slot {slot} -> type {ty}");
     }
     let final_type_map: BTreeMap<Slot, TypeId> = infer
         .slot_map
@@ -1116,7 +1116,7 @@ pub fn infer(mir: Mir) -> Result<Object> {
         }
     })?;
     let symtab = SymbolTable::from_parts(lit, reg);
-    for op in mir.ops.iter() {
+    for op in &mir.ops {
         debug!("{:?}", op.op);
     }
     let ops = mir

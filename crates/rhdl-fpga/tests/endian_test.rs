@@ -117,7 +117,7 @@ pub fn kernel(cr: ClockReset, i: Option<(bool, b2)>, q: Q) -> (b2, D) {
     d.master.write = i;
     let mut o = q.sub.data;
     if cr.reset.any() {
-        o = bits(0)
+        o = bits(0);
     }
     (o, d)
 }

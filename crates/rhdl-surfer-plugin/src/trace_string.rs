@@ -10,6 +10,7 @@ pub enum TraceBit {
     Illegal,
 }
 
+#[must_use]
 pub fn bit_char(x: TraceBit) -> char {
     match x {
         TraceBit::Zero => '0',

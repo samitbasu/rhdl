@@ -1,6 +1,6 @@
 //! Async FIFO Tester
 //!
-//! Combines the [FIFOFiller] and [FIFODrainer] along with an [AsyncFIFO] into a
+//! Combines the [`FIFOFiller`] and [`FIFODrainer`] along with an [`AsyncFIFO`] into a
 //! test fixture.
 use rhdl::prelude::*;
 
@@ -24,6 +24,7 @@ where
     rhdl::bits::W<Z>: BitWidth,
 {
     /// Replace the drainer with the supplied one
+    #[must_use]
     pub fn with_drainer(mut self, drainer: FIFODrainer<N>) -> Self {
         self.drainer = Adapter::new(drainer);
         self
@@ -31,7 +32,7 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Copy, Timed, Clone)]
-/// Inputs to the [AsyncFIFOTester] struct
+/// Inputs to the [`AsyncFIFOTester`] struct
 pub struct In<W: Domain, R: Domain> {
     /// Clock and reset for the write side of the FIFO
     pub cr_w: Signal<ClockReset, W>,

@@ -22,6 +22,7 @@ use crate::{Kind, ast::ast_impl::*};
 /// Build a binary expression node
 ///
 /// `lhs op rhs`
+#[must_use]
 pub fn binary_expr(id: NodeId, op: BinOp, lhs: Expr, rhs: Expr) -> Expr {
     Expr {
         id,
@@ -36,6 +37,7 @@ pub fn binary_expr(id: NodeId, op: BinOp, lhs: Expr, rhs: Expr) -> Expr {
 /// Build a unary expression node
 ///
 /// `op expr`
+#[must_use]
 pub fn unary_expr(id: NodeId, op: UnOp, expr: Expr) -> Expr {
     Expr {
         id,
@@ -49,6 +51,7 @@ pub fn unary_expr(id: NodeId, op: UnOp, expr: Expr) -> Expr {
 /// Build an assignment expression node
 ///
 /// `lhs = rhs`
+#[must_use]
 pub fn assign_expr(id: NodeId, lhs: Expr, rhs: Expr) -> Expr {
     Expr {
         id,
@@ -62,6 +65,7 @@ pub fn assign_expr(id: NodeId, lhs: Expr, rhs: Expr) -> Expr {
 /// Build a literal expression node
 ///
 /// `lit`
+#[must_use]
 pub fn lit_expr(id: NodeId, lit: ExprLit) -> Expr {
     Expr {
         id,
@@ -136,21 +140,25 @@ pub fn if_let_expr(
 }
 
 /// Build an empty path arguments list (no generic arguments)
+#[must_use]
 pub fn path_arguments_none() -> Vec<&'static str> {
     vec![]
 }
 
 /// Build a path segment
+#[must_use]
 pub fn path_segment(ident: &'static str, arguments: Vec<&'static str>) -> PathSegment {
     PathSegment { ident, arguments }
 }
 
 /// Build a path
+#[must_use]
 pub fn path(segments: Vec<PathSegment>) -> Path {
     Path { segments }
 }
 
 /// Build a path expression node
+#[must_use]
 pub fn path_expr(id: NodeId, path: Path) -> Expr {
     Expr {
         id,
@@ -159,21 +167,25 @@ pub fn path_expr(id: NodeId, path: Path) -> Expr {
 }
 
 /// Build an arm kind representing a wildcard pattern
+#[must_use]
 pub fn arm_kind_wild() -> ArmKind {
     ArmKind::Wild
 }
 
 /// Build an arm kind representing a constant pattern
+#[must_use]
 pub fn arm_kind_constant(value: ExprLit) -> ArmKind {
     ArmKind::Constant(ArmConstant { value })
 }
 
 /// Build an arm kind representing an enum pattern
+#[must_use]
 pub fn arm_kind_enum(pat: Pat, discriminant: TypedBits) -> ArmKind {
     ArmKind::Enum(ArmEnum { pat, discriminant })
 }
 
 /// Build an arm kind that matches `None`
+#[must_use]
 pub fn arm_kind_none(id: NodeId) -> ArmKind {
     ArmKind::Enum(ArmEnum {
         pat: wild_pat(id),
@@ -184,6 +196,7 @@ pub fn arm_kind_none(id: NodeId) -> ArmKind {
 /// Build an arm with the given kind and body
 ///
 /// `kind => body`
+#[must_use]
 pub fn arm(id: NodeId, kind: ArmKind, body: Expr) -> Arm {
     Arm {
         id,
@@ -195,6 +208,7 @@ pub fn arm(id: NodeId, kind: ArmKind, body: Expr) -> Arm {
 /// Build a field expression node
 ///
 /// `expr.member`
+#[must_use]
 pub fn field_expr(id: NodeId, expr: Expr, member: Member) -> Expr {
     Expr {
         id,
@@ -208,6 +222,7 @@ pub fn field_expr(id: NodeId, expr: Expr, member: Member) -> Expr {
 /// Build a field value node
 ///
 /// `member: value`
+#[must_use]
 pub fn field_value(member: Member, value: Expr) -> FieldValue {
     FieldValue {
         member,
@@ -223,6 +238,7 @@ pub fn field_value(member: Member, value: Expr) -> FieldValue {
 ///     ...
 /// }
 /// `
+#[must_use]
 pub fn match_expr(id: NodeId, expr: Expr, arms: Vec<Arm>) -> Expr {
     Expr {
         id,
@@ -250,6 +266,7 @@ pub fn range_expr(id: NodeId, start: Option<Expr>, limits: RangeLimits, end: Opt
 /// Build a parenthesized expression node
 ///
 /// `(expr)`
+#[must_use]
 pub fn paren_expr(id: NodeId, expr: Expr) -> Expr {
     Expr {
         id,
@@ -262,6 +279,7 @@ pub fn paren_expr(id: NodeId, expr: Expr) -> Expr {
 /// Build a grouped expression node
 ///
 /// `{ expr }`
+#[must_use]
 pub fn group_expr(id: NodeId, expr: Expr) -> Expr {
     Expr {
         id,
@@ -274,6 +292,7 @@ pub fn group_expr(id: NodeId, expr: Expr) -> Expr {
 /// Build a tuple expression node
 ///
 /// `(elem1, elem2, ...)`
+#[must_use]
 pub fn tuple_expr(id: NodeId, elements: Vec<Expr>) -> Expr {
     Expr {
         id,
@@ -284,6 +303,7 @@ pub fn tuple_expr(id: NodeId, elements: Vec<Expr>) -> Expr {
 /// Build a repeat expression node
 ///
 /// `[value; len]`
+#[must_use]
 pub fn repeat_expr(id: NodeId, value: Expr, len: i64) -> Expr {
     Expr {
         id,
@@ -297,6 +317,7 @@ pub fn repeat_expr(id: NodeId, value: Expr, len: i64) -> Expr {
 /// Build a for loop expression node
 ///
 /// `for pat in expr { body }`
+#[must_use]
 pub fn for_expr(id: NodeId, pat: Pat, expr: Expr, body: Block) -> Expr {
     Expr {
         id,
@@ -311,6 +332,7 @@ pub fn for_expr(id: NodeId, pat: Pat, expr: Expr, body: Block) -> Expr {
 /// Build a call expression node
 ///
 /// `path(arg1, arg2, ...)`
+#[must_use]
 pub fn call_expr(
     id: NodeId,
     path: Path,
@@ -332,6 +354,7 @@ pub fn call_expr(
 /// Build an array expression node
 ///
 /// `[elem1, elem2, ...]`
+#[must_use]
 pub fn array_expr(id: NodeId, elems: Vec<Expr>) -> Expr {
     Expr {
         id,
@@ -342,6 +365,7 @@ pub fn array_expr(id: NodeId, elems: Vec<Expr>) -> Expr {
 /// Build an index expression node
 ///
 /// `expr[index]`
+#[must_use]
 pub fn index_expr(id: NodeId, expr: Expr, index: Expr) -> Expr {
     Expr {
         id,
@@ -355,6 +379,7 @@ pub fn index_expr(id: NodeId, expr: Expr, index: Expr) -> Expr {
 /// Build a method call expression node
 ///
 /// `receiver.method(arg1, arg2, ...)`
+#[must_use]
 pub fn method_expr(
     id: NodeId,
     receiver: Expr,
@@ -388,6 +413,7 @@ pub fn return_expr(id: NodeId, expr: Option<Expr>) -> Expr {
 /// Build a field pattern node
 ///
 /// `member: pat`
+#[must_use]
 pub fn field_pat(member: Member, pat: Pat) -> FieldPat {
     FieldPat {
         member,
@@ -398,6 +424,7 @@ pub fn field_pat(member: Member, pat: Pat) -> FieldPat {
 /// Build a wildcard pattern node
 ///
 /// `_`
+#[must_use]
 pub fn wild_pat(id: NodeId) -> Pat {
     Pat {
         id,
@@ -406,6 +433,7 @@ pub fn wild_pat(id: NodeId) -> Pat {
 }
 
 /// Build a wildcard discriminant pattern
+#[must_use]
 pub fn wild_discriminant() -> TypedBits {
     TypedBits::EMPTY
 }
@@ -413,6 +441,7 @@ pub fn wild_discriminant() -> TypedBits {
 /// Build a literal pattern node
 ///
 /// `lit`
+#[must_use]
 pub fn lit_pat(id: NodeId, lit: ExprLit) -> Pat {
     Pat {
         id,
@@ -423,6 +452,7 @@ pub fn lit_pat(id: NodeId, lit: ExprLit) -> Pat {
 /// Build a type pattern node
 ///
 /// `pattern: type`
+#[must_use]
 pub fn type_pat(id: NodeId, pat: Pat, kind: Kind) -> Pat {
     Pat {
         id,
@@ -442,6 +472,7 @@ pub fn type_pat(id: NodeId, pat: Pat, kind: Kind) -> Pat {
 ///   ..rest
 /// }
 /// `
+#[must_use]
 pub fn struct_pat(id: NodeId, path: Path, fields: Vec<FieldPat>, rest: bool) -> Pat {
     Pat {
         id,
@@ -452,6 +483,7 @@ pub fn struct_pat(id: NodeId, path: Path, fields: Vec<FieldPat>, rest: bool) -> 
 /// Build a path pattern node
 ///
 /// `Path`
+#[must_use]
 pub fn path_pat(id: NodeId, path: Path) -> Pat {
     Pat {
         id,
@@ -462,6 +494,7 @@ pub fn path_pat(id: NodeId, path: Path) -> Pat {
 /// Build a slice pattern node
 ///
 /// `[elem1, elem2, ...]`
+#[must_use]
 pub fn slice_pat(id: NodeId, elems: Vec<Pat>) -> Pat {
     Pat {
         id,
@@ -472,6 +505,7 @@ pub fn slice_pat(id: NodeId, elems: Vec<Pat>) -> Pat {
 /// Build a tuple pattern node
 ///
 /// `(elem1, elem2, ...)`
+#[must_use]
 pub fn tuple_pat(id: NodeId, elems: Vec<Pat>) -> Pat {
     Pat {
         id,
@@ -482,6 +516,7 @@ pub fn tuple_pat(id: NodeId, elems: Vec<Pat>) -> Pat {
 /// Build a tuple struct pattern node
 ///
 /// `Path(elem1, elem2, ...)`
+#[must_use]
 pub fn tuple_struct_pat(id: NodeId, path: Path, elems: Vec<Pat>) -> Pat {
     Pat {
         id,
@@ -492,6 +527,7 @@ pub fn tuple_struct_pat(id: NodeId, path: Path, elems: Vec<Pat>) -> Pat {
 /// Build an identifier pattern node
 ///
 /// `name` or `mut name`
+#[must_use]
 pub fn ident_pat(id: NodeId, name: &'static str, mutable: bool) -> Pat {
     Pat {
         id,
@@ -516,6 +552,7 @@ pub fn local_stmt(local_id: NodeId, pat: Pat, init: Option<Expr>) -> Stmt {
 /// Build an item statement node that includes a semicolon
 ///
 /// `item;`
+#[must_use]
 pub fn semi_stmt(id: NodeId, expr: Expr) -> Stmt {
     Stmt {
         id,
@@ -526,6 +563,7 @@ pub fn semi_stmt(id: NodeId, expr: Expr) -> Stmt {
 /// Build an expression statement node
 ///
 /// `expr`
+#[must_use]
 pub fn expr_stmt(id: NodeId, expr: Expr) -> Stmt {
     Stmt {
         id,
@@ -536,6 +574,7 @@ pub fn expr_stmt(id: NodeId, expr: Expr) -> Stmt {
 /// Build a block expression node
 ///
 /// `{ stmts }`
+#[must_use]
 pub fn block_expr(id: NodeId, block: Block) -> Expr {
     Expr {
         id,
@@ -548,16 +587,19 @@ pub fn block_expr(id: NodeId, block: Block) -> Expr {
 /// Build a block node
 ///
 /// `{ stmts }`
+#[must_use]
 pub fn block(id: NodeId, stmts: Vec<Stmt>) -> Block {
     Block { id, stmts }
 }
 
 /// Build range limits for half-open range `..` or `start..end`
+#[must_use]
 pub fn range_limits_half_open() -> RangeLimits {
     RangeLimits::HalfOpen
 }
 
 /// Build range limits for closed range `..=` or `start..=end`
+#[must_use]
 pub fn range_limits_closed() -> RangeLimits {
     RangeLimits::Closed
 }
@@ -565,6 +607,7 @@ pub fn range_limits_closed() -> RangeLimits {
 /// Build a named member
 ///
 /// `foo.name`
+#[must_use]
 pub fn member_named(name: &'static str) -> Member {
     Member::Named(name.to_string().into())
 }
@@ -572,32 +615,37 @@ pub fn member_named(name: &'static str) -> Member {
 /// Build an unnamed member
 ///
 /// `foo.index`
+#[must_use]
 pub fn member_unnamed(index: u32) -> Member {
     Member::Unnamed(index)
 }
 
 /// Build an integer literal expression
+#[must_use]
 pub fn expr_lit_int(value: &str) -> ExprLit {
     ExprLit::Int(value.to_string())
 }
 
 /// Build a boolean literal expression
+#[must_use]
 pub fn expr_lit_bool(value: bool) -> ExprLit {
     ExprLit::Bool(value)
 }
 
 /// Build a literal expression representing typed bits
+#[must_use]
 pub fn expr_lit_typed_bits(value: TypedBits, code: &str) -> ExprLit {
     ExprLit::TypedBits(ExprTypedBits {
         path: path(vec![]),
         value,
-        code: code.replace(' ', "").to_string(),
+        code: code.replace(' ', "").clone(),
     })
 }
 
 /// Build a try expression node
 ///
 /// `expr?`
+#[must_use]
 pub fn expr_try(id: NodeId, expr: Expr) -> Expr {
     Expr {
         id,
@@ -609,6 +657,7 @@ pub fn expr_try(id: NodeId, expr: Expr) -> Expr {
 
 /// Build a kernel function node
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn kernel_fn(
     id: NodeId,
     name: &'static str,
@@ -640,6 +689,7 @@ pub fn kernel_fn(
 /// Build a cast expression node
 ///
 /// `expr as len`
+#[must_use]
 pub fn expr_cast(id: NodeId, expr: Expr, len: usize) -> Expr {
     Expr {
         id,
@@ -651,6 +701,7 @@ pub fn expr_cast(id: NodeId, expr: Expr, len: usize) -> Expr {
 }
 
 /// Build a typed bits literal expression node
+#[must_use]
 pub fn expr_typed_bits(id: NodeId, path: Path, value: TypedBits, code: &str) -> Expr {
     Expr {
         id,
@@ -665,6 +716,7 @@ pub fn expr_typed_bits(id: NodeId, path: Path, value: TypedBits, code: &str) -> 
 /// Build a bits expression node with specified length
 ///
 /// `bits::<len>(arg)`
+#[must_use]
 pub fn expr_bits_with_length(id: NodeId, arg: Expr, len: usize) -> Expr {
     Expr {
         id,
@@ -679,6 +731,7 @@ pub fn expr_bits_with_length(id: NodeId, arg: Expr, len: usize) -> Expr {
 /// Build a bits expression node
 ///
 /// `bits(arg)`
+#[must_use]
 pub fn expr_bits(id: NodeId, arg: Expr) -> Expr {
     Expr {
         id,
@@ -693,6 +746,7 @@ pub fn expr_bits(id: NodeId, arg: Expr) -> Expr {
 /// Build a signed bits expression node with specified length
 ///
 /// `signed::<len>(arg)`
+#[must_use]
 pub fn expr_signed_with_length(id: NodeId, arg: Expr, len: usize) -> Expr {
     Expr {
         id,
@@ -707,6 +761,7 @@ pub fn expr_signed_with_length(id: NodeId, arg: Expr, len: usize) -> Expr {
 /// Build a signed bits expression node
 ///
 /// `signed(arg)`
+#[must_use]
 pub fn expr_signed(id: NodeId, arg: Expr) -> Expr {
     Expr {
         id,
@@ -721,6 +776,7 @@ pub fn expr_signed(id: NodeId, arg: Expr) -> Expr {
 /// Build a `None` expression node
 ///
 /// `None`
+#[must_use]
 pub fn expr_none(id: NodeId) -> Expr {
     let path = path(vec![PathSegment {
         ident: "None",
@@ -740,6 +796,7 @@ pub fn expr_none(id: NodeId) -> Expr {
 /// Build a `Some(arg)` expression node
 ///
 /// `Some(arg)`
+#[must_use]
 pub fn expr_some(id: NodeId, arg: Expr) -> Expr {
     let path = path(vec![PathSegment {
         ident: "Some",
@@ -759,6 +816,7 @@ pub fn expr_some(id: NodeId, arg: Expr) -> Expr {
 /// Build an `Ok(arg)` expression node
 ///
 /// `Ok(arg)`
+#[must_use]
 pub fn expr_ok(id: NodeId, arg: Expr) -> Expr {
     let path = path(vec![PathSegment {
         ident: "Ok",
@@ -778,6 +836,7 @@ pub fn expr_ok(id: NodeId, arg: Expr) -> Expr {
 /// Build a `Err(arg)` expression node
 ///
 /// `Err(arg)`
+#[must_use]
 pub fn expr_err(id: NodeId, arg: Expr) -> Expr {
     let path = path(vec![PathSegment {
         ident: "Err",
@@ -797,6 +856,7 @@ pub fn expr_err(id: NodeId, arg: Expr) -> Expr {
 /// Build a Signal expression node
 ///
 /// `signal(arg)`
+#[must_use]
 pub fn expr_signal(id: NodeId, arg: Expr, clock: Option<Color>) -> Expr {
     let path = path(vec![PathSegment {
         ident: "signal",

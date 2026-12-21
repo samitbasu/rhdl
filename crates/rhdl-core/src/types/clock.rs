@@ -18,6 +18,7 @@ impl Clock {
 /// Create a clock from a boolean.
 ///
 /// This is not a synthesizable function.  It's for testing.
+#[must_use]
 pub fn clock(b: bool) -> Clock {
     Clock(b)
 }

@@ -1,7 +1,7 @@
 #![deny(missing_docs)]
 //! This crate provides two types that are important for working with hardware
 //! designs.  The [Bits] type is a fixed-size unsigned integer type with a variable
-//! number of bits.  The [SignedBits] type is a fixed-size signed integer type with
+//! number of bits.  The [`SignedBits`] type is a fixed-size signed integer type with
 //! a variable number of bits.  Both types are designed to mimic the behavior of
 //! fixed width binary-represented integers as typically are synthesized in hardware
 //! designs.  
@@ -18,16 +18,16 @@
 //! writing, anyway), it is difficult to represent a 5 bit type. Or a 256 bit type.  Or indeed
 //! any bit length that is not a power of two or is larger than 128 bits.
 //!
-//! The [Bits] and [SignedBits] types are designed to fill this gap.  They are generic over
+//! The [Bits] and [`SignedBits`] types are designed to fill this gap.  They are generic over
 //! the number of bits they represent, and can be used to represent any number of bits from 1
-//! to 128.  The [Bits] type is an unsigned integer type, and the [SignedBits] type is a signed
+//! to 128.  The [Bits] type is an unsigned integer type, and the [`SignedBits`] type is a signed
 //! integer type.  Both types implement the standard Rust traits for integer types, including
-//! [Add](std::ops::Add), [Sub](std::ops::Sub), [BitAnd](std::ops::BitAnd),
-//! [BitOr](std::ops::BitOr), [BitXor](std::ops::BitXor), [Shl](std::ops::Shl),
-//! [Shr](std::ops::Shr), [Not](std::ops::Not), [Eq], [Ord], [PartialEq], [PartialOrd],
-//! [Display](std::fmt::Display), [LowerHex](std::fmt::LowerHex),
-//! [UpperHex](std::fmt::UpperHex), and [Binary](std::fmt::Binary).  
-//! The [SignedBits] type also implements [Neg](std::ops::Neg).  Note that in all cases,
+//! [Add](std::ops::Add), [Sub](std::ops::Sub), [`BitAnd`](std::ops::BitAnd),
+//! [`BitOr`](std::ops::BitOr), [`BitXor`](std::ops::BitXor), [Shl](std::ops::Shl),
+//! [Shr](std::ops::Shr), [Not](std::ops::Not), [Eq], [Ord], [`PartialEq`], [`PartialOrd`],
+//! [Display](std::fmt::Display), [`LowerHex`](std::fmt::LowerHex),
+//! [`UpperHex`](std::fmt::UpperHex), and [Binary](std::fmt::Binary).\
+//! The [`SignedBits`] type also implements [Neg](std::ops::Neg).  Note that in all cases,
 //! these types implement 2-s complement wrapping arithmetic, just as you would find in
 //! hardware designs.  They do not panic on underflow or overflow, but simply wrap around.
 //! This is the behavior that best mimics real hardware design.  You can, of course,
@@ -36,19 +36,19 @@
 //!
 //! The two types are also [Copy], which makes them easy to use just like intrinsic integer types.
 //! Some general advice.  Hardware manipulation of bit vectors can seem counterintuitive if you
-//! have not done it before.  The [Bits] and [SignedBits] types are designed to mimic the behavior
+//! have not done it before.  The [Bits] and [`SignedBits`] types are designed to mimic the behavior
 //! of hardware designs, and so they may not behave the way you expect.  If you are not familiar
 //! with 2's complement arithmetic, you should read up on it before using these types.
 //!
 //! # Using the type aliases to save keystrokes
 //!
-//! The [Bits] and [SignedBits] types are generic over the number of bits they represent.  This
+//! The [Bits] and [`SignedBits`] types are generic over the number of bits they represent.  This
 //! means that you will need to specify the number of bits in the type name using the
 //! typenames provided by `rhdl-typenum`.  For example, if you
 //! want to represent a 32 bit value, you will need to use the type `Bits<32`.  This can be
 //! tedious to type, so this crate provides a set of type aliases that you can use to save
 //! keystrokes.  These type aliases are named `b1` through `b128` for [Bits], and `s1` through
-//! `s128` for [SignedBits].  So, for example, if you want to represent a 32 bit value, you can
+//! `s128` for [`SignedBits`].  So, for example, if you want to represent a 32 bit value, you can
 //! use the type alias `b32` instead of the full type name `Bits<32>`.  For example:
 //! ```
 //! use rhdl_bits::alias::*;
@@ -93,16 +93,16 @@
 //! Practical hardware limitations can mean that performing arithmetic on very long
 //! bit vectors is likely to be very slow.
 //!
-//! # Constructing [SignedBits]
-//! The [SignedBits] type can be constructed in the same way as the [Bits] type.  The
-//! only difference is that the [SignedBits] type can be constructed from a [i128] value:
+//! # Constructing [`SignedBits`]
+//! The [`SignedBits`] type can be constructed in the same way as the [Bits] type.  The
+//! only difference is that the [`SignedBits`] type can be constructed from a [i128] value:
 //! ```
 //! # use rhdl_bits::{SignedBits, alias::*};
 //! let bits: SignedBits<8> = 0b0101_1010_i128.into(); // Long form
 //! let bits: s8 = 0b0101_1010_i128.into(); // Short form
 //! ```
 //!
-//! Likewise, you can construct a [SignedBits] from a signed literal
+//! Likewise, you can construct a [`SignedBits`] from a signed literal
 //! ```
 //! # use rhdl_bits::{SignedBits, alias::*};
 //! let bits: SignedBits<8> = (-42).into(); // Long form
@@ -114,7 +114,7 @@
 //! assume.  This is unfortunate, but unavoidable.
 //!
 //! # Operations
-//! Only a subset of operations are defined for [Bits] and [SignedBits].  These are
+//! Only a subset of operations are defined for [Bits] and [`SignedBits`].  These are
 //! the operations that can be synthesized in hardware without surprises (generally
 //! speaking).  In Rust, you can operate between [Bits] types and other [Bits] types
 //! of the _same width_, or you can use integer literals, which will be converted to
@@ -138,7 +138,7 @@
 //!
 //! All of the binary operators follow the same rules:
 //! * Both operands must be of the same width.
-//! * Both operands must be of the same type (e.g., [SignedBits] or [Bits]).
+//! * Both operands must be of the same type (e.g., [`SignedBits`] or [Bits]).
 //! * One of the operands may be a literal, in which case it will be converted to
 //!   the appropriate type before the operator is applied.
 //!
@@ -155,7 +155,7 @@
 //!
 //! ## Addition
 //!
-//! Addition is supported for [Bits] and [SignedBits] types.  You can add two
+//! Addition is supported for [Bits] and [`SignedBits`] types.  You can add two
 //! [Bits] values together, or you can add a [Bits] value to an integer literal.
 //! For example:
 //! ```
@@ -181,8 +181,8 @@
 //! assert_eq!(z, 0xDEAD_BEEF);
 //! ```
 //!
-//! The [AddAssign](std::ops::AddAssign) trait is also implemented for [Bits] and
-//! [SignedBits], so you can use the `+=` operator as well:
+//! The [`AddAssign`](std::ops::AddAssign) trait is also implemented for [Bits] and
+//! [`SignedBits`], so you can use the `+=` operator as well:
 //! ```
 //! # use rhdl_bits::alias::*;
 //! let mut x: b32 = 0xDEAD_0000.into();
@@ -209,7 +209,7 @@
 //! ## Subtraction
 //! Hardware subtraction is defined using 2s complement arithmetic.  This is pretty
 //! much the universal standard for representing negative numbers and subtraction in
-//! hardware.  The [Sub](std::ops::Sub) trait is implemented for [Bits] and [SignedBits],
+//! hardware.  The [Sub](std::ops::Sub) trait is implemented for [Bits] and [`SignedBits`],
 //! and operates much like the [Wrapping](std::num::Wrapping) trait does for the
 //! built in integers in Rust.  Note that overflow and underflow are _not_ detected
 //! in RHDL (nor are they detected in hardware either).  You will need to explicitly
@@ -239,7 +239,7 @@
 //! representations can catch people by surprise if they are unfamiliar with
 //! hardware implementations of arithmetic.
 //!
-//! For [SignedBits], the result is the same, but interpreted correctly:
+//! For [`SignedBits`], the result is the same, but interpreted correctly:
 //! ```
 //! # use rhdl_bits::alias::*;
 //! let x: s8 = 0b0000_0001.into();
@@ -248,7 +248,7 @@
 //! assert_eq!(z, -1);
 //! ```
 //!
-//! The [SubAssign](std::ops::SubAssign) trait is implemented for both [Bits] and [SignedBits],
+//! The [`SubAssign`](std::ops::SubAssign) trait is implemented for both [Bits] and [`SignedBits`],
 //! so you can use the `-=` operator as well:
 //! ```
 //! # use rhdl_bits::{Bits};
@@ -259,12 +259,12 @@
 //!
 //! ## Bitwise Logical Operators
 //!
-//! All four of the standard Rust logical operators are supported for both [Bits] and [SignedBits].
+//! All four of the standard Rust logical operators are supported for both [Bits] and [`SignedBits`].
 //! They operate bitwise, and are implemented using the standard Rust traits.  For completeness,
 //! the list of supported bitwise operators is:
-//! - [Or](std::ops::BitOr) and [OrAssign](std::ops::BitOrAssign) for `|` and `|=`
-//! - [And](std::ops::BitAnd) and [AndAssign](std::ops::BitAndAssign) for `&` and `&=`
-//! - [Xor](std::ops::BitXor) and [XorAssign](std::ops::BitXorAssign) for `^` and `^=`
+//! - [Or](std::ops::BitOr) and [`OrAssign`](std::ops::BitOrAssign) for `|` and `|=`
+//! - [And](std::ops::BitAnd) and [`AndAssign`](std::ops::BitAndAssign) for `&` and `&=`
+//! - [Xor](std::ops::BitXor) and [`XorAssign`](std::ops::BitXorAssign) for `^` and `^=`
 //! - [Not](std::ops::Not) for `!`
 //!
 //! Other, more exotic binary operators (like Xnor or Nand) are not supported.  If you need these,
@@ -285,7 +285,7 @@
 //! assert_eq!(z, 0b0010_0101);
 //! ```
 //!
-//! Note that you can apply these operators to [SignedBits] as well.  The meaning of the result is up
+//! Note that you can apply these operators to [`SignedBits`] as well.  The meaning of the result is up
 //! to you to interpret.  The bitwise operators simply manipulate the bits, and do not care about
 //! the sign of the value.  This is also true for Rust and intrinsic types.
 //!
@@ -299,18 +299,18 @@
 //! ## Shifting
 //!
 //! Shifting is a fairly complex topic, since it involves a few additional details:
-//! - The behavior of [Bits] and [SignedBits] are identical under left shifting.
-//! - The behavior of [Bits] and [SignedBits] are different under right shifting.
+//! - The behavior of [Bits] and [`SignedBits`] are identical under left shifting.
+//! - The behavior of [Bits] and [`SignedBits`] are different under right shifting.
 //! - Right shifting a [Bits] will cause `0` to be inserted on the "left" of the value (the MSB).
-//! - Right shifting a [SignedBits] will cause the MSB to be replicated on the "left" of the value.
+//! - Right shifting a [`SignedBits`] will cause the MSB to be replicated on the "left" of the value.
 //!
 //! The net effect of these differences is that left shifting (to a point) will preserve the
 //! sign of the value, until all the bits are shifted out of the value.  Right shifting will
-//! preserve the sign of the value.  If you want to right shift a [SignedBits] value with 0 insertion
+//! preserve the sign of the value.  If you want to right shift a [`SignedBits`] value with 0 insertion
 //! at the MSB, then convert it to a [Bits] first.
 //!
-//! The [Shl](std::ops::Shl) and [ShlAssign](std::ops::ShlAssign) traits are implemented for both
-//! [Bits] and [SignedBits].  The [Shr](std::ops::Shr) and [ShrAssign](std::ops::ShrAssign) traits
+//! The [Shl](std::ops::Shl) and [`ShlAssign`](std::ops::ShlAssign) traits are implemented for both
+//! [Bits] and [`SignedBits`].  The [Shr](std::ops::Shr) and [`ShrAssign`](std::ops::ShrAssign) traits
 //! are also implemented for both.  Note that unlike the other operators, the shift operators allow
 //! you to use a *different* bit width for the shift amount.  This is because in hardware designs,
 //! the amount of the shift is often controlled dynamically (using circuitry known as a Barrel Shifter).
@@ -337,7 +337,7 @@
 //! assert_eq!(z, 0b0001_1011);
 //! ```
 //!
-//! There is one critical difference between shift operators on [Bits]/[SignedBits] and the wrapping
+//! There is one critical difference between shift operators on [Bits]/[`SignedBits`] and the wrapping
 //! Rust operators on intrinsic integers.  Rust will do nothing if you shift by more bits than are
 //! in the value.  For example:
 //! ```
@@ -345,8 +345,8 @@
 //! let y = u8::wrapping_shl(x,10);
 //! assert_ne!(y, 0b1101_1010); // Note that this is _not_ zero - the result is not even clearly defined.
 //! ```
-//! This is not the case for [Bits] and [SignedBits].  If you shift by more bits than are in the value,
-//! the result will simply be zero (unless you are right shifting a [SignedBits] value, in which case it
+//! This is not the case for [Bits] and [`SignedBits`].  If you shift by more bits than are in the value,
+//! the result will simply be zero (unless you are right shifting a [`SignedBits`] value, in which case it
 //! will converge to either zero or -1, depending on the sign bit).  This is an odd case to cover, and
 //! it is not clear what the "correct" behavior should be.  But this is the behavior that is implemented
 //! in RHDL.
@@ -360,12 +360,12 @@
 //!
 //! ## Comparison Operators
 //!
-//! The standard Rust comparison operators are implemented for both [Bits] and [SignedBits].  These
+//! The standard Rust comparison operators are implemented for both [Bits] and [`SignedBits`].  These
 //! operators are:
-//! - [PartialEq], [Eq] for `==` and `!=`
-//! - [Ord] and [PartialOrd] for `<`, `>`, `<=`, and `>=`
+//! - [`PartialEq`], [Eq] for `==` and `!=`
+//! - [Ord] and [`PartialOrd`] for `<`, `>`, `<=`, and `>=`
 //!
-//! Note that the comparison operators are implemented using signed arithmetic for [SignedBits], and
+//! Note that the comparison operators are implemented using signed arithmetic for [`SignedBits`], and
 //! unsigned arithmetic for [Bits].  This is the same behavior that you would see in hardware designs.
 //! For example, with [Bits]:
 //! ```
@@ -374,7 +374,7 @@
 //! let y: Bits<8> = 0b0000_0000.into();
 //! assert!(x > y);
 //! ```
-//! On the other hand with [SignedBits]:
+//! On the other hand with [`SignedBits`]:
 //! ```
 //! # use rhdl_bits::alias::*;
 //! let x: s8 = (-0b0000_0001).into();
@@ -399,7 +399,7 @@ pub mod not;
 pub mod or;
 pub mod shl;
 pub mod shr;
-/// Implementation details for the [SignedBits] type
+/// Implementation details for the [`SignedBits`] type
 pub mod signed_bits_impl;
 /// Support for signed bit vectors with run-time defined size
 pub mod signed_dyn_bits;
@@ -414,11 +414,11 @@ pub use crate::bitwidth::W;
 
 pub mod alias {
     //!
-    //! # Type aliases for [Bits](crate::Bits) and [SignedBits](crate::SignedBits) ([b1](b1())..[b128](b128()) and [s2](s2())..[s128](s128()))
+    //! # Type aliases for [Bits](crate::Bits) and [`SignedBits`](crate::SignedBits) ([b1](b1())..[b128](b128()) and [s2](s2())..[s128](s128()))
     //!
     //! This crate provides a set of type aliases that you can use to save keystrokes.
-    //! These type aliases are named `b1` through `b128` for [crate::Bits], and `s2` through
-    //! `s128` for [crate::SignedBits].  So, for example, if you want to represent a 32 bit value,
+    //! These type aliases are named `b1` through `b128` for [`crate::Bits`], and `s2` through
+    //! `s128` for [`crate::SignedBits`].  So, for example, if you want to represent a 32 bit value,
     //! you can use the type alias `b32` instead of the full type name `Bits<32>`.  For example:
     //! ```
     //! use rhdl_bits::alias::*;

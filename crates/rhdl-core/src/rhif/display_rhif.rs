@@ -77,7 +77,7 @@ impl std::fmt::Debug for OpCode {
                     lhs,
                     template.kind().get_name(),
                     splice(fields, ", "),
-                    rest.map(|x| format!("..{x}")).unwrap_or_default(),
+                    rest.map_or_default(|x| format!("..{x}")),
                 )
             }
             OpCode::Repeat(Repeat { lhs, value, len }) => {

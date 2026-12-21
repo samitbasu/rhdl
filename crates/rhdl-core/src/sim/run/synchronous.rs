@@ -96,7 +96,7 @@ pub trait RunSynchronousExt<I>: Synchronous + Sized {
     where
         I: IntoIterator;
     /// Runs the circuit without building its descriptor, and so without the
-    /// checks made by [RunSynchronousExt::run].  Use this for test fixtures with
+    /// checks made by [`RunSynchronousExt::run`].  Use this for test fixtures with
     /// simulation-only parts, which have no descriptor.
     fn run_unchecked(
         &self,

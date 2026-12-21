@@ -16,8 +16,8 @@ pub fn test_parse<T: Parse>(text: impl AsRef<str>) -> std::result::Result<T, mie
 }
 
 /// Test that a string can be parsed into the given type,
-/// and the converted back into a TokenStream.  The
-/// resulting TokenStream is returned as a string.
+/// and the converted back into a `TokenStream`.  The
+/// resulting `TokenStream` is returned as a string.
 pub fn test_parse_quote<T: Parse + Serialize + ToTokens + Pretty>(
     text: impl AsRef<str>,
 ) -> std::result::Result<String, miette::Report> {

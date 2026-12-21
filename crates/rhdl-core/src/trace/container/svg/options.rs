@@ -63,6 +63,7 @@ impl SvgOptions {
             .unwrap()
     }
     /// Set the label width
+    #[must_use]
     pub fn with_label_width(self, width: i32) -> Self {
         Self {
             label_width: Some(width),
@@ -70,6 +71,7 @@ impl SvgOptions {
         }
     }
     /// Set a regex filter for trace names. Only names matching the regex will be included.
+    #[must_use]
     pub fn with_filter(self, regex: &str) -> Self {
         Self {
             name_filters: Some(regex::Regex::new(regex).unwrap()),
@@ -77,6 +79,7 @@ impl SvgOptions {
         }
     }
     /// Set a filter to include only top-level inputs and outputs, clock and reset
+    #[must_use]
     pub fn with_io_filter(self) -> Self {
         Self {
             name_filters: Some(
@@ -87,6 +90,7 @@ impl SvgOptions {
         }
     }
     /// Enable automatic gap detection using the median clock period
+    #[must_use]
     pub fn with_median_gap_detection(self) -> SvgOptions {
         Self {
             auto_gap_detection: Some(GapDetectionOptions::Median),
@@ -94,6 +98,7 @@ impl SvgOptions {
         }
     }
     /// Enable manual gap detection using the specified gap time
+    #[must_use]
     pub fn with_manual_gap_detection(self, gap: u64) -> SvgOptions {
         Self {
             auto_gap_detection: Some(GapDetectionOptions::AtLeast(gap)),
@@ -101,6 +106,7 @@ impl SvgOptions {
         }
     }
     /// Set the tail flush time
+    #[must_use]
     pub fn with_tail_flush_time(self, time: u64) -> SvgOptions {
         Self {
             tail_flush_time: time,

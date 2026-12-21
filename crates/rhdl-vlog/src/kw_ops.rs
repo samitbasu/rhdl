@@ -195,6 +195,7 @@ impl ToTokens for UnaryOp {
 
 impl UnaryOp {
     /// Returns the binding power of the unary operator.
+    #[must_use]
     pub fn binding_power(&self) -> u8 {
         50
     }
@@ -429,6 +430,7 @@ impl BinaryOp {
     /// Returns the binding power of the binary operator.
     /// The first element of the tuple is the left binding power,
     /// and the second element is the right binding power.
+    #[must_use]
     pub fn binding_power(&self) -> (u8, u8) {
         match self {
             BinaryOp::Mod | BinaryOp::Mul => (20, 21),

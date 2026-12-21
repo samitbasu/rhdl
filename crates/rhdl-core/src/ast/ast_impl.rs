@@ -416,6 +416,7 @@ impl BinOp {
     ///
     /// Self-assignment operators are those that modify the left-hand side variable
     /// in place, such as `+=`, `-=`, etc.
+    #[must_use]
     pub fn is_self_assign(&self) -> bool {
         matches!(
             self,
@@ -551,7 +552,7 @@ impl KernelFn {
             return Err(anyhow!("Kernel function has no source text").into());
         };
         let source = std::fs::read_to_string(filename)
-            .map_err(|err| anyhow!("Failed to read source file {}: {}", filename, err))?;
+            .map_err(|err| anyhow!("Failed to read source file {filename}: {err}"))?;
         let span_map = self
             .meta_db
             .iter()

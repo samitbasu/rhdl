@@ -16,6 +16,7 @@ pub struct Staller<T: Digital> {
 }
 
 impl<T: Digital> Staller<T> {
+    #[must_use]
     pub fn new(stall_probability: f32, sleep_len: u8) -> Self {
         let stall_probability = 65535.0 * stall_probability.clamp(0.0, 1.0);
         Self {
@@ -58,7 +59,7 @@ pub fn staller<T: Digital>(_cr: ClockReset, i: StreamIO<T, T>, q: Q<T>) -> (Stre
         } else {
             b4(0)
         }
-    };
+    }
     d.buffer.ready = ready::<T>(!is_sleeping && i.ready.raw);
     o.ready = q.buffer.ready;
     o.data = if !is_sleeping { q.buffer.data } else { None };

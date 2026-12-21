@@ -11,8 +11,9 @@ pub use crate::{Digital, Kind, kernel::KernelFnKind};
 /// with the same name that implements this trait.
 ///
 pub trait DigitalFn {
-    /// If this DigitalFn has a kernel function associated with it,
+    /// If this `DigitalFn` has a kernel function associated with it,
     /// return its kind here.
+    #[must_use]
     fn kernel_fn() -> Option<KernelFnKind> {
         None
     }
@@ -50,7 +51,7 @@ pub trait DigitalFn2 {
     fn func() -> fn(Self::A0, Self::A1) -> Self::O;
 }
 
-/// A placeholder DigitalFn2 implementation for functions without kernels.
+/// A placeholder `DigitalFn2` implementation for functions without kernels.
 pub struct NoCircuitKernel<A0, A1, O> {
     _a0: std::marker::PhantomData<A0>,
     _a1: std::marker::PhantomData<A1>,
@@ -83,7 +84,7 @@ pub trait DigitalFn3 {
     fn func() -> fn(Self::A0, Self::A1, Self::A2) -> Self::O;
 }
 
-/// A placeholder DigitalFn3 implementation for functions without kernels.
+/// A placeholder `DigitalFn3` implementation for functions without kernels.
 pub struct NoSynchronousKernel<A0, A1, A2, O> {
     _a0: std::marker::PhantomData<A0>,
     _a1: std::marker::PhantomData<A1>,
@@ -160,7 +161,7 @@ pub trait DigitalFn6 {
 }
 
 /// A description of a Digital function's signature.
-/// See: https://jsdw.me/posts/rust-fn-traits/
+/// See: <https://jsdw.me/posts/rust-fn-traits>/
 #[derive(Clone, PartialEq, Hash)]
 pub struct DigitalSignature {
     /// The argument [Kind]s.

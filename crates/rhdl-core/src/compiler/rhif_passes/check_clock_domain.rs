@@ -85,7 +85,7 @@ impl ClockDomainContext<'_> {
         debug!("Slot map:");
         for (slot, ty) in &self.slot_map {
             let ty = self.ctx.apply(*ty);
-            debug!("{:?} -> {}", slot, ty);
+            debug!("{slot:?} -> {ty}");
         }
         let elements = slots
             .iter()
@@ -219,7 +219,7 @@ impl ClockDomainContext<'_> {
         cause_id: SourceLocation,
         cause: ClockError,
     ) -> Result<(), RHDLError> {
-        debug!("unify clocks {:?}", slots);
+        debug!("unify clocks {slots:?}");
         let ty_clock = self.ctx.ty_var(cause_id);
         for slot in slots {
             // TODO - Does this need to be replaced?
@@ -265,7 +265,7 @@ impl ClockDomainContext<'_> {
         let arg_ty = self.slot_type(&arg_slot);
         let mut arg = self.ctx.apply(arg_ty);
         for element in path.iter() {
-            debug!("Path project {arg} {:?}", element);
+            debug!("Path project {arg} {element:?}");
             match element {
                 PathElement::Index(ndx) => {
                     arg = self
@@ -293,7 +293,7 @@ impl ClockDomainContext<'_> {
                         .unwrap_or_else(|_| self.ctx.ty_var(id));
                 }
                 PathElement::DynamicIndex(slot) => {
-                    debug!("Dynamic index {:?} {:?}", slot, arg_slot);
+                    debug!("Dynamic index {slot:?} {arg_slot:?}");
                     let slot_ty = self.slot_type(slot);
                     if self.ctx.is_unresolved(slot_ty) || self.ctx.is_unresolved(arg_ty) {
                         return Ok(self.ctx.ty_var(id));
@@ -350,7 +350,7 @@ impl ClockDomainContext<'_> {
             let op = &lop.op;
             let loc = lop.loc;
             if !matches!(op, OpCode::Noop) {
-                debug!("Check clock domain for {:?}", op);
+                debug!("Check clock domain for {op:?}");
             }
             match op {
                 OpCode::Binary(binary) => {
@@ -446,10 +446,10 @@ impl ClockDomainContext<'_> {
                     let orig_ty = self.slot_type(&splice.orig);
                     let subst_ty = self.slot_type(&splice.subst);
                     let path_ty = self.ty_path_project(splice.orig, &splice.path, loc)?;
-                    debug!("lhs_ty: {}", lhs_ty);
-                    debug!("orig_ty: {}", orig_ty);
-                    debug!("subst_ty: {}", subst_ty);
-                    debug!("path_ty: {}", path_ty);
+                    debug!("lhs_ty: {lhs_ty}");
+                    debug!("orig_ty: {orig_ty}");
+                    debug!("subst_ty: {subst_ty}");
+                    debug!("path_ty: {path_ty}");
                     if self.ctx.unify(orig_ty, lhs_ty).is_err() {
                         return Err(self
                             .raise_clock_domain_error(
@@ -473,10 +473,10 @@ impl ClockDomainContext<'_> {
                     let orig_ty = self.ctx.apply(orig_ty);
                     let subst_ty = self.ctx.apply(subst_ty);
                     let path_ty = self.ctx.apply(path_ty);
-                    debug!("lhs_ty: {}", lhs_ty);
-                    debug!("orig_ty: {}", orig_ty);
-                    debug!("subst_ty: {}", subst_ty);
-                    debug!("path_ty: {}", path_ty);
+                    debug!("lhs_ty: {lhs_ty}");
+                    debug!("orig_ty: {orig_ty}");
+                    debug!("subst_ty: {subst_ty}");
+                    debug!("path_ty: {path_ty}");
                 }
                 OpCode::Array(array) => {
                     let ty_lhs = self.slot_type(&array.lhs);
@@ -536,7 +536,7 @@ impl ClockDomainContext<'_> {
                     let ty_rhs = self.ctx.ty_tuple(loc, ty_rhs_elements);
                     let tl = self.ctx.apply(ty_lhs);
                     let tr = self.ctx.apply(ty_rhs);
-                    debug!("Tuple {tl} U {tr}",);
+                    debug!("Tuple {tl} U {tr}");
                     if self.ctx.unify(ty_lhs, ty_rhs).is_err() {
                         let slots = std::iter::once(tuple.lhs)
                             .chain(tuple.fields.iter().copied())

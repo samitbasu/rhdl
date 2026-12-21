@@ -49,7 +49,7 @@
                                   +----------+    +------+        
 ")]
 //!
-//! A [Stream2FIFO] buffer is used to collect incoming data and
+//! A [`Stream2FIFO`] buffer is used to collect incoming data and
 //! hold it in a shallow FIFO.  The output of the FIFO is passed
 //! to the user function to validate.  The validation flag is
 //! latched when it goes low, indicating a problem with the incoming

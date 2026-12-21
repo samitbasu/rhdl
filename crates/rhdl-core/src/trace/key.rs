@@ -1,12 +1,12 @@
 //! A trait for keys used to identify traced signals.
 //!
-//! This module defines a [TraceKey] trait that can be implemented on anything
+//! This module defines a [`TraceKey`] trait that can be implemented on anything
 //! that can be used as a key to identify traced signals.  The trait requires
 //! the ability to clone, copy, and hash the key, as well as a method
 //! to convert the key to a string representation.
 //!
 //! Implementations are provided for `&'static str`, `usize`,
-//! slices of `&'static str`, and tuples of two TraceKeys.
+//! slices of `&'static str`, and tuples of two `TraceKeys`.
 //!
 //! With these, you can call the [trace](crate::trace::db::trace) function with keys such as
 //! `"signal_name"`, `42`, `&["module", "submodule", "signal"]`,
@@ -34,7 +34,7 @@ impl TraceKey for usize {
 impl TraceKey for &[&'static str] {
     fn as_string(&self) -> String {
         self.iter()
-            .map(|s| s.to_string())
+            .map(std::string::ToString::to_string)
             .collect::<Vec<_>>()
             .join("::")
     }

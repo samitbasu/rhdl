@@ -106,7 +106,7 @@ impl FromIterator<PathElement> for Path {
 
 impl std::fmt::Debug for Path {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        for e in self.elements.iter() {
+        for e in &self.elements {
             match e {
                 PathElement::Index(i) => write!(f, "[{i}]")?,
                 PathElement::TupleIndex(i) => write!(f, ".{i}")?,
@@ -132,6 +132,7 @@ impl Path {
         self.elements.into_iter()
     }
     /// Get the number of elements in the path.
+    #[must_use]
     pub fn len(&self) -> usize {
         self.elements.len()
     }
@@ -150,27 +151,32 @@ impl Path {
         })
     }
     /// Add an index element to the path.
+    #[must_use]
     pub fn index(mut self, index: usize) -> Self {
         self.elements.push(PathElement::Index(index));
         self
     }
     /// Add a tuple index element to the path.
+    #[must_use]
     pub fn tuple_index(mut self, ndx: usize) -> Self {
         self.elements.push(PathElement::TupleIndex(ndx));
         self
     }
     /// Add a field element to the path.
+    #[must_use]
     pub fn field(mut self, field: &str) -> Self {
         self.elements
             .push(PathElement::Field(field.to_string().into()));
         self
     }
     /// Add a signal value element to the path.
+    #[must_use]
     pub fn signal_value(mut self) -> Self {
         self.elements.push(PathElement::SignalValue);
         self
     }
     /// Add a member element to the path.
+    #[must_use]
     pub fn member(mut self, member: &Member) -> Self {
         match member {
             Member::Named(name) => self.elements.push(PathElement::Field(name.to_owned())),
@@ -179,37 +185,44 @@ impl Path {
         self
     }
     /// Add a discriminant element to the path.
+    #[must_use]
     pub fn discriminant(mut self) -> Self {
         self.elements.push(PathElement::EnumDiscriminant);
         self
     }
     /// Add a dynamic index element to the path.
+    #[must_use]
     pub fn dynamic(mut self, slot: Slot) -> Self {
         self.elements.push(PathElement::DynamicIndex(slot));
         self
     }
     /// Add a payload element to the path.
+    #[must_use]
     pub fn payload(mut self, name: &str) -> Self {
         self.elements
             .push(PathElement::EnumPayload(name.to_string().into()));
         self
     }
     /// Add a payload by value element to the path.
+    #[must_use]
     pub fn join(mut self, other: &Path) -> Self {
         self.elements.extend(other.elements.clone());
         self
     }
     /// Check if the path is empty.
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.elements.is_empty()
     }
     /// Add a payload by value element to the path.
+    #[must_use]
     pub fn payload_by_value(mut self, discriminant: i64) -> Self {
         self.elements
             .push(PathElement::EnumPayloadByValue(discriminant));
         self
     }
     /// Check if the path contains any dynamic indices.
+    #[must_use]
     pub fn any_dynamic(&self) -> bool {
         self.elements
             .iter()
@@ -229,6 +242,7 @@ impl Path {
         }
     }
     /// Check if the path is a prefix of another path.
+    #[must_use]
     pub fn is_prefix_of(&self, other: &Path) -> bool {
         self.elements.len() <= other.elements.len()
             && self
@@ -250,6 +264,7 @@ impl Path {
         })
     }
     /// Check if the path is the magic `#val` path.
+    #[must_use]
     pub fn is_magic_val_path(&self) -> bool {
         self.elements.len() == 1
             && (self.elements[0] == PathElement::Field("#val".to_string().into()))
@@ -257,6 +272,7 @@ impl Path {
     /// Replace all dynamic indices such as `x[[a]]` with
     /// simple indices `x[0]`.  Used to calculate the offset
     /// of a dynamic indexing expression.
+    #[must_use]
     pub fn zero_out_dynamic_indices(&self) -> Path {
         Path {
             elements: self
@@ -273,6 +289,7 @@ impl Path {
     /// with the given slot.  In that case, use an index of 1.
     /// This is equivalent to, um, differentiating the bit-range with
     /// respect to the given slot.
+    #[must_use]
     pub fn stride_path(&self, slot: Slot) -> Path {
         Path {
             elements: self
@@ -304,7 +321,7 @@ impl From<Member> for Path {
     fn from(member: Member) -> Self {
         match member {
             Member::Named(name) => Path {
-                elements: vec![PathElement::Field(name.to_owned())],
+                elements: vec![PathElement::Field(name)],
             },
             Member::Unnamed(ndx) => Path {
                 elements: vec![PathElement::TupleIndex(ndx as usize)],
@@ -350,7 +367,7 @@ pub fn sub_kind(kind: Kind, path: &Path) -> Result<Kind> {
     bit_range(kind, path).map(|(_, kind)| kind)
 }
 
-/// Given a [TraceType] and a [Path], compute the [TraceType] at the endpoint of the path.
+/// Given a [`TraceType`] and a [Path], compute the [`TraceType`] at the endpoint of the path.
 pub fn sub_trace_type(trace: TraceType, path: &Path) -> Result<TraceType> {
     let mut trace = trace;
     for p in &path.elements {
@@ -443,7 +460,7 @@ pub fn bit_range(kind: Kind, path: &Path) -> Result<(Range<usize>, Kind)> {
                     }
                     let offset = tuple.elements[0..*i]
                         .iter()
-                        .map(|e| e.bits())
+                        .map(super::kind::Kind::bits)
                         .sum::<usize>();
                     let size = tuple.elements[*i].bits();
                     range = range.start + offset..range.start + offset + size;
@@ -539,8 +556,8 @@ pub fn bit_range(kind: Kind, path: &Path) -> Result<(Range<usize>, Kind)> {
                 }
                 _ => return Err(rhdl_error(PathError::FieldIndexingNotAllowed { kind })),
             },
-            PathElement::EnumDiscriminant => match &kind {
-                Kind::Enum(enumerate) => {
+            PathElement::EnumDiscriminant => {
+                if let Kind::Enum(enumerate) = &kind {
                     range = match enumerate.discriminant_layout.alignment {
                         DiscriminantAlignment::Lsb => {
                             range.start..range.start + enumerate.discriminant_layout.width
@@ -554,11 +571,10 @@ pub fn bit_range(kind: Kind, path: &Path) -> Result<(Range<usize>, Kind)> {
                     } else {
                         Kind::make_bits(enumerate.discriminant_layout.width)
                     };
-                }
-                _ => {
+                } else {
                     // For non-enum types, the discriminant is the value itself
                 }
-            },
+            }
             PathElement::EnumPayload(name) => match &kind {
                 Kind::Enum(enumerate) => {
                     let field = enumerate

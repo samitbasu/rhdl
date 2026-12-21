@@ -128,7 +128,7 @@ use super::Ready;
 
 #[derive(Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-/// [PipeWrapper] core for wrapping a pipeline into a stream
+/// [`PipeWrapper`] core for wrapping a pipeline into a stream
 ///
 /// This core allows you to run a pipeline (that accepts no backpressure)
 /// inside a stream.   An internal fifo with `N` address bits is used to
@@ -161,7 +161,7 @@ where
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// Inputs for the [PipeWrapper]
+/// Inputs for the [`PipeWrapper`]
 pub struct In<S: Digital, T: Digital> {
     /// Input data for the upstream
     pub data: Option<S>,
@@ -172,7 +172,7 @@ pub struct In<S: Digital, T: Digital> {
 }
 
 #[derive(PartialEq, Clone, Copy, Digital)]
-/// Outputs from the [PipeWrapper]
+/// Outputs from the [`PipeWrapper`]
 pub struct Out<S: Digital, T: Digital> {
     /// Output data for the downstream
     pub data: Option<T>,

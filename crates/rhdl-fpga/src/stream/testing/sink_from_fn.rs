@@ -14,9 +14,9 @@ use rhdl::{
 use crate::stream::{Ready, ready};
 
 #[derive(Clone)]
-/// The [SinkFromFn] core
+/// The [`SinkFromFn`] core
 ///
-/// This is the core to include in your design if you want to  
+/// This is the core to include in your design if you want to\
 /// use a closure or other general Rust function to assess the
 /// correctness of the stream output.  It can also control the
 /// backpressure to the stream, by returning a boolean that
@@ -26,7 +26,7 @@ pub struct SinkFromFn<T: Digital> {
 }
 
 impl<T: Digital> SinkFromFn<T> {
-    /// Create a new [SinkFromFn] object from the given function
+    /// Create a new [`SinkFromFn`] object from the given function
     ///
     /// Note that the function is of the form `fn(Option<T>) -> bool`.
     /// The return type is _not_ an acceptance flag for the argument.
@@ -41,7 +41,7 @@ impl<T: Digital> SinkFromFn<T> {
 }
 
 impl<T: Digital + std::fmt::Debug> SinkFromFn<T> {
-    /// Create a new [SinkFromFn] object from the given iterator
+    /// Create a new [`SinkFromFn`] object from the given iterator
     ///
     /// This constructor will create a sink that expects each item from the
     /// sink to match an item from the generated iterator.  It will also

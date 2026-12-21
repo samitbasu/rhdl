@@ -1,4 +1,4 @@
-//! AXI4Lite Read Controller Interface
+//! `AXI4Lite` Read Controller Interface
 //!
 //!# Purpose
 //!
@@ -39,7 +39,7 @@ R<ReadRslt>|                |<--------+
 //!# Internal Details
 //!
 //! Internally, the [ReadController] consists of the following rough
-//! contents.  A [crate::stream::map::Map] core is used to convert between
+//! contents.  A [`crate::stream::map::Map`] core is used to convert between
 //! the AXI [ReadResponse] to a [ReadResult].
 #![doc = badascii!(r"
 +-+From Core+-->                                                   
@@ -61,7 +61,7 @@ R<ReadRslt>|                |<--------+
                +--------------+               +-------+            
 ")]
 //!
-//! The [Axi2Rhdl] and [Rhdl2Axi] cores buffer their
+//! The [`Axi2Rhdl`] and [`Rhdl2Axi`] cores buffer their
 //! inputs (outputs) so as to be spec compliant (i.e., no
 //! combinatorial logic on the bus is allowed in AXI).
 //!
@@ -122,7 +122,7 @@ use rhdl::prelude::*;
 /// This core sinks a RHDL stream of
 /// addresses into AXI bus read transactions, and
 /// converts the resulting stream of read responses into
-/// a source stream of [ReadResult].
+/// a source stream of [`ReadResult`].
 pub struct ReadController {
     inbuf: Rhdl2Axi<AxilAddr>,
     map: Map<ReadResponse, ReadResult>,
@@ -152,7 +152,7 @@ pub fn map_result(_cr: ClockReset, resp: ReadResponse) -> ReadResult {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [ReadController] core
+/// Input for the [`ReadController`] core
 pub struct In {
     /// AXI signals from bus
     pub axi: ReadMISO,
@@ -163,7 +163,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output for the [ReadController] core
+/// Output for the [`ReadController`] core
 pub struct Out {
     /// AXI signals to the bus
     pub axi: ReadMOSI,

@@ -202,7 +202,7 @@ mod tests {
     use super::*;
     #[test]
     fn test_hdl_output() -> miette::Result<()> {
-        let expect = expect_test::expect![[r#"
+        let expect = expect_test::expect![[r"
             module top(input wire [1:0] clock_reset, input wire [3:0] i, output reg [3:0] o);
                wire  clock;
                wire  reset;
@@ -219,7 +219,7 @@ mod tests {
                   end
                end
             endmodule
-        "#]];
+        "]];
         let uut: DFF<b4> = DFF::new(bits(0b1010));
         let hdl = uut.hdl("top")?.modules.pretty();
         expect.assert_eq(&hdl);

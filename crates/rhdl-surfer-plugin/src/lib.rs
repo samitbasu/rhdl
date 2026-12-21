@@ -141,7 +141,7 @@ pub fn translates(meta: VariableMeta<(), ()>) -> FnResult<TranslationPreference>
     if ctx.is_skipped(&meta.var) {
         return Ok(TranslationPreference::No);
     }
-    let name = meta.var.name.to_string();
+    let name = meta.var.name.clone();
     let path = &meta.var.path;
     let full_name = [&path.strs[..], &[name]].concat().join(".");
     if let Some(ty) = ctx.rtt(&full_name) {

@@ -1,6 +1,6 @@
 //! Bursty FIFO Filler
 //!
-//! A bursty, random FIFO filler.  Uses a sequence of values from an XorShift128 to
+//! A bursty, random FIFO filler.  Uses a sequence of values from an `XorShift128` to
 //! fill a FIFO.  The lowest N bits of the output number are used as the data.  Based
 //! on the random value, the filler will also decide to "sleep" for a number of clock
 //! cycles.  This is to simulate a bursty data source.  Note that the behavior is
@@ -72,9 +72,10 @@ impl<const N: usize> FIFOFiller<N>
 where
     rhdl::bits::W<N>: BitWidth,
 {
-    /// Create a new [FIFOFiller] which writes with probability
+    /// Create a new [`FIFOFiller`] which writes with probability
     /// `write_probability`, and sleeps otherwise, with a
     /// duration of `sleep_len` cycles.
+    #[must_use]
     pub fn new(sleep_len: u8, write_probability: f32) -> Self {
         let write_probability = 65535.0 * write_probability.clamp(0.0, 1.0);
         Self {
@@ -87,14 +88,14 @@ where
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Inputs to the [FIFOFiller] core
+/// Inputs to the [`FIFOFiller`] core
 pub struct In {
     /// Input from the `full` signal of the FIFO
     pub full: bool,
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Outputs from the [FIFOFiller] core
+/// Outputs from the [`FIFOFiller`] core
 pub struct Out<const N: usize>
 where
     rhdl::bits::W<N>: BitWidth,

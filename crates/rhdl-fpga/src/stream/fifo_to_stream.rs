@@ -139,7 +139,7 @@ pub enum State {
 
 #[derive(PartialEq, Debug, Clone, SynchronousDQ, Synchronous)]
 #[rhdl(dq_no_prefix)]
-/// The [FIFOToStream] Buffer core.
+/// The [`FIFOToStream`] Buffer core.
 ///
 /// `T` is the type of the data elements flowing in the pipeline.
 pub struct FIFOToStream<T: Digital> {
@@ -168,7 +168,7 @@ impl<T: Digital> Default for FIFOToStream<T> {
     }
 }
 
-/// Inputs to the [FIFOToStream] buffer
+/// Inputs to the [`FIFOToStream`] buffer
 ///
 /// For inputs, the push pull buffer has a Option<T> input to combine the
 /// write enable with the data signal, and provides a full signal back.
@@ -178,7 +178,7 @@ impl<T: Digital> Default for FIFOToStream<T> {
 pub type In<T> = StreamIO<T, T>;
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Outputs from the [FIFOToStream] buffer
+/// Outputs from the [`FIFOToStream`] buffer
 pub struct Out<T: Digital> {
     /// The consumers data
     pub data: Option<T>,
@@ -249,12 +249,12 @@ pub fn kernel<T: Digital>(_cr: ClockReset, i: In<T>, q: Q<T>) -> (Out<T>, D<T>) 
     // the contents of the designated read slot
     let mut o = Out::<T>::dont_care();
     if q.state == State::Empty {
-        o.data = None
+        o.data = None;
     } else if !q.read_slot {
         o.data = Some(q.zero_slot);
     } else {
         o.data = Some(q.one_slot);
-    };
+    }
     o.full = q.state == State::TwoLoaded;
     o.error = q.state == State::Error;
     (o, d)

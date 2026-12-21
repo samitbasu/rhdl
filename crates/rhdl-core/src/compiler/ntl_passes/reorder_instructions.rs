@@ -35,7 +35,7 @@ impl Pass for ReorderInstructions {
         // The set N contains the set of register values that are
         // required for the reordering to be successful
         let mut needed = BTreeSet::<RegisterId<WireKind>>::new();
-        needed.extend(input.outputs.iter().copied().flat_map(Wire::reg));
+        needed.extend(input.outputs.iter().copied().filter_map(Wire::reg));
         // The set S contains the working set of defined register values.
         let mut satisfied = VecDeque::<RegisterId<WireKind>>::default();
         // The vector P contains the ordering of op codes
@@ -56,7 +56,14 @@ impl Pass for ReorderInstructions {
             })
             .for_each(|black_box| {
                 satisfied.extend(black_box.lhs.iter().copied().filter_map(Wire::reg));
-                needed.extend(black_box.arg.iter().flatten().copied().flat_map(Wire::reg));
+                needed.extend(
+                    black_box
+                        .arg
+                        .iter()
+                        .flatten()
+                        .copied()
+                        .filter_map(Wire::reg),
+                );
             });
         // Now, we create a pair of maps.  The first, maps each register to the set of
         // opcodes that depend on it.  The second maps each opcode to the set of registers
@@ -170,7 +177,7 @@ impl Pass for ReorderInstructions {
                     if let Some(lid) = wire.lit() {
                         log::error!("Literal {lid} -> {}", input.symtab[lid]);
                     }
-                })
+                });
             }
             let mut diag = vec![];
             for reg in regs {

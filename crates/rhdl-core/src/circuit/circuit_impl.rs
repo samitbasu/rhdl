@@ -1,7 +1,7 @@
 //! The core traits for all RHDL [Circuit]s.
 //!
 //! A circuit is defined by the [Circuit] trait, which in turn
-//! depends on the [CircuitIO] and [CircuitDQ] traits to define
+//! depends on the [CircuitIO] and [`CircuitDQ`] traits to define
 //! the input/output and feedback types of the circuit.
 //!
 //! The [Circuit] trait also provides methods for simulation,

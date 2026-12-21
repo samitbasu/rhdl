@@ -97,12 +97,11 @@ fn parse_discriminant_alignment_attribute(
                 return Ok(Some(DiscriminantAlignment::Lsb));
             } else if value.value() == "msb" {
                 return Ok(Some(DiscriminantAlignment::Msb));
-            } else {
-                return Err(syn::Error::new(
-                    value.span(),
-                    "Unknown discriminant alignment value (expected either lsb or msb)",
-                ));
             }
+            return Err(syn::Error::new(
+                value.span(),
+                "Unknown discriminant alignment value (expected either lsb or msb)",
+            ));
         }
     }
 
@@ -350,7 +349,7 @@ pub fn derive_digital_enum(decl: DeriveInput) -> syn::Result<TokenStream> {
                 .map(|x| &x.1)
                 .map(evaluate_const_expression)
         })
-        .map(|x| x.transpose())
+        .map(std::option::Option::transpose)
         .collect::<Result<Vec<_>, _>>()?;
     let discriminants_values = allocate_discriminants(&discriminants);
     let kind_mapping = e

@@ -30,7 +30,7 @@ impl Pass for PreCastLiterals {
         // Collect a candidate list of literals to cast
         let mut candidates: HashSet<CastCandidate> = Default::default();
         let mut use_count: HashMap<Slot, usize> = Default::default();
-        for lop in input.ops.iter_mut() {
+        for lop in &mut input.ops {
             match &lop.op {
                 OpCode::AsBits(cast) => {
                     if let Some(len) = cast.len

@@ -43,7 +43,7 @@ fn hierarchical_walk<'a>(paths: impl Iterator<Item = &'a TraceDetails>) -> Trace
     let mut root = TraceTree::default();
     for ts_item in paths {
         let mut folder = &mut root;
-        for item in ts_item.path.iter() {
+        for item in &ts_item.path {
             if !folder.children.contains_key(item) {
                 let new_folder = Box::new(TraceTree::default());
                 folder.children.insert(item, new_folder);

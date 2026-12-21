@@ -1,9 +1,9 @@
-//! Cores used to implement AXI4Lite controllers
+//! Cores used to implement `AXI4Lite` controllers
 //!
 //! These cores are useful for building controllers
-//! that support the AXI4Lite bus protocol.  They provide
+//! that support the `AXI4Lite` bus protocol.  They provide
 //! RHDL stream interfaces that are ergonomic to use and
-//! bridge to AXI4Lite signals.  THey can be used to build
+//! bridge to `AXI4Lite` signals.  `THey` can be used to build
 //! AXI bus controllers (as opposed to endpoints).  
 //!
 #![doc = badascii!(r"

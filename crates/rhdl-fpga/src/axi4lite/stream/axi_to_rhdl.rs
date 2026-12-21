@@ -28,7 +28,7 @@
 //! data and the valid flag into an [Option], and
 //! forwards the `ready` signal.  To isolate the
 //! combinatorial logic from the bus, we also
-//! use a [CarloniBuffer] on the input.
+//! use a [`CarloniBuffer`] on the input.
 //!
 #![doc = badascii!(r"
                                                ++pack++      
@@ -74,7 +74,7 @@ pub struct Axi2Rhdl<T: Digital> {
 }
 
 #[derive(Debug, PartialEq, Digital, Clone, Copy)]
-/// Inputs for the [Axi2Rhdl] core
+/// Inputs for the [`Axi2Rhdl`] core
 pub struct In<T: Digital> {
     /// The data signal on the AXI (incoming) side
     pub tdata: T,
@@ -85,7 +85,7 @@ pub struct In<T: Digital> {
 }
 
 #[derive(Debug, PartialEq, Digital, Clone, Copy)]
-/// Outputs from the [Axi2Rhdl] core
+/// Outputs from the [`Axi2Rhdl`] core
 pub struct Out<T: Digital> {
     /// The data to the RHDL stream
     pub data: Option<T>,

@@ -27,7 +27,7 @@ impl Pass for CheckForUndriven {
                 {
                     written_set.insert(reg);
                 }
-            })
+            });
         }
         written_set.extend(input.inputs.iter().flatten().copied());
         for lop in &input.ops {
@@ -37,7 +37,7 @@ impl Pass for CheckForUndriven {
                     && let Some(reg) = op.reg()
                     && !written_set.contains(&reg)
                 {
-                    log::warn!("{:?}", input);
+                    log::warn!("{input:?}");
                     err = Some(NetListError {
                         cause: crate::ntl::error::NetListICE::UndrivenNetlistNode,
                         src: input.code.source(),

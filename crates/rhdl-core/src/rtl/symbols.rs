@@ -10,12 +10,14 @@ pub struct SymbolMap {
 }
 
 impl SymbolMap {
+    #[must_use]
     pub fn source(&self) -> SourcePool {
         self.source_set.source()
     }
     pub fn span<T: Into<SourceLocation>>(&self, loc: T) -> Range<usize> {
         self.source_set.span(loc)
     }
+    #[must_use]
     pub fn fallback(&self, func: FunctionId) -> SourceLocation {
         self.source_set.fallback(func)
     }

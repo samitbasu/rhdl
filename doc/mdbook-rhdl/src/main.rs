@@ -7,6 +7,7 @@ use semver::{Version, VersionReq};
 use std::io;
 use std::process;
 
+#[must_use]
 pub fn make_app() -> Command {
     Command::new("mdbook-rhdl")
         .about(
@@ -64,7 +65,6 @@ fn handle_supports(pre: &dyn Preprocessor, sub_args: &ArgMatches) -> ! {
     // Signal whether the renderer is supported by exiting with 1 or 0.
     if supported {
         process::exit(0);
-    } else {
-        process::exit(1);
     }
+    process::exit(1);
 }

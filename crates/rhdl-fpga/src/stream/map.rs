@@ -25,7 +25,7 @@ Ry<T>|                | Ry<S>
 //! Unlike [Flatten] or [Chunked], the [Map] does not
 //! impose any flow control on the upstream.  Because it can
 //! at most produce as many items as the source stream, it can be
-//! implemented with simple [StreamBuffer] buffers at the input
+//! implemented with simple [`StreamBuffer`] buffers at the input
 //! and output, which are needed to isolate the combinatorial
 //! `map` function from the remaining parts of the stream.  
 //! Note that if you need a more expensive `map` function (i.e., one

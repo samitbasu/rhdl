@@ -18,6 +18,7 @@ const TAB: &str = "   ";
 
 impl Formatter {
     /// Create a new formatter.
+    #[must_use]
     pub fn new() -> Self {
         Self {
             indent_level: 0,
@@ -48,6 +49,7 @@ impl Formatter {
         self.start_of_line = true;
     }
     /// Finish formatting and return the resulting string.
+    #[must_use]
     pub fn finish(self) -> String {
         self.contents
     }

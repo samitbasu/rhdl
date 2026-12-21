@@ -29,6 +29,7 @@ pub mod kern_1 {
 
     // ANCHOR: counter_fn
 
+    #[must_use]
     pub fn counter(cr: ClockReset, enable: bool, q: b8) -> (b8, b8) {
         let next_count = if enable { q + bits(1) } else { q };
         let next_count = if cr.reset.any() { bits(0) } else { next_count };
@@ -105,7 +106,7 @@ pub mod clock_pos_edge {
     where
         Q: Digital,
     {
-        /// Creates a ClockPosEdge iterator that produces clock and reset signals along with the input samples.
+        /// Creates a `ClockPosEdge` iterator that produces clock and reset signals along with the input samples.
         fn clock_pos_edge(self, period: u64) -> ClockPosEdge<<Self as IntoIterator>::IntoIter, Q>;
     }
 

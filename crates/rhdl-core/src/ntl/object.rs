@@ -53,7 +53,7 @@ impl Object {
         visit_object_wires_mut(&mut other, |_sense, wire| *wire = remap(*wire));
         // Fix up black box references
         let bb_offset = self.black_boxes.len();
-        for lop in other.ops.iter_mut() {
+        for lop in &mut other.ops {
             if let OpCode::BlackBox(blackbox) = &mut lop.op {
                 blackbox.code = blackbox.code.offset(bb_offset);
             }
@@ -63,11 +63,13 @@ impl Object {
         self.black_boxes.extend(other.black_boxes.clone());
         remap
     }
+    #[must_use]
     pub fn hash_value(&self) -> u64 {
         let mut hasher = FnvHasher::default();
         self.hash(&mut hasher);
         hasher.finish()
     }
+    #[must_use]
     pub fn bitx(&self, wire: Wire) -> Option<BitX> {
         wire.lit().map(|lid| self.symtab[lid])
     }

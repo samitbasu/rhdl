@@ -23,10 +23,10 @@
 //!
 //!# Internals
 //!
-//! Unlike [FlattenPipe] or [ChunkedPipe], the [FilterMap] does not
+//! Unlike [`FlattenPipe`] or [`ChunkedPipe`], the [FilterMap] does not
 //! impose any flow control on the upstream pipe.  Because it can
 //! at most produce as many items as the source pipe, it can be
-//! implemented with simple [StreamBuffer] buffers at the input
+//! implemented with simple [`StreamBuffer`] buffers at the input
 //! and output, which are needed to isolate the combinatorial
 //! filter-map function from the remaining parts of the pipeline.  
 //! Note that if you need a more expensive filter-map function (i.e., one
@@ -70,7 +70,7 @@ use super::{StreamIO, stream_buffer::StreamBuffer};
 
 #[derive(Clone, Synchronous, SynchronousDQ)]
 #[rhdl(dq_no_prefix)]
-/// The FilterMap Core
+/// The `FilterMap` Core
 ///
 /// Here `T` is the input type, and `S` is the
 /// output type.  A provided (combinatorial) function
@@ -104,10 +104,10 @@ where
     }
 }
 
-/// The input for the [FilterMap]
+/// The input for the [`FilterMap`]
 pub type In<T, S> = StreamIO<T, S>;
 
-/// The output type for the [FilterMap]
+/// The output type for the [`FilterMap`]
 pub type Out<T, S> = StreamIO<S, T>;
 
 impl<T, S> SynchronousIO for FilterMap<T, S>

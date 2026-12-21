@@ -86,9 +86,9 @@ impl Parse for StmtKind {
             Ok(StmtKind::Noop)
         } else {
             log::trace!("Unexpected statement kind");
-            log::trace!("Input stream: {}", input);
+            log::trace!("Input stream: {input}");
             let next: proc_macro2::TokenStream = input.fork().parse()?;
-            log::trace!("Next: {}", next);
+            log::trace!("Next: {next}");
             Err(lookahead.error())
         }
     }
@@ -103,7 +103,7 @@ impl Pretty for StmtKind {
             StmtKind::LocalParam(local_param) => local_param.pretty_print(formatter),
             StmtKind::Block(block) => block.pretty_print(formatter),
             StmtKind::ContinuousAssign(continuous_assign) => {
-                continuous_assign.pretty_print(formatter)
+                continuous_assign.pretty_print(formatter);
             }
             StmtKind::FunctionCall(function_call) => function_call.pretty_print(formatter),
             StmtKind::NonblockAssign(nonblock_assign) => nonblock_assign.pretty_print(formatter),

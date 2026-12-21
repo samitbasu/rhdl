@@ -28,6 +28,7 @@ impl std::fmt::Display for ClockReset {
 
 /// Create a combined clock and reset from individual signals.
 /// This is not a synthesizable function.  It's for testing.
+#[must_use]
 pub fn clock_reset(clock: Clock, reset: Reset) -> ClockReset {
     ClockReset { clock, reset }
 }

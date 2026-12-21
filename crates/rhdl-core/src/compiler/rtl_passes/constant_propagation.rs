@@ -40,8 +40,8 @@ fn propagate_binary(
     } else {
         Ok(LocatedOpCode {
             op: OpCode::Binary(Binary {
-                lhs,
                 op,
+                lhs,
                 arg1,
                 arg2,
             }),
@@ -67,7 +67,7 @@ fn propagate_unary(
         })
     } else {
         Ok(LocatedOpCode {
-            op: OpCode::Unary(Unary { lhs, op, arg1 }),
+            op: OpCode::Unary(Unary { op, lhs, arg1 }),
             loc,
         })
     }

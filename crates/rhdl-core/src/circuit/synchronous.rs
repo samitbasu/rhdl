@@ -1,14 +1,14 @@
 //! The core traits for all RHDL [Synchronous] circuits.
 //!
 //! A synchronous circuit is defined by the [Synchronous] trait, which
-//! in turn depends on the [SynchronousIO] and [SynchronousDQ] traits
+//! in turn depends on the [SynchronousIO] and [`SynchronousDQ`] traits
 //! to define the input/output and feedback times of the circuit.
 //!
 //! The [Synchronous] trait defines methods for initializing the circuit state,
 //! simulating the circuit behavior, and generating HDL descriptions.
 //!
 //! In almost all cases, you will want to `derive` the [Synchronous]
-//! trait for your circuit struct using the [rhdl_derive::Synchronous] macro,
+//! trait for your circuit struct using the [`rhdl_derive::Synchronous`] macro,
 //! which will automatically implement the necessary methods based on the
 //! fields of your struct and the [kernel] function you provide.
 //!

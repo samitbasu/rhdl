@@ -12,7 +12,7 @@
 //! assert_eq!(c, b8(0b1101_0000));
 //! ```
 //!
-//! We can convert them to [DynBits] and XOR them too:
+//! We can convert them to [`DynBits`] and XOR them too:
 //! ```
 //! # use rhdl_bits::*;
 //! # use rhdl_bits::alias::*;

@@ -448,7 +448,7 @@ impl Diagnostic for RHDLClockDomainViolation {
             self.elements
                 .iter()
                 .map(|(name, span)| {
-                    miette::LabeledSpan::new_primary_with_span(Some(name.to_string()), *span)
+                    miette::LabeledSpan::new_primary_with_span(Some(name.clone()), *span)
                 })
                 .chain(std::iter::once(miette::LabeledSpan::new_with_span(
                     Some(self.cause.to_string()),
@@ -480,7 +480,7 @@ impl Diagnostic for RHDLPartialInitializationError {
     fn labels<'a>(&'a self) -> Option<Box<dyn Iterator<Item = miette::LabeledSpan> + 'a>> {
         Some(Box::new(
             std::iter::once(miette::LabeledSpan::new_primary_with_span(
-                Some(self.details.to_string()),
+                Some(self.details.clone()),
                 self.err_span,
             ))
             .chain(std::iter::once(miette::LabeledSpan::new_with_span(
@@ -514,15 +514,15 @@ impl Diagnostic for RHDLTypeCheckError {
         Some(Box::new(
             vec![
                 miette::LabeledSpan::new_primary_with_span(
-                    Some(self.lhs_type.to_string()),
+                    Some(self.lhs_type.clone()),
                     self.lhs_span,
                 ),
                 miette::LabeledSpan::new_primary_with_span(
-                    Some(self.rhs_type.to_string()),
+                    Some(self.rhs_type.clone()),
                     self.rhs_span,
                 ),
                 miette::LabeledSpan::new_with_span(
-                    Some(self.cause_description.to_string()),
+                    Some(self.cause_description.clone()),
                     self.cause_span,
                 ),
             ]

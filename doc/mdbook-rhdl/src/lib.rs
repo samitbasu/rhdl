@@ -41,7 +41,7 @@ impl Rhdl {
 }
 
 impl Preprocessor for Rhdl {
-    fn name(&self) -> &str {
+    fn name(&self) -> &'static str {
         "rhdl"
     }
 

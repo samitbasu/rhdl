@@ -1,4 +1,4 @@
-//! AXI4Lite Write Controller Interface
+//! `AXI4Lite` Write Controller Interface
 //!
 //!# Purpose
 //!
@@ -48,8 +48,8 @@ R<WrtRslt> |                |<--------+  | Response
 //!# Internal Details
 //!
 //! Internally, the [WriteController] consists of the following rough
-//! contents.  A [crate::stream::map::Map] core is used to convert between
-//! the AXI [ResponseKind] to a [WriteResponse].  A [crate::stream::tee::Tee] core
+//! contents.  A [`crate::stream::map::Map`] core is used to convert between
+//! the AXI [`ResponseKind`] to a [WriteResponse].  A [`crate::stream::tee::Tee`] core
 //! is used to feed the address and data channels from the single input stream.
 #![doc = badascii!(r"
                                       +-+Strm2AXI+---+ awaddr  7     
@@ -79,7 +79,7 @@ R<WrtRslt> |                |<--------+  | Response
                 +--------------+               +-------+            
 ")]
 //!
-//! The [Axi2Rhdl] and [Rhdl2Axi] cores buffer their
+//! The [`Axi2Rhdl`] and [`Rhdl2Axi`] cores buffer their
 //! inputs (outputs) so as to be spec compliant (i.e., no
 //! combinatorial logic on the bus is allowed in AXI).
 //!
@@ -143,10 +143,10 @@ use crate::{
 #[rhdl(dq_no_prefix)]
 /// AXI Write Controller
 ///
-/// This core sinks a RHDL stream of [WriteCommand]
+/// This core sinks a RHDL stream of [`WriteCommand`]
 /// structs, and converts them into AXI write transactions
 /// and then converts the resulting responses into a stream
-/// of [WriteResult].
+/// of [`WriteResult`].
 pub struct WriteController {
     tee: Tee<AxilAddr, StrobedData>,
     addr_buf: Rhdl2Axi<AxilAddr>,
@@ -179,7 +179,7 @@ pub fn map_result(_cr: ClockReset, resp: ResponseKind) -> WriteResult {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Input for the [WriteController] core
+/// Input for the [`WriteController`] core
 pub struct In {
     /// AXI signals from the bus
     pub axi: WriteMISO,
@@ -190,7 +190,7 @@ pub struct In {
 }
 
 #[derive(PartialEq, Debug, Digital, Clone, Copy)]
-/// Output from the [WriteController] core
+/// Output from the [`WriteController`] core
 pub struct Out {
     /// AXI signals to the bus
     pub axi: WriteMOSI,
