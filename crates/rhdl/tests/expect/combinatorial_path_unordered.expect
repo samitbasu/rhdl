@@ -1,0 +1,9 @@
+  × RHDL ICE
+  ╰─▶ RHDL Internal Compile Error
+    ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:53:10]
+ 52 │         let e = d + 7;
+ 53 │         (e & near, ())
+    ·          ────┬───
+    ·              ╰── DRC checks can only be run on ordered netlists
+ 54 │     }
+    ╰────

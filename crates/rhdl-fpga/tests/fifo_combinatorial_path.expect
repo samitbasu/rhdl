@@ -1,0 +1,70 @@
+  × RHDL Combinatorial Path
+     ╭─[<repo>/crates/rhdl-fpga/src/fifo/read_logic.rs:106:24]
+ 105 │         // Decide if we will advance the read pointer
+ 106 │         let will_advance = i.next && !empty;
+     ·                            ────────────────
+ 107 │         // If we will read, advance the read address - this is done
+ 108 │         // combinatorially to ensure that by the next clock edge, the
+ 109 │         // next value is already on the bus.
+ 110 │         let read_address = q.ram_read_address + if will_advance { 1 } else { 0 };
+     ·                            ─────────────────────────────────────────────────────
+ 111 │         let mut d = D::<N>::dont_care();
+ 112 │         d.ram_read_address = read_address;
+ 113 │         d.underflow = underflow;
+ 114 │         let mut o = Out::<N>::dont_care();
+ 115 │         o.empty = empty;
+ 116 │         o.almost_empty = almost_empty;
+ 117 │         o.ram_read_address = read_address;
+ 118 │         o.underflow = underflow;
+ 119 │         o.will_advance = will_advance;
+ 120 │         // Handle the reset logic
+ 121 │ ╭─▶     if cr.reset.any() {
+ 122 │ │           d.ram_read_address = bits(0);
+ 123 │ │           d.underflow = false;
+ 124 │ │           o.empty = true;
+ 125 │ │           o.almost_empty = true;
+ 126 │ │           o.ram_read_address = bits(0);
+ 127 │ │           o.underflow = false;
+ 128 │ │           o.will_advance = false;
+ 129 │ ╰─▶     }
+ 130 │         (o, d)
+     ╰────
+     ╭─[<repo>/crates/rhdl-fpga/src/fifo/write_logic.rs:106:16]
+ 105 │         // Compute the full flag
+ 106 │         let full = (q.write_address + 1) == i.read_address;
+     ·                    ───────────────────────────────────────
+ 107 │         // Compute the almost full flag
+ 108 │         let almost_full = full || (q.write_address + 2) == i.read_address;
+ 109 │         // Check for an overflow condition
+ 110 │         // We will overflow if we try to write when the FIFO is full
+ 111 │         // and the condition is latching.
+ 112 │         let overflow = q.overflow || (i.write_enable && full);
+ 113 │         // Decide if we will write
+ 114 │         let will_write = !full && i.write_enable;
+ 115 │         // If we will write, advance the write address
+ 116 │         let write_address = q.write_address + if will_write { 1 } else { 0 };
+ 117 │         let mut d = D::<N>::dont_care();
+ 118 │         d.write_address_delayed = q.write_address;
+ 119 │         d.write_address = write_address;
+ 120 │         d.overflow = overflow;
+ 121 │         let mut o = Out::<N>::dont_care();
+ 122 │         o.full = full;
+ 123 │         o.almost_full = almost_full;
+ 124 │         // We output the current write address delayed by one clock, not the future one
+ 125 │         o.write_address = q.write_address_delayed;
+ 126 │         o.ram_write_address = q.write_address;
+ 127 │         o.overflow = overflow;
+ 128 │         // Handle the reset logic
+ 129 │ ╭─▶     if cr.reset.any() {
+ 130 │ │           d.write_address = bits(0);
+ 131 │ │           d.overflow = false;
+ 132 │ │           o.full = false;
+ 133 │ │           // Note that this assumes the FIFO is at least 2 elements deep
+ 134 │ │           o.almost_full = false;
+ 135 │ │           o.write_address = bits(0);
+ 136 │ │           o.ram_write_address = bits(0);
+ 137 │ │           o.overflow = false;
+ 138 │ ╰─▶     }
+ 139 │         (o, d)
+     ╰────
+  help: This is a combinatorial pathway between an input and an output
