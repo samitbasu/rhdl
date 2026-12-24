@@ -6,9 +6,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
-    Descriptor,
-    RHDLError::{self, RHDLInternalCompilerError},
-    SyncKind,
+    Descriptor, RHDLError, SyncKind,
     common::symtab::RegisterId,
     compiler::mir::error::{ICE, RHDLCompileError},
     error::rhdl_error,
@@ -67,7 +65,7 @@ fn first_unordered_op(object: &Object) -> Option<&LocatedOpCode> {
         .collect::<HashSet<_>>();
     // Scan the ops.  Any op that blocks the reachability,
     // should have it's outputs added to the inputs set.
-    for lop in object.ops.iter().filter(|lop| blocks_reachability(*lop)) {
+    for lop in object.ops.iter().filter(|lop| blocks_reachability(lop)) {
         visit_wires(&lop.op, |sense, wire| {
             if sense.is_write()
                 && let Some(reg) = wire.reg()

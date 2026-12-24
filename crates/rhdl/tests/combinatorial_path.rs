@@ -176,4 +176,47 @@ mod tests {
     fn a_path_from_reset_is_not_reported() {
         drc::no_combinatorial_paths(&reset_only::U).unwrap();
     }
+
+    #[test]
+    fn an_out_of_order_netlist_is_refused() {
+        /// The circuit above, with the ops of its netlist reversed.
+        #[derive(Clone, Debug, Default)]
+        struct Reversed(long_and_short::U);
+
+        impl SynchronousIO for Reversed {
+            type I = b4;
+            type O = b4;
+            type Kernel = long_and_short::kernel;
+        }
+
+        impl SynchronousDQ for Reversed {
+            type D = ();
+            type Q = ();
+        }
+
+        impl Synchronous for Reversed {
+            type S = <long_and_short::U as Synchronous>::S;
+
+            fn init(&self) -> Self::S {
+                self.0.init()
+            }
+
+            fn sim(&self, cr: ClockReset, i: b4, state: &mut Self::S) -> b4 {
+                self.0.sim(cr, i, state)
+            }
+
+            fn descriptor(
+                &self,
+                name: ScopedName,
+            ) -> Result<Descriptor<rhdl::core::SyncKind>, RHDLError> {
+                let mut descriptor = self.0.descriptor(name)?;
+                descriptor.netlist.as_mut().unwrap().ops.reverse();
+                Ok(descriptor)
+            }
+        }
+
+        let err = drc::no_combinatorial_paths(&Reversed::default()).unwrap_err();
+        let report = diagnostic_report(err.as_ref());
+        expect_test::expect_file!["expect/combinatorial_path_unordered.expect"].assert_eq(&report);
+    }
 }
