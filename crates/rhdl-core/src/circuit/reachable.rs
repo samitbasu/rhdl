@@ -117,7 +117,10 @@ impl<'a> ReachabilityAnalysis<'a> {
         me.forward_pass();
         Ok(me)
     }
-    pub(crate) fn path_to_input(
+    /// Compute the shortest path from the input
+    /// to the given register, if one exists.  If the
+    /// given register is an input the path is empty (not None).
+    pub(crate) fn path_from_input(
         &self,
         reg: RegisterId<WireKind>,
     ) -> Option<Vec<&'a LocatedOpCode>> {

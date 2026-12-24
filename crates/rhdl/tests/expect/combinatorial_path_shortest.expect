@@ -1,0 +1,15 @@
+  × RHDL Combinatorial Path
+    ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:47:20]
+ 46 │     pub fn kernel(_cr: ClockReset, i: b4, _q: ()) -> (b4, ()) {
+ 47 │         let near = i + 5;
+    ·                    ─────
+ 48 │         let a = i + 1;
+ 49 │         let b = a ^ near;
+ 50 │         let c = b + 3;
+ 51 │         let d = c ^ a;
+ 52 │         let e = d + 7;
+ 53 │         (e & near, ())
+    ·          ────────
+ 54 │     }
+    ╰────
+  help: This is a combinatorial pathway between an input and an output
