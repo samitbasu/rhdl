@@ -6,8 +6,12 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
-    Descriptor, RHDLError, SyncKind,
+    Descriptor,
+    RHDLError::{self, RHDLInternalCompilerError},
+    SyncKind,
     common::symtab::RegisterId,
+    compiler::mir::error::{ICE, RHDLCompileError},
+    error::rhdl_error,
     ntl::{
         Object,
         object::LocatedOpCode,
@@ -50,6 +54,53 @@ pub(crate) struct ReachabilityAnalysis<'a> {
     object: &'a Object,
     inputs: HashSet<RegisterId<WireKind>>,
     steps: HashMap<RegisterId<WireKind>, Step<'a>>,
+}
+
+// TODO - this check should be removed when Object is gauranteed to be ordered.
+fn first_unordered_op(object: &Object) -> Option<&LocatedOpCode> {
+    // All of the inputs are assumed to be written
+    let mut written_set = object
+        .inputs
+        .iter()
+        .flatten()
+        .copied()
+        .collect::<HashSet<_>>();
+    // Scan the ops.  Any op that blocks the reachability,
+    // should have it's outputs added to the inputs set.
+    for lop in object.ops.iter().filter(|lop| blocks_reachability(*lop)) {
+        visit_wires(&lop.op, |sense, wire| {
+            if sense.is_write()
+                && let Some(reg) = wire.reg()
+            {
+                written_set.insert(reg);
+            }
+        })
+    }
+    // Now scan every op in sequence.  Every op should have all of it's reads
+    // in the written set.  The writes of that op should then be added to the
+    // written set.
+    for lop in &object.ops {
+        let mut reads_ok = true;
+        visit_wires(&lop.op, |sense, wire| {
+            if sense.is_read()
+                && let Some(reg) = wire.reg()
+                && !written_set.contains(&reg)
+            {
+                reads_ok = false;
+            }
+        });
+        if !reads_ok {
+            return Some(lop);
+        }
+        visit_wires(&lop.op, |sense, wire| {
+            if sense.is_write()
+                && let Some(reg) = wire.reg()
+            {
+                written_set.insert(reg);
+            }
+        });
+    }
+    None
 }
 
 impl<'a> ReachabilityAnalysis<'a> {
@@ -102,6 +153,14 @@ impl<'a> ReachabilityAnalysis<'a> {
     }
     pub(crate) fn new(descriptor: &'a Descriptor<SyncKind>) -> Result<Self, RHDLError> {
         let object = descriptor.netlist()?;
+        if let Some(lop) = first_unordered_op(object) {
+            let err_span = lop.loc.map_or(0..0, |loc| object.code.span(loc));
+            return Err(rhdl_error(RHDLCompileError {
+                cause: ICE::DRCChecksRequireOrderedNetlist,
+                src: object.code.source(),
+                err_span: err_span.into(),
+            }));
+        }
         let inputs = object
             .inputs
             .iter()
