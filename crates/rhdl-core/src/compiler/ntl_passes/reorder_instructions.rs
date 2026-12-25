@@ -11,7 +11,7 @@ use crate::{
         spec::{OpCode, Wire, WireKind},
         visit::visit_wires,
     },
-    types::path::{Path, bit_name, bit_range, leaf_paths},
+    types::path::bit_name,
 };
 
 use super::pass::Pass;
