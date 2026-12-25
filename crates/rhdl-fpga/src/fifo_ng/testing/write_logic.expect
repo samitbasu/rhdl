@@ -9,9 +9,11 @@ module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0]
    assign od = kernel_write_logic(clock_reset, i, q);
    function [19:0] kernel_write_logic(input reg [1:0] arg_0, input reg [12:0] arg_1, input reg [4:0] arg_2);
          reg [3:0] r0;
+         // q
          reg [4:0] r1;
          reg [3:0] r2;
          reg [3:0] r3;
+         // i
          reg [12:0] r4;
          reg [0:0] r5;
          reg [8:0] r6;
@@ -47,6 +49,7 @@ module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0]
          // d
          reg [4:0] r30;
          reg [19:0] r31;
+         // _cr
          reg [1:0] r32;
          localparam l0 = 4'b0001;
          localparam l1 = 1'b1;

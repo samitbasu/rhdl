@@ -12,6 +12,7 @@ module top(input wire [1:0] clock_reset, input wire [9:0] i, output wire [9:0] o
    assign od = kernel_fifo_kernel(clock_reset, i, q);
    function [50:0] kernel_fifo_kernel(input reg [1:0] arg_0, input reg [9:0] arg_1, input reg [40:0] arg_2);
          reg [12:0] r0;
+         // q
          reg [40:0] r1;
          reg [0:0] r2;
          // d
@@ -21,6 +22,7 @@ module top(input wire [1:0] clock_reset, input wire [9:0] i, output wire [9:0] o
          // d
          reg [40:0] r6;
          reg [8:0] r7;
+         // i
          reg [9:0] r8;
          // d
          reg [40:0] r9;
@@ -51,6 +53,7 @@ module top(input wire [1:0] clock_reset, input wire [9:0] i, output wire [9:0] o
          reg [9:0] r28;
          reg [9:0] r29;
          reg [50:0] r30;
+         // _cr
          reg [1:0] r31;
          localparam l0 = 41'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 10'b0000000000;
@@ -113,9 +116,11 @@ module top_write_logic(input wire [1:0] clock_reset, input wire [11:0] i, output
    assign od = kernel_write_logic(clock_reset, i, q);
    function [17:0] kernel_write_logic(input reg [1:0] arg_0, input reg [11:0] arg_1, input reg [3:0] arg_2);
          reg [2:0] r0;
+         // q
          reg [3:0] r1;
          reg [2:0] r2;
          reg [2:0] r3;
+         // i
          reg [11:0] r4;
          reg [0:0] r5;
          reg [8:0] r6;
@@ -151,6 +156,7 @@ module top_write_logic(input wire [1:0] clock_reset, input wire [11:0] i, output
          // d
          reg [3:0] r30;
          reg [17:0] r31;
+         // _cr
          reg [1:0] r32;
          localparam l0 = 3'b001;
          localparam l1 = 1'b1;
@@ -257,8 +263,10 @@ module top_read_logic(input wire [1:0] clock_reset, input wire [11:0] i, output 
    assign od = kernel_read_logic(clock_reset, i, q);
    function [25:0] kernel_read_logic(input reg [1:0] arg_0, input reg [11:0] arg_1, input reg [12:0] arg_2);
          reg [2:0] r0;
+         // i
          reg [11:0] r1;
          reg [2:0] r2;
+         // q
          reg [12:0] r3;
          reg [0:0] r4;
          reg [0:0] r5;
@@ -298,6 +306,7 @@ module top_read_logic(input wire [1:0] clock_reset, input wire [11:0] i, output 
          reg [12:0] r32;
          reg [12:0] r33;
          reg [25:0] r34;
+         // _cr
          reg [1:0] r35;
          localparam l0 = 1'b1;
          localparam l1 = 1'b0;
@@ -413,6 +422,7 @@ module top_ram(input wire [1:0] clock_reset, input wire [14:0] i, output wire [7
    assign od = kernel_ram_kernel(clock_reset, i, q);
    function [22:0] kernel_ram_kernel(input reg [1:0] arg_0, input reg [14:0] arg_1, input reg [7:0] arg_2);
          reg [2:0] r0;
+         // i
          reg [14:0] r1;
          // d
          reg [14:0] r2;
@@ -431,8 +441,10 @@ module top_ram(input wire [1:0] clock_reset, input wire [14:0] i, output wire [7
          reg [14:0] r11;
          // d
          reg [14:0] r12;
+         // q
          reg [7:0] r13;
          reg [22:0] r14;
+         // _cr
          reg [1:0] r15;
          localparam l0 = 15'b0XXXXXXXX000XXX;
          localparam l1 = 8'bXXXXXXXX;
@@ -499,11 +511,14 @@ module top_write_counter(input wire [1:0] clock_reset, input wire [0:0] i, outpu
    assign d = od[5:3];
    assign od = kernel_counter(clock_reset, i, q);
    function [5:0] kernel_counter(input reg [1:0] arg_0, input reg [0:0] arg_1, input reg [2:0] arg_2);
+         // q
          reg [2:0] r0;
          reg [2:0] r1;
          reg [2:0] r2;
+         // enable
          reg [0:0] r3;
          reg [0:0] r4;
+         // cr
          reg [1:0] r5;
          reg [0:0] r6;
          reg [2:0] r7;
@@ -553,11 +568,14 @@ module top_read_counter(input wire [1:0] clock_reset, input wire [0:0] i, output
    assign d = od[5:3];
    assign od = kernel_counter(clock_reset, i, q);
    function [5:0] kernel_counter(input reg [1:0] arg_0, input reg [0:0] arg_1, input reg [2:0] arg_2);
+         // q
          reg [2:0] r0;
          reg [2:0] r1;
          reg [2:0] r2;
+         // enable
          reg [0:0] r3;
          reg [0:0] r4;
+         // cr
          reg [1:0] r5;
          reg [0:0] r6;
          reg [2:0] r7;

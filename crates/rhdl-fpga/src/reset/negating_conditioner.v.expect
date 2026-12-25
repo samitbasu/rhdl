@@ -9,10 +9,12 @@ module top(input wire [1:0] i, output wire [0:0] o);
    assign od = kernel_negating_conditioner_kernel(i, q);
    function [3:0] kernel_negating_conditioner_kernel(input reg [1:0] arg_0, input reg [1:0] arg_1);
          reg [0:0] r0;
+         // i
          reg [1:0] r1;
          // d
          reg [2:0] r2;
          reg [0:0] r3;
+         // q
          reg [1:0] r4;
          // d
          reg [2:0] r5;

@@ -87,6 +87,7 @@ mod tests {
         expect_test::expect![[r"
             function [1:0] kernel_slice(input reg [5:0] arg_0);
                   reg [5:0] r0;
+                  // n
                   reg [5:0] r1;
                   reg [0:0] r2;
                   // o

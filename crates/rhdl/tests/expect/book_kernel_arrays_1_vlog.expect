@@ -1,5 +1,6 @@
 function [5:0] kernel_kernel(input reg [15:0] arg_0);
       reg [3:0] r0;
+      // x
       reg [15:0] r1;
       reg [5:0] r2;
       reg [5:0] r3;
