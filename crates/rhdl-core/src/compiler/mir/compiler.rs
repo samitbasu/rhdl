@@ -273,8 +273,8 @@ impl<'a> MirContext<'a> {
                     .raise_ice(ICE::UnsupportedArgumentPattern { arg: arg.clone() }, id)
                     .into());
             };
-            let slot = if let PatKind::Ident(id) = &ty.pat.kind {
-                self.reg_named(arg.id, id.name)
+            let slot = if let PatKind::Ident(ident) = &ty.pat.kind {
+                self.reg_named(arg.id, ident.name)
             } else {
                 self.reg(arg.id)
             };
