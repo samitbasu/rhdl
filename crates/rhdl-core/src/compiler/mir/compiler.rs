@@ -268,11 +268,15 @@ impl<'a> MirContext<'a> {
     }
     fn unpack_arguments(&mut self, args: &[Pat], id: NodeId) -> Result<()> {
         for arg in args {
-            let slot = self.reg(arg.id);
             let PatKind::Type(ty) = &arg.kind else {
                 return Err(self
                     .raise_ice(ICE::UnsupportedArgumentPattern { arg: arg.clone() }, id)
                     .into());
+            };
+            let slot = if let PatKind::Ident(id) = &ty.pat.kind {
+                self.reg_named(arg.id, id.name)
+            } else {
+                self.reg(arg.id)
             };
             self.bind_slot_to_type(slot, ty.kind);
             self.arguments.push(slot);
