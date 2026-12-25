@@ -175,13 +175,16 @@ mod tests {
                function [14:0] kernel_delay(input reg [1:0] arg_0, input reg [4:0] arg_1, input reg [9:0] arg_2);
                      // d
                      reg [9:0] r0;
+                     // i
                      reg [4:0] r1;
+                     // q
                      reg [9:0] r2;
                      reg [4:0] r3;
                      // d
                      reg [9:0] r4;
                      reg [4:0] r5;
                      reg [14:0] r6;
+                     // _cr
                      reg [1:0] r7;
                      localparam l0 = 10'bXXXXXXXXXX;
                      begin

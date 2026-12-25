@@ -2,7 +2,7 @@ Object kernel
   arguments [Some(or1)]
   return_register r12
   reg r0 : b4 //  b4
-  reg r1 : b16 //  [b4; 4]
+  reg r1 : b16 // x [b4; 4]
   reg r2 : b6 //  b6
   reg r3 : b6 //  b6
   reg r4 : b4 //  b4

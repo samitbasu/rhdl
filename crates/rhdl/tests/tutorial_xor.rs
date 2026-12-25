@@ -42,6 +42,7 @@ fn test_verilog_output() -> miette::Result<()> {
            assign o = od[0:0];
            assign od = kernel_xor_gate(i);
            function [0:0] kernel_xor_gate(input reg [1:0] arg_0);
+                 // i
                  reg [1:0] r0;
                  reg [0:0] r1;
                  reg [0:0] r2;

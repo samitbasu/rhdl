@@ -1157,8 +1157,10 @@ module uut(input wire [1:0] clock_reset, input wire [0:0] i, output wire [6:0] o
    assign d = od[11:7];
    assign od = kernel_filler_kernel(clock_reset, i, q);
    function [11:0] kernel_filler_kernel(input reg [1:0] arg_0, input reg [0:0] arg_1, input reg [61:0] arg_2);
+         // i
          reg [0:0] r0;
          reg [3:0] r1;
+         // q
          reg [61:0] r2;
          // d
          reg [4:0] r3;
@@ -1301,6 +1303,7 @@ module uut(input wire [1:0] clock_reset, input wire [0:0] i, output wire [6:0] o
          // d
          reg [4:0] r112;
          reg [0:0] r113;
+         // cr
          reg [1:0] r114;
          reg [0:0] r115;
          // o
@@ -1508,6 +1511,7 @@ module uut_rng(input wire [1:0] clock_reset, input wire [0:0] i, output wire [31
    assign od = kernel_lfsr_kernel(clock_reset, i, q);
    function [159:0] kernel_lfsr_kernel(input reg [1:0] arg_0, input reg [0:0] arg_1, input reg [127:0] arg_2);
          reg [31:0] r0;
+         // q
          reg [127:0] r1;
          // d
          reg [127:0] r2;
@@ -1544,8 +1548,10 @@ module uut_rng(input wire [1:0] clock_reset, input wire [0:0] i, output wire [31
          reg [127:0] r26;
          // d
          reg [127:0] r27;
+         // strobe
          reg [0:0] r28;
          reg [159:0] r29;
+         // _cr
          reg [1:0] r30;
          reg [20:0] r31;
          reg [50:0] r32;
