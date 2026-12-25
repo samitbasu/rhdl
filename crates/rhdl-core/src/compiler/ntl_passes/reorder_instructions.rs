@@ -11,7 +11,7 @@ use crate::{
         spec::{OpCode, Wire, WireKind},
         visit::visit_wires,
     },
-    types::path::{Path, bit_range, leaf_paths},
+    types::path::{Path, bit_name, bit_range, leaf_paths},
 };
 
 use super::pass::Pass;
@@ -182,24 +182,13 @@ impl Pass for ReorderInstructions {
             let mut diag = vec![];
             for reg in regs {
                 let details = &input.symtab[Wire::Register(reg)];
-                if let Some(source_details) = &details.source_details {
-                    let kind = details.kind;
-                    let paths = leaf_paths(&kind, Path::default());
-                    if let Some(path) = paths.iter().find(|p| {
-                        let Ok((bits1, _)) = bit_range(kind, p) else {
-                            return false;
-                        };
-                        bits1.contains(&details.bit)
-                    }) {
-                        let value_description = if !path.is_empty() {
-                            Some(format!("{path:?}"))
-                        } else {
-                            None
-                        };
-                        let span: miette::SourceSpan =
-                            input.code.span(source_details.location).into();
-                        diag.push((value_description, span));
-                    }
+                if let Some(source_details) = &details.source_details
+                    && let Some(bit) = bit_name(details.kind, details.bit)
+                {
+                    let name = source_details.name.as_deref().unwrap_or_default();
+                    let label = format!("{name}{bit}");
+                    let span = input.code.span(source_details.location).into();
+                    diag.push(((!label.is_empty()).then_some(label), span));
                 }
             }
             return Err(raise_cycle_error(&input, diag));

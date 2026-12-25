@@ -61,6 +61,7 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     for output in ntl.outputs.iter().copied().filter_map(Wire::reg) {
         if let Some(path) = reachability.path_from_input(output) {
             let elements = path
+                .ops
                 .iter()
                 .filter_map(|lop| lop.loc)
                 .map(|loc| SourceSpan::from(code.span(loc)))
