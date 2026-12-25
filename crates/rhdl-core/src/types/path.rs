@@ -627,6 +627,46 @@ pub fn bit_range(kind: Kind, path: &Path) -> Result<(Range<usize>, Kind)> {
     Ok((range, kind))
 }
 
+pub(crate) struct PathAndOptionalBit {
+    pub(crate) path: Path,
+    pub(crate) bit: Option<usize>,
+}
+
+impl std::fmt::Display for PathAndOptionalBit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:?}", self.path)?;
+        if let Some(bit) = self.bit {
+            write!(f, "[{bit}]")?;
+        }
+        Ok(())
+    }
+}
+
+/// Given a [Kind] and a bit position within the kind, compute a path to that bit
+/// and the (optional) bit position within the endpoint if it is a multi-bit type.
+/// If the return is `None`, then the bit position corresponds to no field, such as
+/// an enum padding bit.
+pub(crate) fn bit_name(kind: Kind, bit: usize) -> Option<PathAndOptionalBit> {
+    let paths = leaf_paths(&kind, Path::default());
+    if let Some(path) = paths.iter().find(|p| {
+        let Ok((bits, _)) = bit_range(kind, p) else {
+            return false;
+        };
+        bits.contains(&bit)
+    }) {
+        let Ok((bits, _)) = bit_range(kind, path) else {
+            return None;
+        };
+        let offset = (bits.len() > 1).then(|| bit - bits.start);
+        Some(PathAndOptionalBit {
+            path: path.clone(),
+            bit: offset,
+        })
+    } else {
+        None
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::{Kind, types::kind::DiscriminantLayout};
