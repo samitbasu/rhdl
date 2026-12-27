@@ -3,7 +3,9 @@
     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:22:38]
  21 │     #[kernel]
  22 │     pub fn inverter(_cr: ClockReset, i: bool, _q: ()) -> (bool, ()) {
-    ·                                      ────────
+    ·                                      ───┬───┬
+    ·                                         ╰── i
+    ·                                         ╰── i
  23 │         (!i, ())
     ·          ───
  24 │     }
@@ -12,20 +14,20 @@
  56 │      #[kernel]
  57 │      pub fn logic_loop(_cr: ClockReset, i: bool, q: Q) -> (bool, D) {
     ·                                                  ──┬─┬
-    ·                                                    │ ╰── .right
-    ·                                                    ╰── .left
+    ·                                                    │ ╰── q.right
+    ·                                                    ╰── q.left
  58 │          let mut d = D::default();
  59 │ ╭──▶     if i {
  60 │ ││           d.left = q.right;
     · ││           ┬        ───────
-    · ││           ╰── .left
+    · ││           ╰── d.left
  61 │ ││           d.right = q.left;
     · ││           ┬┬        ──────
-    · ││           │╰── .right
-    · ││           ╰── .left
+    · ││           │╰── d.right
+    · ││           ╰── d.left
  62 │ ├──▶     }
-    · ╰───── .left
-    · ╰───── .right
+    · ╰───── d.left
+    · ╰───── d.right
  63 │          (q.left, d)
     ·          ─────┬─────┬
     ·               │     ╰── .1.right
