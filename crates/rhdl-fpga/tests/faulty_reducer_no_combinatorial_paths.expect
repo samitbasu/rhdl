@@ -2,7 +2,7 @@
      ╭─[<repo>/crates/rhdl-fpga/tests/faulty_reducer.rs:85:19]
   84 │     let (in_valid, in_data) = unpack::<Bits<DW>>(i.data, bits(0));
   85 │     let stop_in = !i.ready;
-     ·                   ────────
+     ·                   ─────────
   86 │     match q.state {
   87 │         State::Empty => {
   88 │             if in_valid {
@@ -29,5 +29,18 @@
  109 │     let ready_out = q.state == State::Empty || (q.state == State::Load1 && !stop_in);
      ·                     ──────────────────────────────────────────────────────────────────
  110 │     let mux = q.state == State::Load1;
+ 111 │     let output_valid = q.state != State::Empty;
+ 112 │     let mut o = O::<DN>::dont_care();
+ 113 │     let mux_output = if !mux {
+ 114 │         lsbs::<DN, DW>(q.data_store)
+ 115 │     } else {
+ 116 │         msbs::<DN, DW>(q.data_store)
+ 117 │     };
+ 118 │     o.data = if output_valid { Some(mux_output) } else { None };
+ 119 │     o.ready = ready_out;
+     ·     ───────────────────
+ 120 │     (o, d)
+     ·     ──────
+ 121 │ }
      ╰────
   help: This is a combinatorial pathway between an input and an output
