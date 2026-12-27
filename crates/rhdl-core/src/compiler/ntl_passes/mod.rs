@@ -9,7 +9,6 @@ pub mod lower_case;
 pub mod lower_selects;
 pub mod pass;
 pub mod remove_extra_literals;
-pub mod remove_extra_registers;
 pub mod reorder_instructions;
 pub mod single_write;
 pub mod symbol_table_is_complete;

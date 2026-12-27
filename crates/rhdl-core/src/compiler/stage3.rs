@@ -10,7 +10,6 @@ use crate::{
             lower_bitwise_op_with_constant::LowerBitwiseOpWithConstant, lower_case::LowerCase,
             lower_selects::LowerSelects, pass::Pass,
             remove_extra_literals::RemoveExtraLiteralsPass,
-            remove_extra_registers::RemoveExtraRegistersPass,
             reorder_instructions::ReorderInstructions, single_write::SingleRegisterWrite,
             symbol_table_is_complete::SymbolTableIsComplete,
         },
@@ -32,7 +31,6 @@ pub fn optimize_ntl(mut input: Object) -> Result<Object, RHDLError> {
         input = wrap_pass::<ConstantRegisterElimination>(input)?;
         input = wrap_pass::<LowerCase>(input)?;
         input = wrap_pass::<LowerSelects>(input)?;
-        input = wrap_pass::<RemoveExtraRegistersPass>(input)?;
         input = wrap_pass::<ConstantPropagationPass>(input)?;
         input = wrap_pass::<LowerBitwiseOpWithConstant>(input)?;
         input = wrap_pass::<LowerAnyAll>(input)?;
