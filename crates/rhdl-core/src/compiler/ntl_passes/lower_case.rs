@@ -1,19 +1,24 @@
 use super::pass::Pass;
 
 use crate::RHDLError;
+use crate::compiler::ntl_passes::copy_groups::CopyGroups;
 use crate::ntl::object::*;
 use crate::ntl::spec::*;
 
 pub struct LowerCase;
 
-fn remove_case_with_equal_branches(op: &mut OpCode) {
+fn remove_case_with_equal_branches(copy_groups: &mut CopyGroups, op: &mut OpCode) {
     let OpCode::Case(case) = &op else {
         return;
     };
     let Some(first_guy) = case.entries.first() else {
         return;
     };
-    if !case.entries.iter().all(|entry| entry.1 == first_guy.1) {
+    if !case
+        .entries
+        .iter()
+        .all(|entry| copy_groups.are_copies(entry.1, first_guy.1))
+    {
         return;
     }
     // We have a case where all branches return the same value.
@@ -79,9 +84,10 @@ impl Pass for LowerCase {
     }
 
     fn run(mut input: Object) -> Result<Object, RHDLError> {
+        let mut copy_groups = CopyGroups::new(&input);
         input.ops.iter_mut().for_each(|lop| {
             lower_case(&mut lop.op);
-            remove_case_with_equal_branches(&mut lop.op);
+            remove_case_with_equal_branches(&mut copy_groups, &mut lop.op);
         });
         Ok(input)
     }
@@ -166,10 +172,21 @@ mod tests {
         object.ops.into_iter().map(|lop| lop.op).collect()
     }
 
-    /// The optimized object drives its only output directly from its first input.
+    /// The optimized object only copies its first input to its only output.
     fn assert_output_is_first_input(object: &Object) {
-        assert!(object.ops.is_empty(), "{object:?}");
-        assert_eq!(object.outputs, [Wire::Register(object.inputs[0][0])]);
+        let only_copies = object
+            .ops
+            .iter()
+            .all(|lop| matches!(lop.op, OpCode::Assign(_)));
+        assert!(only_copies, "{object:?}");
+        let input = Wire::Register(object.inputs[0][0]);
+        let [output] = object.outputs[..] else {
+            panic!("Expected one output: {object:?}")
+        };
+        assert!(
+            CopyGroups::new(object).are_copies(output, input),
+            "{object:?}"
+        );
     }
 
     #[test]
@@ -278,6 +295,23 @@ mod tests {
         assert_output_is_first_input(&optimize_ntl(object).unwrap());
     }
 
+    /// The pass must see through the copies itself, without another pass merging them.
+    #[test]
+    fn arms_that_are_copies_become_an_assign() {
+        let (mut object, [a, s0, s1]) = object_with_inputs();
+        let [copy, copy_of_copy, out] = std::array::from_fn(|_| reg(&mut object));
+        let copies = [assign(copy, a), assign(copy_of_copy, copy)];
+        for op in copies.clone() {
+            push(&mut object, op);
+        }
+        push(
+            &mut object,
+            case_op(out, &[s0, s1], &[copy_of_copy, a, copy]),
+        );
+        let [first, second] = copies;
+        assert_eq!(lower(object), [first, second, assign(out, copy_of_copy)]);
+    }
+
     #[test]
     fn arms_with_separate_literals_of_one_value_are_equal() {
         let (mut object, [s0, s1]) = object_with_inputs();
@@ -324,6 +358,20 @@ mod tests {
     #[test]
     fn a_real_loop_through_a_case_is_still_reported() {
         let object = nested_case_in_a_loop(|_a, b| b);
+        let Err(err) = optimize_ntl(object) else {
+            panic!("Expected a logic loop");
+        };
+        assert!(format!("{err:?}").contains("NetLoopError"), "{err:?}");
+    }
+
+    /// This used to panic, as the copies were deleted before the loop was reported.
+    #[test]
+    fn a_loop_of_copies_is_reported() {
+        let (mut object, []) = object_with_inputs();
+        let [a, b] = std::array::from_fn(|_| reg(&mut object));
+        push(&mut object, assign(a, b));
+        push(&mut object, assign(b, a));
+        object.outputs = vec![a];
         let Err(err) = optimize_ntl(object) else {
             panic!("Expected a logic loop");
         };
