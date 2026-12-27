@@ -1,4 +1,4 @@
-  × RHDL Combinatorial Path
+  × Combinatorial path from input.ready to output.ready
      ╭─[<repo>/crates/rhdl-fpga/tests/faulty_reducer.rs:85:19]
   84 │     let (in_valid, in_data) = unpack::<Bits<DW>>(i.data, bits(0));
   85 │     let stop_in = !i.ready;
@@ -43,4 +43,4 @@
      ·     ──────
  121 │ }
      ╰────
-  help: This is a combinatorial pathway between an input and an output
+  help: This is a combinatorial pathway between input.ready and output.ready. Consider adding a flip flop or redesigning to eliminate the path.

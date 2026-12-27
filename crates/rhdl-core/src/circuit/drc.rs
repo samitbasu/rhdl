@@ -9,19 +9,25 @@
 //!
 //! See the [book] for an example of how to use it.
 use crate::{
-    Synchronous,
+    RHDLError, Synchronous,
     ast::SourcePool,
     circuit::{reachable::ReachabilityAnalysis, scoped_name::ScopedName},
-    ntl::spec::Wire,
+    common::symtab::RegisterId,
+    ntl::{
+        Object,
+        spec::{Wire, WireKind},
+    },
 };
 use miette::{Diagnostic, SourceSpan};
 use thiserror::Error;
 
 /// Diagnostic for combinatorial paths in synchronous circuits.
 #[derive(Debug, Error)]
-#[error("RHDL Combinatorial Path")]
+#[error("Combinatorial path from {from} to {to}")]
 pub struct CombinatorialPath {
     src: SourcePool,
+    from: String,
+    to: String,
     elements: Vec<SourceSpan>,
 }
 
@@ -33,9 +39,10 @@ impl Diagnostic for CombinatorialPath {
         Some(&self.src)
     }
     fn help<'a>(&'a self) -> Option<Box<dyn std::fmt::Display + 'a>> {
-        Some(Box::new(
-            "This is a combinatorial pathway between an input and an output",
-        ))
+        Some(Box::new(format!(
+            "This is a combinatorial pathway between {} and {}. Consider adding a flip flop or redesigning to eliminate the path.",
+            self.from, self.to
+        )))
     }
     fn labels<'a>(
         &'a self,
@@ -44,6 +51,12 @@ impl Diagnostic for CombinatorialPath {
             miette::LabeledSpan::new_primary_with_span(None, *span)
         })))
     }
+}
+
+fn port_name(ntl: &Object, port: &str, reg: RegisterId<WireKind>) -> Result<String, RHDLError> {
+    let mut description = ntl.describe(Wire::Register(reg))?;
+    description.root.get_or_insert_with(|| port.into());
+    Ok(description.to_string())
 }
 
 /// Check that the given synchronous circuit has no combinatorial paths from inputs to outputs.
@@ -67,6 +80,8 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
                 .map(|loc| SourceSpan::from(code.span(loc)))
                 .collect();
             return Err(miette::Report::new(CombinatorialPath {
+                from: port_name(ntl, "input", path.input)?,
+                to: port_name(ntl, "output", output)?,
                 src: code.source(),
                 elements,
             }));

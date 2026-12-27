@@ -11,7 +11,6 @@ use crate::{
         spec::{OpCode, Wire, WireKind},
         visit::visit_wires,
     },
-    types::path::bit_name,
 };
 
 use super::pass::Pass;
@@ -181,12 +180,10 @@ impl Pass for ReorderInstructions {
             }
             let mut diag = vec![];
             for reg in regs {
-                let details = &input.symtab[Wire::Register(reg)];
-                if let Some(source_details) = &details.source_details
-                    && let Some(bit) = bit_name(details.kind, details.bit)
-                {
-                    let name = source_details.name.as_deref().unwrap_or_default();
-                    let label = format!("{name}{bit}");
+                let wire = Wire::Register(reg);
+                let description = input.describe(wire)?;
+                if let Some(source_details) = &input.symtab[wire].source_details {
+                    let label = description.to_string();
                     let span = input.code.span(source_details.location).into();
                     diag.push(((!label.is_empty()).then_some(label), span));
                 }

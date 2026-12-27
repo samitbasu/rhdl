@@ -65,6 +65,8 @@ pub enum PathError {
     DynamicIndicesNotResolved { path: Path },
     #[error("Unsupported path type {path:?} for trace {trace:?}")]
     UnsupportedPathTypeForTrace { path: Path, trace: TraceType },
+    #[error("Bit index {bit} out of bounds for {kind:?}")]
+    BitIndexOutOfBounds { bit: usize, kind: Kind },
 }
 
 type Result<T> = std::result::Result<T, RHDLError>;
@@ -627,12 +629,18 @@ pub fn bit_range(kind: Kind, path: &Path) -> Result<(Range<usize>, Kind)> {
     Ok((range, kind))
 }
 
-pub(crate) struct PathAndOptionalBit {
-    pub(crate) path: Path,
-    pub(crate) bit: Option<usize>,
+/// A human-readable representation of a bit within a [Kind], consisting of a
+/// [Path] to the bit and an optional bit position within the endpoint if it is
+/// a multi-bit type.  For a single bit type, the bit position is `None`.
+#[derive(Clone, Hash)]
+pub struct BitName {
+    /// The path to the bit within the [Kind].
+    pub path: Path,
+    /// The bit position within the endpoint if it is a multi-bit type.
+    pub bit: Option<usize>,
 }
 
-impl std::fmt::Display for PathAndOptionalBit {
+impl std::fmt::Display for BitName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}", self.path)?;
         if let Some(bit) = self.bit {
@@ -644,27 +652,15 @@ impl std::fmt::Display for PathAndOptionalBit {
 
 /// Given a [Kind] and a bit position within the kind, compute a path to that bit
 /// and the (optional) bit position within the endpoint if it is a multi-bit type.
-/// If the return is `None`, then the bit position corresponds to no field, such as
-/// an enum padding bit.
-pub(crate) fn bit_name(kind: Kind, bit: usize) -> Option<PathAndOptionalBit> {
-    let paths = leaf_paths(&kind, Path::default());
-    if let Some(path) = paths.iter().find(|p| {
-        let Ok((bits, _)) = bit_range(kind, p) else {
-            return false;
-        };
-        bits.contains(&bit)
-    }) {
-        let Ok((bits, _)) = bit_range(kind, path) else {
-            return None;
-        };
-        let offset = (bits.len() > 1).then(|| bit - bits.start);
-        Some(PathAndOptionalBit {
-            path: path.clone(),
-            bit: offset,
-        })
-    } else {
-        None
+pub fn bit_name(kind: Kind, bit: usize) -> Result<BitName> {
+    for path in leaf_paths(&kind, Path::default()) {
+        let (bits, _) = bit_range(kind, &path)?;
+        if bits.contains(&bit) {
+            let offset = (bits.len() > 1).then(|| bit - bits.start);
+            return Ok(BitName { path, bit: offset });
+        }
     }
+    Err(rhdl_error(PathError::BitIndexOutOfBounds { bit, kind }))
 }
 
 #[cfg(test)]
@@ -712,5 +708,55 @@ mod tests {
             }
         }
         assert!(bit_mask.iter().all(|b| *b));
+    }
+
+    /// The name of every bit of a [Kind], lowest bit first.
+    fn bit_names(kind: Kind) -> Vec<String> {
+        (0..kind.bits())
+            .map(|bit| super::bit_name(kind, bit).unwrap().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn bits_of_a_wide_field_are_numbered_from_zero() {
+        let kind = Kind::make_struct(
+            "s",
+            vec![
+                Kind::make_field("valid", Kind::make_bool()),
+                Kind::make_field("data", Kind::make_bits(2)),
+            ]
+            .into(),
+        );
+        assert_eq!(bit_names(kind), [".valid", ".data[0]", ".data[1]"]);
+    }
+
+    #[test]
+    fn bits_of_a_plain_value_have_no_field() {
+        assert_eq!(bit_names(Kind::make_bool()), [""]);
+        assert_eq!(bit_names(Kind::make_bits(2)), ["[0]", "[1]"]);
+    }
+
+    #[test]
+    fn a_bit_past_the_end_has_no_name() {
+        assert!(super::bit_name(Kind::make_bits(2), 2).is_err());
+    }
+
+    /// Variants share their payload bits.  A shared bit is named after the first
+    /// variant that uses it, so the name can be of a variant that isn't in use.
+    #[test]
+    fn a_shared_enum_bit_is_named_after_the_first_variant() {
+        let kind = Kind::make_enum(
+            "e",
+            vec![
+                Kind::make_variant("Small", Kind::make_bits(1), 0),
+                Kind::make_variant("Wide", Kind::make_bits(3), 1),
+            ],
+            DiscriminantLayout {
+                width: 1,
+                alignment: crate::DiscriminantAlignment::Lsb,
+                ty: crate::DiscriminantType::Unsigned,
+            },
+        );
+        assert_eq!(bit_names(kind), ["#", "#Small", "#Wide[1]", "#Wide[2]"]);
     }
 }

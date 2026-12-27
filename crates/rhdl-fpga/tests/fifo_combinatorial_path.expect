@@ -1,4 +1,4 @@
-  × RHDL Combinatorial Path
+  × Combinatorial path from input.next to output.full
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/read_logic.rs:106:24]
  105 │         // Decide if we will advance the read pointer
  106 │         let will_advance = i.next && !empty;
@@ -118,4 +118,4 @@
      ·         ──────
  140 │     }
      ╰────
-  help: This is a combinatorial pathway between an input and an output
+  help: This is a combinatorial pathway between input.next and output.full. Consider adding a flip flop or redesigning to eliminate the path.

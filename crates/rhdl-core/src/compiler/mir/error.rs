@@ -224,6 +224,8 @@ pub enum ICE {
     CannotCoerceEmptyToInteger,
     #[error("DRC checks can only be run on ordered netlists")]
     DRCChecksRequireOrderedNetlist,
+    #[error("Wire bit {bit} is out of bounds for kind {kind:?}")]
+    WireBitOutOfBounds { bit: usize, kind: Kind },
 }
 
 #[derive(Error, Debug, Diagnostic)]
