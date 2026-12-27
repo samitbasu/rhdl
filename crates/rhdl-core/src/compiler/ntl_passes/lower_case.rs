@@ -1,19 +1,24 @@
 use super::pass::Pass;
 
 use crate::RHDLError;
+use crate::compiler::ntl_passes::copy_groups::CopyGroups;
 use crate::ntl::object::*;
 use crate::ntl::spec::*;
 
 pub struct LowerCase;
 
-fn remove_case_with_equal_branches(op: &mut OpCode) {
+fn remove_case_with_equal_branches(copy_groups: &mut CopyGroups, op: &mut OpCode) {
     let OpCode::Case(case) = &op else {
         return;
     };
     let Some(first_guy) = case.entries.first() else {
         return;
     };
-    if !case.entries.iter().all(|entry| entry.1 == first_guy.1) {
+    if !case
+        .entries
+        .iter()
+        .all(|entry| copy_groups.are_copies(entry.1, first_guy.1))
+    {
         return;
     }
     // We have a case where all branches return the same value.
@@ -79,9 +84,10 @@ impl Pass for LowerCase {
     }
 
     fn run(mut input: Object) -> Result<Object, RHDLError> {
+        let mut copy_groups = CopyGroups::new(&input);
         input.ops.iter_mut().for_each(|lop| {
             lower_case(&mut lop.op);
-            remove_case_with_equal_branches(&mut lop.op);
+            remove_case_with_equal_branches(&mut copy_groups, &mut lop.op);
         });
         Ok(input)
     }
@@ -276,6 +282,23 @@ mod tests {
         push(&mut object, assign(copy, a));
         object.outputs = vec![out];
         assert_output_is_first_input(&optimize_ntl(object).unwrap());
+    }
+
+    /// The pass must see through the copies itself, without another pass merging them.
+    #[test]
+    fn arms_that_are_copies_become_an_assign() {
+        let (mut object, [a, s0, s1]) = object_with_inputs();
+        let [copy, copy_of_copy, out] = std::array::from_fn(|_| reg(&mut object));
+        let copies = [assign(copy, a), assign(copy_of_copy, copy)];
+        for op in copies.clone() {
+            push(&mut object, op);
+        }
+        push(
+            &mut object,
+            case_op(out, &[s0, s1], &[copy_of_copy, a, copy]),
+        );
+        let [first, second] = copies;
+        assert_eq!(lower(object), [first, second, assign(out, copy_of_copy)]);
     }
 
     #[test]
