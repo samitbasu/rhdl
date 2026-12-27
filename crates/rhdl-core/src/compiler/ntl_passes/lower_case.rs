@@ -172,10 +172,21 @@ mod tests {
         object.ops.into_iter().map(|lop| lop.op).collect()
     }
 
-    /// The optimized object drives its only output directly from its first input.
+    /// The optimized object only copies its first input to its only output.
     fn assert_output_is_first_input(object: &Object) {
-        assert!(object.ops.is_empty(), "{object:?}");
-        assert_eq!(object.outputs, [Wire::Register(object.inputs[0][0])]);
+        let only_copies = object
+            .ops
+            .iter()
+            .all(|lop| matches!(lop.op, OpCode::Assign(_)));
+        assert!(only_copies, "{object:?}");
+        let input = Wire::Register(object.inputs[0][0]);
+        let [output] = object.outputs[..] else {
+            panic!("Expected one output: {object:?}")
+        };
+        assert!(
+            CopyGroups::new(object).are_copies(output, input),
+            "{object:?}"
+        );
     }
 
     #[test]
@@ -347,6 +358,20 @@ mod tests {
     #[test]
     fn a_real_loop_through_a_case_is_still_reported() {
         let object = nested_case_in_a_loop(|_a, b| b);
+        let Err(err) = optimize_ntl(object) else {
+            panic!("Expected a logic loop");
+        };
+        assert!(format!("{err:?}").contains("NetLoopError"), "{err:?}");
+    }
+
+    /// This used to panic, as the copies were deleted before the loop was reported.
+    #[test]
+    fn a_loop_of_copies_is_reported() {
+        let (mut object, []) = object_with_inputs();
+        let [a, b] = std::array::from_fn(|_| reg(&mut object));
+        push(&mut object, assign(a, b));
+        push(&mut object, assign(b, a));
+        object.outputs = vec![a];
         let Err(err) = optimize_ntl(object) else {
             panic!("Expected a logic loop");
         };
