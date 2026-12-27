@@ -44,67 +44,60 @@
  131 │     }
      ╰────
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/synchronous.rs:131:5]
- 130 │          d.read_logic.write_address = q.write_logic.write_address;
- 131 │          d.read_logic.next = i.next;
-     ·          ─────────────┬────────────┬
-     ·                       │            ╰── 1
-     ·                       ╰── 2
- 132 │          // Connect the write logic inputs
- 133 │          d.write_logic.read_address = q.read_logic.ram_read_address;
-     ·          ─────────────────────────────┬────────────────────────────┬┬┬
-     ·                                       │                            ││╰── 19
-     ·                                       │                            │╰── 18
-     ·                                       │                            ╰── 20
-     ·                                       ╰── 3
- 134 │          // Connect the RAM inputs
- 135 │ ╭──▶     d.ram.write = if let Some(data) = i.data {
-     · ││                        ───────────┬───────────┬
-     · ││                                   │           ╰── 22
-     · ││                                   ╰── 5
- 136 │ ││           d.write_logic.write_enable = true;
-     · ││           ────────────────┬────────────────┬
-     · ││                           │                ╰── 4
-     · ││                           ╰── 21
- 137 │ ││           Some((q.write_logic.ram_write_address, data))
- 138 │ ││       } else {
- 139 │ ││           d.write_logic.write_enable = false;
- 140 │ ││           None
- 141 │ ├──▶     };
-     · ╰───── 6
-     · ╰───── 23
- 142 │          d.ram.read_addr = q.read_logic.ram_read_address;
-     ·          ───────────────────────┬───────────────────────┬
-     ·                                 │                       ╰── 24
-     ·                                 ╰── 7
- 143 │          // Populate the outputs
- 144 │          o.data = if q.read_logic.empty {
- 145 │              None
- 146 │          } else {
- 147 │              Some(q.ram)
- 148 │          };
- 149 │          o.full = q.write_logic.full;
-     ·          ─────────────┬─────────────┬┬
-     ·                       │             │╰── 36
-     ·                       │             ╰── 35
-     ·                       ╰── 37
- 150 │          o.almost_empty = q.read_logic.almost_empty;
-     ·          ─────────────────────┬────────────────────
-     ·                               ╰── 38
- 151 │          o.almost_full = q.write_logic.almost_full;
-     ·          ────────────────────┬────────────────────
-     ·                              ╰── 39
- 152 │          o.overflow = q.write_logic.overflow;
-     ·          ─────────────────┬─────────────────
-     ·                           ╰── 40
- 153 │          o.underflow = q.read_logic.underflow;
-     ·          ──────────────────┬─────────────────
-     ·                            ╰── 41
- 154 │          (o, d)
-     ·          ───┬──┬┬
-     ·             │  │╰── 42
-     ·             │  ╰── 8
-     ·             ╰── 25
- 155 │      }
+ 130 │         d.read_logic.write_address = q.write_logic.write_address;
+ 131 │         d.read_logic.next = i.next;
+     ·         ─────────────┬────────────┬
+     ·                      │            ╰── 1
+     ·                      ╰── 2
+ 132 │         // Connect the write logic inputs
+ 133 │         d.write_logic.read_address = q.read_logic.ram_read_address;
+     ·         ─────────────────────────────┬────────────────────────────┬┬
+     ·                                      │                            │╰── 19
+     ·                                      │                            ╰── 18
+     ·                                      ╰── 3, 20
+ 134 │         // Connect the RAM inputs
+ 135 │ ╭─▶     d.ram.write = if let Some(data) = i.data {
+     · │                        ───────────┬───────────
+     · │                                   ╰── 5, 22
+ 136 │ │           d.write_logic.write_enable = true;
+     · │           ────────────────┬────────────────
+     · │                           ╰── 4, 21
+ 137 │ │           Some((q.write_logic.ram_write_address, data))
+ 138 │ │       } else {
+ 139 │ │           d.write_logic.write_enable = false;
+ 140 │ │           None
+ 141 │ ├─▶     };
+     · ╰──── 6, 23
+ 142 │         d.ram.read_addr = q.read_logic.ram_read_address;
+     ·         ───────────────────────┬───────────────────────
+     ·                                ╰── 7, 24
+ 143 │         // Populate the outputs
+ 144 │         o.data = if q.read_logic.empty {
+ 145 │             None
+ 146 │         } else {
+ 147 │             Some(q.ram)
+ 148 │         };
+ 149 │         o.full = q.write_logic.full;
+     ·         ─────────────┬─────────────┬┬
+     ·                      │             │╰── 36
+     ·                      │             ╰── 35
+     ·                      ╰── 37
+ 150 │         o.almost_empty = q.read_logic.almost_empty;
+     ·         ─────────────────────┬────────────────────
+     ·                              ╰── 38
+ 151 │         o.almost_full = q.write_logic.almost_full;
+     ·         ────────────────────┬────────────────────
+     ·                             ╰── 39
+ 152 │         o.overflow = q.write_logic.overflow;
+     ·         ─────────────────┬─────────────────
+     ·                          ╰── 40
+ 153 │         o.underflow = q.read_logic.underflow;
+     ·         ──────────────────┬─────────────────
+     ·                           ╰── 41
+ 154 │         (o, d)
+     ·         ───┬──
+     ·            ╰── 8, 25, 42
+ 155 │     }
      ╰────
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/write_logic.rs:106:16]
  105 │         // Compute the full flag

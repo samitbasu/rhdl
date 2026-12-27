@@ -71,14 +71,19 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     let code = &ntl.code;
     for output in ntl.outputs.iter().copied().filter_map(Wire::reg) {
         if let Some(path) = reachability.path_from_input(output) {
-            let elements = path
-                .ops
-                .iter()
-                .filter_map(|lop| lop.loc)
-                .enumerate()
-                .map(|(step, loc)| {
-                    let span = SourceSpan::from(code.span(loc));
-                    LabeledSpan::new_primary_with_span(Some((step + 1).to_string()), span)
+            let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
+            for (ndx, loc) in path.ops.iter().filter_map(|lop| lop.loc).enumerate() {
+                let number = (ndx + 1).to_string();
+                let span = SourceSpan::from(code.span(loc));
+                match labels.iter_mut().find(|(other, _)| *other == span) {
+                    Some((_, numbers)) => numbers.push(number),
+                    None => labels.push((span, vec![number])),
+                }
+            }
+            let elements = labels
+                .into_iter()
+                .map(|(span, numbers)| {
+                    LabeledSpan::new_primary_with_span(Some(numbers.join(", ")), span)
                 })
                 .collect();
             return Err(miette::Report::new(CombinatorialPath {
