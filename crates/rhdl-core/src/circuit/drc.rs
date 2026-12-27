@@ -18,7 +18,7 @@ use crate::{
         spec::{Wire, WireKind},
     },
 };
-use miette::{Diagnostic, SourceSpan};
+use miette::{Diagnostic, LabeledSpan, SourceSpan};
 use thiserror::Error;
 
 /// Diagnostic for combinatorial paths in synchronous circuits.
@@ -28,7 +28,7 @@ pub struct CombinatorialPath {
     src: SourcePool,
     from: String,
     to: String,
-    elements: Vec<SourceSpan>,
+    elements: Vec<LabeledSpan>,
 }
 
 impl Diagnostic for CombinatorialPath {
@@ -47,9 +47,7 @@ impl Diagnostic for CombinatorialPath {
     fn labels<'a>(
         &'a self,
     ) -> Option<Box<dyn std::iter::Iterator<Item = miette::LabeledSpan> + 'a>> {
-        Some(Box::new(self.elements.iter().map(|span| {
-            miette::LabeledSpan::new_primary_with_span(None, *span)
-        })))
+        Some(Box::new(self.elements.iter().cloned()))
     }
 }
 
@@ -77,7 +75,11 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
                 .ops
                 .iter()
                 .filter_map(|lop| lop.loc)
-                .map(|loc| SourceSpan::from(code.span(loc)))
+                .enumerate()
+                .map(|(step, loc)| {
+                    let span = SourceSpan::from(code.span(loc));
+                    LabeledSpan::new_primary_with_span(Some((step + 1).to_string()), span)
+                })
                 .collect();
             return Err(miette::Report::new(CombinatorialPath {
                 from: port_name(ntl, "input", path.input)?,

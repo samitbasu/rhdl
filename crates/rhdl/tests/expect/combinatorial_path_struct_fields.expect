@@ -1,0 +1,18 @@
+  × Combinatorial path from input.data[0] to output.result[0]
+    ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:89:23]
+ 88 │         pub fn kernel(_cr: ClockReset, i: In, _q: ()) -> (Out, ()) {
+ 89 │             let flipped = !i.data;
+    ·                           ───┬───┬
+    ·                              │   ╰── 1
+    ·                              ╰── 2
+ 90 │             let result = flipped ^ 5;
+    ·                          ─────┬─────
+    ·                               ╰── 3
+ 91 │ ╭─▶         let o = Out {
+ 92 │ │               valid: false,
+ 93 │ │               result,
+ 94 │ ├─▶         };
+    · ╰──── 4
+ 95 │             (o, ())
+    ╰────
+  help: This is a combinatorial pathway between input.data[0] and output.result[0]. Consider adding a flip flop or redesigning to eliminate the path.

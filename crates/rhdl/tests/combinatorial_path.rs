@@ -54,6 +54,48 @@ mod long_and_short {
     }
 }
 
+/// `i.data` reaches `result` in two steps.  Neither `valid` is on the path.
+mod struct_fields {
+    use rhdl::prelude::*;
+
+    #[derive(PartialEq, Clone, Copy, Digital)]
+    pub struct In {
+        valid: bool,
+        data: b4,
+    }
+
+    #[derive(PartialEq, Clone, Copy, Digital)]
+    pub struct Out {
+        valid: bool,
+        result: b4,
+    }
+
+    #[derive(Clone, Debug, Synchronous, Default)]
+    pub struct U;
+
+    impl SynchronousIO for U {
+        type I = In;
+        type O = Out;
+        type Kernel = kernel;
+    }
+
+    impl SynchronousDQ for U {
+        type D = ();
+        type Q = ();
+    }
+
+    #[kernel]
+    pub fn kernel(_cr: ClockReset, i: In, _q: ()) -> (Out, ()) {
+        let flipped = !i.data;
+        let result = flipped ^ 5;
+        let o = Out {
+            valid: false,
+            result,
+        };
+        (o, ())
+    }
+}
+
 /// Every bit of an add feeds every bit of the next, so the chain from `i` to the
 /// second output holds 8^12 routes, none of which leads to the first output.
 mod long_dead_end {
@@ -159,6 +201,14 @@ mod tests {
         let err = drc::no_combinatorial_paths(&long_and_short::U).unwrap_err();
         let report = diagnostic_report(err.as_ref());
         expect_test::expect_file!["expect/combinatorial_path_shortest.expect"].assert_eq(&report);
+    }
+
+    #[test]
+    fn a_path_through_struct_fields_names_both_ends() {
+        let err = drc::no_combinatorial_paths(&struct_fields::U).unwrap_err();
+        let report = diagnostic_report(err.as_ref());
+        expect_test::expect_file!["expect/combinatorial_path_struct_fields.expect"]
+            .assert_eq(&report);
     }
 
     /// Trying each route in turn would not finish.
