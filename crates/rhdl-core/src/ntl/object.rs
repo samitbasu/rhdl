@@ -2,7 +2,7 @@ use crate::{
     BitX, HDLDescriptor, Kind, RHDLError,
     ast::{SourceLocation, spanned_source::SpannedSourceSet},
     common::symtab::{RegisterId, SymbolTable},
-    compiler::mir::error::{ICE, RHDLCompileError},
+    compiler::mir::error::RHDLCompileError,
     error::rhdl_error,
     ntl::{
         hdl::build_hdl,
@@ -98,12 +98,9 @@ impl Object {
     pub fn describe(&self, wire: Wire) -> Result<BitDescription, RHDLError> {
         let details = &self.symtab[wire];
         let root = details.source_details.as_ref().and_then(|d| d.name.clone());
-        let bit = bit_name(details.kind, details.bit).map_err(|_| {
+        let bit = bit_name(details.kind, details.bit).map_err(|inner| {
             rhdl_error(RHDLCompileError {
-                cause: ICE::WireBitOutOfBounds {
-                    bit: details.bit,
-                    kind: details.kind,
-                },
+                cause: Box::new(inner).into(),
                 src: self.code.source(),
                 err_span: details
                     .source_details
@@ -127,6 +124,8 @@ pub struct LocatedOpCode {
 
 #[cfg(test)]
 mod tests {
+    use crate::{compiler::mir::error::ICE, types::path::PathError};
+
     use super::*;
 
     fn describe(kind: Kind, bit: usize) -> Result<BitDescription, RHDLError> {
@@ -154,6 +153,16 @@ mod tests {
         let Err(RHDLError::RHDLInternalCompilerError(err)) = describe(Kind::make_bits(2), 2) else {
             panic!("Expected an ICE");
         };
-        assert!(matches!(err.cause, ICE::WireBitOutOfBounds { bit: 2, .. }));
+        let ICE::RHDLError(inner) = err.cause else {
+            panic!("Expected an ICE that wraps an error");
+        };
+        let RHDLError::RHDLErrorPath(inner) = inner.as_ref() else {
+            panic!("Expected a PathError");
+        };
+        let PathError::BitIndexOutOfBounds { bit, kind } = inner.as_ref() else {
+            panic!("Expected a PathError::BitIndexOUtOfBounds");
+        };
+        assert_eq!(kind, &Kind::make_bits(2));
+        assert_eq!(bit, &2);
     }
 }
