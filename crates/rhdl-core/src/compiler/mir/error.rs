@@ -224,7 +224,7 @@ pub enum ICE {
     CannotCoerceEmptyToInteger,
     #[error("DRC checks can only be run on ordered netlists")]
     DRCChecksRequireOrderedNetlist,
-    #[error("Compiler encountered an unexpected error: {0}")]
+    #[error("Compiler encountered an unexpected error: {0:?}")]
     RHDLError(#[from] Box<RHDLError>),
 }
 

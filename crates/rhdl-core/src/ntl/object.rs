@@ -160,7 +160,7 @@ mod tests {
             panic!("Expected a PathError");
         };
         let PathError::BitIndexOutOfBounds { bit, kind } = inner.as_ref() else {
-            panic!("Expected a PathError::BitIndexOUtOfBounds");
+            panic!("Expected a PathError::BitIndexOutOfBounds");
         };
         assert_eq!(kind, &Kind::make_bits(2));
         assert_eq!(bit, &2);
