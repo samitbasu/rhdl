@@ -3,23 +3,25 @@
      ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:130:42]
  129 │             #[kernel]
  130 │             pub fn wire(_cr: ClockReset, i: bool, _q: ()) -> (bool, ()) {
-     ·                                          ────────
+     ·                                          ───┬───┬
+     ·                                             ╰── i
+     ·                                             ╰── i
  131 │                 (i, ())
      ╰────
      ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:165:50]
  164 │         #[kernel]
  165 │         pub fn kernel(_cr: ClockReset, _i: bool, q: Q) -> (bool, D) {
      ·                                                  ──┬─┬
-     ·                                                    │ ╰── .right
-     ·                                                    ╰── .left
+     ·                                                    │ ╰── q.right
+     ·                                                    ╰── q.left
  166 │             let mut d = D::dont_care();
  167 │             d.left = q.right;
      ·             ┬        ───────
-     ·             ╰── .left
+     ·             ╰── d.left
  168 │             d.right = q.left;
      ·             ┬┬        ──────
-     ·             │╰── .right
-     ·             ╰── .left
+     ·             │╰── d.right
+     ·             ╰── d.left
  169 │             (q.left, d)
      ·             ─────┬─────┬
      ·                  │     ╰── .1.right

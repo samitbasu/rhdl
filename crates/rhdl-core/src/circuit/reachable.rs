@@ -18,6 +18,15 @@ use crate::{
     },
 };
 
+/// A path from the input to a register in the NTL graph.
+/// Includes the input register that initiates the path.
+pub(crate) struct PathFromInput<'a> {
+    /// The input register that initiates the path
+    pub(crate) input: RegisterId<WireKind>,
+    /// The sequence of opcodes from the input to the register
+    pub(crate) ops: Vec<&'a LocatedOpCode>,
+}
+
 /// A step in the path from an input to a register in the
 /// NTL graph.  It indicates which opcode is writing to the
 /// register, and which of the arguments of that opcode
@@ -177,10 +186,7 @@ impl<'a> ReachabilityAnalysis<'a> {
     /// Compute the shortest path from the input
     /// to the given register, if one exists.  If the
     /// given register is an input the path is empty (not None).
-    pub(crate) fn path_from_input(
-        &self,
-        reg: RegisterId<WireKind>,
-    ) -> Option<Vec<&'a LocatedOpCode>> {
+    pub(crate) fn path_from_input(&self, reg: RegisterId<WireKind>) -> Option<PathFromInput<'a>> {
         let mut path = Vec::new();
         // Start with the current register pointing to the requested target
         let mut current = reg;
@@ -194,6 +200,9 @@ impl<'a> ReachabilityAnalysis<'a> {
             current = step.from;
         }
         path.reverse();
-        Some(path)
+        Some(PathFromInput {
+            input: current,
+            ops: path,
+        })
     }
 }

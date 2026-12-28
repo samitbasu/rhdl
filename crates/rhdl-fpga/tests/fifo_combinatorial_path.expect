@@ -1,13 +1,17 @@
-  × RHDL Combinatorial Path
+  × Combinatorial path from input.next to output.full
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/read_logic.rs:106:24]
  105 │         // Decide if we will advance the read pointer
  106 │         let will_advance = i.next && !empty;
-     ·                            ────────────────
+     ·                            ───┬───────┬────
+     ·                               │       ╰── 10
+     ·                               ╰── 9
  107 │         // If we will read, advance the read address - this is done
  108 │         // combinatorially to ensure that by the next clock edge, the
  109 │         // next value is already on the bus.
  110 │         let read_address = q.ram_read_address + if will_advance { 1 } else { 0 };
-     ·                            ──────────────────────────────────────────────────────
+     ·                            ──────────────────────────┬──────────────────────────┬
+     ·                                                      │                          ╰── 11
+     ·                                                      ╰── 12
  111 │         let mut d = D::<N>::dont_care();
  112 │         d.ram_read_address = read_address;
  113 │         d.underflow = underflow;
@@ -15,11 +19,14 @@
  115 │         o.empty = empty;
  116 │         o.almost_empty = almost_empty;
  117 │         o.ram_read_address = read_address;
-     ·         ─────────────────────────────────
+     ·         ────────────────┬────────────────
+     ·                         ╰── 13
  118 │         o.underflow = underflow;
-     ·         ───────────────────────
+     ·         ───────────┬───────────
+     ·                    ╰── 14
  119 │         o.will_advance = will_advance;
-     ·         ─────────────────────────────
+     ·         ──────────────┬──────────────
+     ·                       ╰── 15
  120 │         // Handle the reset logic
  121 │ ╭─▶     if cr.reset.any() {
  122 │ │           d.ram_read_address = bits(0);
@@ -29,54 +36,75 @@
  126 │ │           o.ram_read_address = bits(0);
  127 │ │           o.underflow = false;
  128 │ │           o.will_advance = false;
- 129 │ ╰─▶     }
+ 129 │ ├─▶     }
+     · ╰──── 16
  130 │         (o, d)
-     ·         ──────
+     ·         ───┬──
+     ·            ╰── 17
  131 │     }
      ╰────
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/synchronous.rs:131:5]
- 130 │          d.read_logic.write_address = q.write_logic.write_address;
- 131 │          d.read_logic.next = i.next;
-     ·          ───────────────────────────
- 132 │          // Connect the write logic inputs
- 133 │          d.write_logic.read_address = q.read_logic.ram_read_address;
-     ·          ─────────────────────────────────────────────────────────────
- 134 │          // Connect the RAM inputs
- 135 │ ╭──▶     d.ram.write = if let Some(data) = i.data {
-     · ││                        ────────────────────────
- 136 │ ││           d.write_logic.write_enable = true;
-     · ││           ──────────────────────────────────
- 137 │ ││           Some((q.write_logic.ram_write_address, data))
- 138 │ ││       } else {
- 139 │ ││           d.write_logic.write_enable = false;
- 140 │ ││           None
- 141 │ ╰──▶     };
- 142 │          d.ram.read_addr = q.read_logic.ram_read_address;
-     ·          ────────────────────────────────────────────────
- 143 │          // Populate the outputs
- 144 │          o.data = if q.read_logic.empty {
- 145 │              None
- 146 │          } else {
- 147 │              Some(q.ram)
- 148 │          };
- 149 │          o.full = q.write_logic.full;
-     ·          ─────────────────────────────
- 150 │          o.almost_empty = q.read_logic.almost_empty;
-     ·          ──────────────────────────────────────────
- 151 │          o.almost_full = q.write_logic.almost_full;
-     ·          ─────────────────────────────────────────
- 152 │          o.overflow = q.write_logic.overflow;
-     ·          ───────────────────────────────────
- 153 │          o.underflow = q.read_logic.underflow;
-     ·          ────────────────────────────────────
- 154 │          (o, d)
-     ·          ────────
- 155 │      }
+ 130 │         d.read_logic.write_address = q.write_logic.write_address;
+ 131 │         d.read_logic.next = i.next;
+     ·         ─────────────┬────────────┬
+     ·                      │            ╰── 1
+     ·                      ╰── 2
+ 132 │         // Connect the write logic inputs
+ 133 │         d.write_logic.read_address = q.read_logic.ram_read_address;
+     ·         ─────────────────────────────┬────────────────────────────┬┬
+     ·                                      │                            │╰── 19
+     ·                                      │                            ╰── 18
+     ·                                      ╰── 3, 20
+ 134 │         // Connect the RAM inputs
+ 135 │ ╭─▶     d.ram.write = if let Some(data) = i.data {
+     · │                        ───────────┬───────────
+     · │                                   ╰── 5, 22
+ 136 │ │           d.write_logic.write_enable = true;
+     · │           ────────────────┬────────────────
+     · │                           ╰── 4, 21
+ 137 │ │           Some((q.write_logic.ram_write_address, data))
+ 138 │ │       } else {
+ 139 │ │           d.write_logic.write_enable = false;
+ 140 │ │           None
+ 141 │ ├─▶     };
+     · ╰──── 6, 23
+ 142 │         d.ram.read_addr = q.read_logic.ram_read_address;
+     ·         ───────────────────────┬───────────────────────
+     ·                                ╰── 7, 24
+ 143 │         // Populate the outputs
+ 144 │         o.data = if q.read_logic.empty {
+ 145 │             None
+ 146 │         } else {
+ 147 │             Some(q.ram)
+ 148 │         };
+ 149 │         o.full = q.write_logic.full;
+     ·         ─────────────┬─────────────┬┬
+     ·                      │             │╰── 36
+     ·                      │             ╰── 35
+     ·                      ╰── 37
+ 150 │         o.almost_empty = q.read_logic.almost_empty;
+     ·         ─────────────────────┬────────────────────
+     ·                              ╰── 38
+ 151 │         o.almost_full = q.write_logic.almost_full;
+     ·         ────────────────────┬────────────────────
+     ·                             ╰── 39
+ 152 │         o.overflow = q.write_logic.overflow;
+     ·         ─────────────────┬─────────────────
+     ·                          ╰── 40
+ 153 │         o.underflow = q.read_logic.underflow;
+     ·         ──────────────────┬─────────────────
+     ·                           ╰── 41
+ 154 │         (o, d)
+     ·         ───┬──
+     ·            ╰── 8, 25, 42
+ 155 │     }
      ╰────
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/write_logic.rs:106:16]
  105 │         // Compute the full flag
  106 │         let full = (q.write_address + 1) == i.read_address;
-     ·                    ────────────────────────────────────────
+     ·                    ───────────────────┬───────────────────┬
+     ·                                       │                   ╰── 26
+     ·                                       ╰── 27
  107 │         // Compute the almost full flag
  108 │         let almost_full = full || (q.write_address + 2) == i.read_address;
  109 │         // Check for an overflow condition
@@ -93,16 +121,21 @@
  120 │         d.overflow = overflow;
  121 │         let mut o = Out::<N>::dont_care();
  122 │         o.full = full;
-     ·         ─────────────
+     ·         ──────┬──────
+     ·               ╰── 28
  123 │         o.almost_full = almost_full;
-     ·         ───────────────────────────
+     ·         ─────────────┬─────────────
+     ·                      ╰── 29
  124 │         // We output the current write address delayed by one clock, not the future one
  125 │         o.write_address = q.write_address_delayed;
-     ·         ─────────────────────────────────────────
+     ·         ────────────────────┬────────────────────
+     ·                             ╰── 30
  126 │         o.ram_write_address = q.write_address;
-     ·         ─────────────────────────────────────
+     ·         ──────────────────┬──────────────────
+     ·                           ╰── 31
  127 │         o.overflow = overflow;
-     ·         ─────────────────────
+     ·         ──────────┬──────────
+     ·                   ╰── 32
  128 │         // Handle the reset logic
  129 │ ╭─▶     if cr.reset.any() {
  130 │ │           d.write_address = bits(0);
@@ -113,9 +146,11 @@
  135 │ │           o.write_address = bits(0);
  136 │ │           o.ram_write_address = bits(0);
  137 │ │           o.overflow = false;
- 138 │ ╰─▶     }
+ 138 │ ├─▶     }
+     · ╰──── 33
  139 │         (o, d)
-     ·         ──────
+     ·         ───┬──
+     ·            ╰── 34
  140 │     }
      ╰────
-  help: This is a combinatorial pathway between an input and an output
+  help: This is a combinatorial pathway between input.next and output.full. Consider adding a flip flop or redesigning to eliminate the path.
