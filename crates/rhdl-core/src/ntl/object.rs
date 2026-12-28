@@ -47,7 +47,7 @@ pub struct Object {
     pub symtab: SymbolTable<BitX, (), WireDetails, WireKind>,
 }
 
-#[derive(Clone, Hash)]
+#[derive(Clone)]
 pub struct BitDescription {
     pub root: Option<String>,
     pub bit_name: BitName,

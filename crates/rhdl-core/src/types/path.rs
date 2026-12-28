@@ -632,7 +632,7 @@ pub fn bit_range(kind: Kind, path: &Path) -> Result<(Range<usize>, Kind)> {
 /// A human-readable representation of a bit within a [Kind], consisting of a
 /// [Path] to the bit and an optional bit position within the endpoint if it is
 /// a multi-bit type.  For a single bit type, the bit position is `None`.
-#[derive(Clone, Hash)]
+#[derive(Clone)]
 pub struct BitName {
     /// The path to the bit within the [Kind].
     pub path: Path,
