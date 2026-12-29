@@ -182,7 +182,7 @@ fn is_carried_copy(ntl: &Object, step: &Step) -> Result<bool, RHDLError> {
     }
     let from = ntl.describe(step.from.into())?;
     let to = ntl.describe(step.to.into())?;
-    Ok(from.root.is_some() && from.to_string() == to.to_string())
+    Ok(from.root.is_some() && from == to)
 }
 
 #[cfg(test)]
