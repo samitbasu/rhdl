@@ -11,7 +11,7 @@ use crate::{
     ntl::{
         Object,
         error::NetLoopError,
-        spec::{OpCode, Wire, WireKind},
+        spec::{Wire, WireKind},
         visit::visit_wires,
     },
 };
@@ -43,26 +43,25 @@ impl Pass for ReorderInstructions {
         let mut finished = BTreeSet::<RegisterId<WireKind>>::default();
         // We start by pre-populating the satisfied set with all of the inputs
         satisfied.extend(input.inputs.iter().flatten());
-        // Next we scan through all op-codes and pre-emit those that correspond
-        // to black box invokations.  Since those are write-before read, we need
-        // to treat them twice.
+        // An op that blocks reachability is one that has a write-before-read
+        // dependency.  These ops can be scheduled without waiting for any inputs.
+        // Next we scan through all op-codes and pre-emit those that write-befor-reading.
         input
             .ops
             .iter()
-            .filter_map(|lop| match &lop.op {
-                OpCode::BlackBox(blackbox) => Some(blackbox),
-                _ => None,
-            })
-            .for_each(|black_box| {
-                satisfied.extend(black_box.lhs.iter().copied().filter_map(Wire::reg));
-                needed.extend(
-                    black_box
-                        .arg
-                        .iter()
-                        .flatten()
-                        .copied()
-                        .filter_map(Wire::reg),
-                );
+            .filter(|lop| lop.op.writes_before_reading())
+            .for_each(|lop| {
+                visit_wires(&lop.op, |sense, wire| {
+                    if sense.is_write() {
+                        if let Some(reg) = wire.reg() {
+                            satisfied.push_back(reg);
+                        }
+                    } else {
+                        if let Some(reg) = wire.reg() {
+                            needed.insert(reg);
+                        }
+                    }
+                })
             });
         // Now, we create a pair of maps.  The first, maps each register to the set of
         // opcodes that depend on it.  The second maps each opcode to the set of registers
@@ -86,7 +85,7 @@ impl Pass for ReorderInstructions {
         // op codes like comments, Noops, and op codes that take constants
         // as inputs (and probably should have been eliminated already).
         for (ndx, lop) in input.ops.iter().enumerate() {
-            if !matches!(lop.op, OpCode::BlackBox(_)) && !op_to_read_regs.contains_key(&ndx) {
+            if !lop.op.writes_before_reading() && !op_to_read_regs.contains_key(&ndx) {
                 scheduled.push(ndx);
                 let op_code = &input.ops[ndx].op;
                 visit_wires(op_code, |sense, operand| {
@@ -117,9 +116,9 @@ impl Pass for ReorderInstructions {
                 // If we can schedule this opcode, then add it to the scheduled list
                 if can_schedule {
                     scheduled.push(op);
-                    // Mark the outputs of this op code as satisfied, unless we are a black box
+                    // Mark the outputs of this op code as satisfied, unless we are write-before-read
                     let op_code = &input.ops[op].op;
-                    if !matches!(op_code, OpCode::BlackBox(_)) {
+                    if !op_code.writes_before_reading() {
                         visit_wires(op_code, |sense, operand| {
                             if sense.is_write()
                                 && let Some(reg) = operand.reg()

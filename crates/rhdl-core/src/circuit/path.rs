@@ -47,21 +47,6 @@ pub struct Step<'a> {
     pub to: RegisterId<WireKind>,
 }
 
-/// Some opcodes block propagation of reachability from inputs to outputs.
-fn blocks_reachability(op: &LocatedOpCode) -> bool {
-    match op.op {
-        OpCode::BlackBox(_) => true,
-        OpCode::Assign(_)
-        | OpCode::Binary(_)
-        | OpCode::Case(_)
-        | OpCode::Not(_)
-        | OpCode::Select(_)
-        | OpCode::Noop
-        | OpCode::Vector(_)
-        | OpCode::Unary(_) => false,
-    }
-}
-
 /// Find the shortest path between two sets of registers that consists
 /// of at least one opcode.
 ///
@@ -82,9 +67,9 @@ pub fn find_shortest_path<'a>(
     // Scan the ops.  For each op, record which
     // registers it reads, so that we have a map
     // from register to all ops that read it.
-    // Exclude ops that block reachability, since they will not be part of a path.
+    // Exclude ops that write before reading, since they will not be part of a path.
     let mut readers: HashMap<RegisterId<WireKind>, Vec<&LocatedOpCode>> = HashMap::new();
-    for op in ops.iter().filter(|op| !blocks_reachability(op)) {
+    for op in ops.iter().filter(|lop| !lop.op.writes_before_reading()) {
         visit_wires(&op.op, |sense, wire| {
             if sense.is_read()
                 && let Some(reg) = wire.reg()

@@ -24,6 +24,26 @@ pub enum OpCode {
     Unary(Unary),
 }
 
+impl OpCode {
+    /// Some opcodes write before reading (which breaks dependency cycles).
+    /// For now, this is all BlackBox opcodes.  In the future it will be
+    /// split into DFF nodes, and registered BlackBox nodes.
+    pub fn writes_before_reading(&self) -> bool {
+        // TODO - Extend in the future to have DFF, BlackBoxCombinatorial, BlackBoxRegistered
+        match self {
+            OpCode::BlackBox(_) => true,
+            OpCode::Assign(_)
+            | OpCode::Binary(_)
+            | OpCode::Case(_)
+            | OpCode::Not(_)
+            | OpCode::Select(_)
+            | OpCode::Noop
+            | OpCode::Vector(_)
+            | OpCode::Unary(_) => false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Hash)]
 pub struct BlackBox {
     pub lhs: Vec<Wire>,
