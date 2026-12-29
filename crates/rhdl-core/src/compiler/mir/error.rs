@@ -222,8 +222,6 @@ pub enum ICE {
     IncompleteSymbolTableInNetList,
     #[error("Cannot coerce empty to an integer")]
     CannotCoerceEmptyToInteger,
-    #[error("DRC checks can only be run on ordered netlists")]
-    DRCChecksRequireOrderedNetlist,
     #[error("Compiler encountered an unexpected error: {0:?}")]
     RHDLError(#[from] Box<RHDLError>),
 }

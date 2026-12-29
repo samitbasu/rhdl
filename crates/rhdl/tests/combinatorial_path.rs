@@ -227,9 +227,21 @@ mod tests {
         drc::no_combinatorial_paths(&reset_only::U).unwrap();
     }
 
+    /// The kernel's netlist uses one register as both input and output.
     #[test]
-    fn an_out_of_order_netlist_is_refused() {
-        /// The circuit above, with the ops of its netlist reversed.
+    fn a_function_that_returns_its_input_is_reported() {
+        #[kernel]
+        fn identity(_cr: ClockReset, i: b4) -> b4 {
+            i
+        }
+
+        let uut = Func::try_new::<identity>().unwrap();
+        assert!(drc::no_combinatorial_paths(&uut).is_err());
+    }
+
+    #[test]
+    fn the_order_of_the_ops_does_not_change_the_report() {
+        /// The [long_and_short] circuit, with the ops of its netlist reversed.
         #[derive(Clone, Debug, Default)]
         struct Reversed(long_and_short::U);
 
@@ -267,6 +279,6 @@ mod tests {
 
         let err = drc::no_combinatorial_paths(&Reversed::default()).unwrap_err();
         let report = diagnostic_report(err.as_ref());
-        expect_test::expect_file!["expect/combinatorial_path_unordered.expect"].assert_eq(&report);
+        expect_test::expect_file!["expect/combinatorial_path_shortest.expect"].assert_eq(&report);
     }
 }
