@@ -30,14 +30,14 @@ pub(crate) struct PathBetweenRegisters<'a> {
     pub(crate) steps: Vec<Step<'a>>,
 }
 
-/// A step in the path from an input to a register in the
+/// A step in the path from one register to another in the
 /// NTL graph.  It indicates which opcode is writing to the
 /// register, and which of the arguments of that opcode
-/// is the shortest path to the input.
+/// is on the shortest path.
 pub(crate) struct Step<'a> {
     /// Which opcode is writing to the register
     pub(crate) op: &'a LocatedOpCode,
-    /// The register `op` reads that is nearest to an input.
+    /// The register `op` reads that is on the shortest path.
     pub(crate) from: RegisterId<WireKind>,
 }
 
@@ -122,7 +122,9 @@ pub(crate) fn search<'a>(
                 let mut path = vec![Step { op, from: node }];
                 let mut current = node;
                 while !from.contains(&current) {
-                    let step = steps.remove(&current).unwrap();
+                    let step = steps
+                        .remove(&current)
+                        .expect("We should have a step for every register we visited");
                     current = step.from;
                     path.push(step);
                 }

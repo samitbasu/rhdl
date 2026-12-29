@@ -87,17 +87,15 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     // Special case. If an input is directly wired to an output because they are the
     // same wire, then this is an immediate combinatorial path.  The `shortest_path`
     // function won't find this, since it looks at reads and writes, not a direct connection.
-    let wired_through =
-        inputs
-            .intersection(&outputs)
-            .min()
-            .map(|&reg| shortest_path::PathBetweenRegisters {
-                from: reg,
-                to: reg,
-                steps: vec![],
-            });
-    let Some(path) = wired_through.or_else(|| shortest_path::search(&ntl.ops, &inputs, &outputs))
-    else {
+    if let Some(wired_through) = inputs.intersection(&outputs).min() {
+        return Err(miette::Report::new(CombinatorialPath {
+            from: port_name(ntl, "input", *wired_through)?,
+            to: port_name(ntl, "output", *wired_through)?,
+            src: ntl.code.source(),
+            elements: vec![],
+        }));
+    }
+    let Some(path) = shortest_path::search(&ntl.ops, &inputs, &outputs) else {
         return Ok(());
     };
     let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
