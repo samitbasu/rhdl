@@ -25,26 +25,26 @@ use crate::{
 };
 
 /// A path between two registers in the NTL graph.
-pub struct PathBetweenRegisters<'a> {
+pub(crate) struct PathBetweenRegisters<'a> {
     /// The register that initiates the path
-    pub from: RegisterId<WireKind>,
+    pub(crate) from: RegisterId<WireKind>,
     /// The register that terminates the path
-    pub to: RegisterId<WireKind>,
+    pub(crate) to: RegisterId<WireKind>,
     /// The sequence of steps along the path
-    pub steps: Vec<Step<'a>>,
+    pub(crate) steps: Vec<Step<'a>>,
 }
 
 /// A step in the path from one register to another in the
 /// NTL graph.  It indicates which opcode is writing to the
 /// register, and which of the arguments of that opcode
 /// is on the shortest path.
-pub struct Step<'a> {
+pub(crate) struct Step<'a> {
     /// Which opcode is writing to the register
-    pub op: &'a LocatedOpCode,
+    pub(crate) op: &'a LocatedOpCode,
     /// The register `op` reads that is on the shortest path.
-    pub from: RegisterId<WireKind>,
+    pub(crate) from: RegisterId<WireKind>,
     /// The register `op` writes to that is on the shortest path.
-    pub to: RegisterId<WireKind>,
+    pub(crate) to: RegisterId<WireKind>,
 }
 
 /// Find the shortest path between two sets of registers that consists
@@ -59,7 +59,7 @@ pub struct Step<'a> {
 /// It is legal to pass a register to both `from` and `to`, in which
 /// case the search will return a path that starts and ends at the
 /// same register but that contains at least one opcode.
-pub fn find_shortest_path<'a>(
+pub(crate) fn find_shortest_path<'a>(
     ops: &'a [LocatedOpCode],
     from: &HashSet<RegisterId<WireKind>>,
     to: &HashSet<RegisterId<WireKind>>,
