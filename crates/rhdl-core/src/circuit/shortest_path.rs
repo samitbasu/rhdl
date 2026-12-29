@@ -1,8 +1,14 @@
-//! Reachability analysis
-//! This module contains a reachability analysis of every register in the
-//! NTL graph from the inputs of the circuit.  It can be used to identify
-//! combinatorial paths from inputs to outputs.
-
+//! This module provides a search for the shortest path
+//! between two sets of registers in the NTL graph.
+//!
+//! The path consists of the shortest sequence of opcodes (minimum 1)
+//! that connects a register in the `from` set to a register in the `to` set.
+//!
+//! Note that if you pass the same register to both `from` and `to`,
+//! the search will return a path that starts and ends at that
+//! register, but that contains at least one opcode.  This is useful for
+//! enumerating the loop path in a graph.
+//!
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use crate::{
