@@ -43,9 +43,7 @@ impl Pass for ReorderInstructions {
         let mut finished = BTreeSet::<RegisterId<WireKind>>::default();
         // We start by pre-populating the satisfied set with all of the inputs
         satisfied.extend(input.inputs.iter().flatten());
-        // An op that blocks reachability is one that has a write-before-read
-        // dependency.  These ops can be scheduled without waiting for any inputs.
-        // Next we scan through all op-codes and pre-emit those that write-befor-reading.
+        // Next we scan through all op-codes and pre-emit those that write-before-reading.
         input
             .ops
             .iter()
