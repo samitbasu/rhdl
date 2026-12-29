@@ -13,10 +13,7 @@ use std::collections::HashSet;
 use crate::{
     RHDLError, Synchronous,
     ast::SourcePool,
-    circuit::{
-        reachable::{PathBetweenRegisters, ReachabilityAnalysis, shortest_path},
-        scoped_name::ScopedName,
-    },
+    circuit::{scoped_name::ScopedName, shortest_path},
     common::symtab::RegisterId,
     ntl::{
         Object,
@@ -90,20 +87,22 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     // Special case. If an input is directly wired to an output because they are the
     // same wire, then this is an immediate combinatorial path.  The `shortest_path`
     // function won't find this, since it looks at reads and writes, not a direct connection.
-    let wired_through = inputs
-        .intersection(&outputs)
-        .min()
-        .map(|&reg| PathBetweenRegisters {
-            from: reg,
-            to: reg,
-            ops: vec![],
-        });
-    let Some(path) = wired_through.or_else(|| shortest_path(&ntl.ops, &inputs, &outputs)) else {
+    let wired_through =
+        inputs
+            .intersection(&outputs)
+            .min()
+            .map(|&reg| shortest_path::PathBetweenRegisters {
+                from: reg,
+                to: reg,
+                steps: vec![],
+            });
+    let Some(path) = wired_through.or_else(|| shortest_path::search(&ntl.ops, &inputs, &outputs))
+    else {
         return Ok(());
     };
     let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
     let code = &ntl.code;
-    for (ndx, loc) in path.ops.iter().filter_map(|lop| lop.loc).enumerate() {
+    for (ndx, loc) in path.steps.iter().filter_map(|step| step.op.loc).enumerate() {
         let number = (ndx + 1).to_string();
         let span = SourceSpan::from(code.span(loc));
         match labels.iter_mut().find(|(other, _)| *other == span) {
