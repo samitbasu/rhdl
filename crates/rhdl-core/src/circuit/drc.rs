@@ -8,10 +8,15 @@
 //! lead to timing issues.  This module provides a function to check for such paths and report them.
 //!
 //! See the [book] for an example of how to use it.
+use std::collections::HashSet;
+
 use crate::{
     RHDLError, Synchronous,
     ast::SourcePool,
-    circuit::{reachable::ReachabilityAnalysis, scoped_name::ScopedName},
+    circuit::{
+        reachable::{PathBetweenRegisters, ReachabilityAnalysis, shortest_path},
+        scoped_name::ScopedName,
+    },
     common::symtab::RegisterId,
     ntl::{
         Object,
@@ -66,33 +71,54 @@ fn port_name(ntl: &Object, port: &str, reg: RegisterId<WireKind>) -> Result<Stri
 ///
 pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     let descriptor = uut.descriptor(ScopedName::top())?;
-    let reachability = ReachabilityAnalysis::new(&descriptor)?;
     let ntl = descriptor.netlist()?;
+    // The first input to a Synchronous circuit is the
+    // clock and reset signals, which do not count as combinatorial paths.
+    let inputs = ntl
+        .inputs
+        .iter()
+        .skip(1)
+        .flatten()
+        .copied()
+        .collect::<HashSet<_>>();
+    let outputs = ntl
+        .outputs
+        .iter()
+        .copied()
+        .filter_map(Wire::reg)
+        .collect::<HashSet<_>>();
+    // Special case. If an input is directly wired to an output because they are the
+    // same wire, then this is an immediate combinatorial path.  The `shortest_path`
+    // function won't find this, since it looks at reads and writes, not a direct connection.
+    let wired_through = inputs
+        .intersection(&outputs)
+        .min()
+        .map(|&reg| PathBetweenRegisters {
+            from: reg,
+            to: reg,
+            ops: vec![],
+        });
+    let Some(path) = wired_through.or_else(|| shortest_path(&ntl.ops, &inputs, &outputs)) else {
+        return Ok(());
+    };
+    let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
     let code = &ntl.code;
-    for output in ntl.outputs.iter().copied().filter_map(Wire::reg) {
-        if let Some(path) = reachability.path_from_input(output) {
-            let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
-            for (ndx, loc) in path.ops.iter().filter_map(|lop| lop.loc).enumerate() {
-                let number = (ndx + 1).to_string();
-                let span = SourceSpan::from(code.span(loc));
-                match labels.iter_mut().find(|(other, _)| *other == span) {
-                    Some((_, numbers)) => numbers.push(number),
-                    None => labels.push((span, vec![number])),
-                }
-            }
-            let elements = labels
-                .into_iter()
-                .map(|(span, numbers)| {
-                    LabeledSpan::new_primary_with_span(Some(numbers.join(", ")), span)
-                })
-                .collect();
-            return Err(miette::Report::new(CombinatorialPath {
-                from: port_name(ntl, "input", path.input)?,
-                to: port_name(ntl, "output", output)?,
-                src: code.source(),
-                elements,
-            }));
+    for (ndx, loc) in path.ops.iter().filter_map(|lop| lop.loc).enumerate() {
+        let number = (ndx + 1).to_string();
+        let span = SourceSpan::from(code.span(loc));
+        match labels.iter_mut().find(|(other, _)| *other == span) {
+            Some((_, numbers)) => numbers.push(number),
+            None => labels.push((span, vec![number])),
         }
     }
-    Ok(())
+    let elements = labels
+        .into_iter()
+        .map(|(span, numbers)| LabeledSpan::new_primary_with_span(Some(numbers.join(", ")), span))
+        .collect();
+    Err(miette::Report::new(CombinatorialPath {
+        from: port_name(ntl, "input", path.from)?,
+        to: port_name(ntl, "output", path.to)?,
+        src: code.source(),
+        elements,
+    }))
 }
