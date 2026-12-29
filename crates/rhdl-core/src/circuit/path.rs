@@ -11,9 +11,13 @@
 //!
 use std::collections::{HashMap, HashSet, VecDeque};
 
+use miette::{LabeledSpan, SourceSpan};
+
 use crate::{
+    RHDLError,
     common::symtab::RegisterId,
     ntl::{
+        Object,
         object::LocatedOpCode,
         spec::{OpCode, WireKind},
         visit::visit_wires,
@@ -21,24 +25,26 @@ use crate::{
 };
 
 /// A path between two registers in the NTL graph.
-pub(crate) struct PathBetweenRegisters<'a> {
+pub struct PathBetweenRegisters<'a> {
     /// The register that initiates the path
-    pub(crate) from: RegisterId<WireKind>,
+    pub from: RegisterId<WireKind>,
     /// The register that terminates the path
-    pub(crate) to: RegisterId<WireKind>,
+    pub to: RegisterId<WireKind>,
     /// The sequence of steps along the path
-    pub(crate) steps: Vec<Step<'a>>,
+    pub steps: Vec<Step<'a>>,
 }
 
 /// A step in the path from one register to another in the
 /// NTL graph.  It indicates which opcode is writing to the
 /// register, and which of the arguments of that opcode
 /// is on the shortest path.
-pub(crate) struct Step<'a> {
+pub struct Step<'a> {
     /// Which opcode is writing to the register
-    pub(crate) op: &'a LocatedOpCode,
+    pub op: &'a LocatedOpCode,
     /// The register `op` reads that is on the shortest path.
-    pub(crate) from: RegisterId<WireKind>,
+    pub from: RegisterId<WireKind>,
+    /// The register `op` writes to that is on the shortest path.
+    pub to: RegisterId<WireKind>,
 }
 
 /// Some opcodes block propagation of reachability from inputs to outputs.
@@ -68,7 +74,7 @@ fn blocks_reachability(op: &LocatedOpCode) -> bool {
 /// It is legal to pass a register to both `from` and `to`, in which
 /// case the search will return a path that starts and ends at the
 /// same register but that contains at least one opcode.
-pub(crate) fn search<'a>(
+pub fn find_shortest_path<'a>(
     ops: &'a [LocatedOpCode],
     from: &HashSet<RegisterId<WireKind>>,
     to: &HashSet<RegisterId<WireKind>>,
@@ -105,7 +111,14 @@ pub(crate) fn search<'a>(
                     && let Some(reg) = wire.reg()
                     && !steps.contains_key(&reg)
                 {
-                    steps.insert(reg, Step { op, from: node });
+                    steps.insert(
+                        reg,
+                        Step {
+                            op,
+                            from: node,
+                            to: reg,
+                        },
+                    );
                     queue.push_back(reg);
                     // Because of the case where we are called with
                     // [A], and [A] as the `from` and `to` sets (when doing
@@ -119,7 +132,11 @@ pub(crate) fn search<'a>(
                 }
             });
             if let Some(end) = found {
-                let mut path = vec![Step { op, from: node }];
+                let mut path = vec![Step {
+                    op,
+                    from: node,
+                    to: end,
+                }];
                 let mut current = node;
                 while !from.contains(&current) {
                     let step = steps
@@ -138,6 +155,49 @@ pub(crate) fn search<'a>(
         }
     }
     None
+}
+
+/// Label each source span with the numbers of the steps that
+/// go through it.
+///
+/// Leaves out steps that have no source location, and copies
+/// that only carry a value along under the same name (e.g.,
+/// when a struct is copied, it will generate copies for each field).
+pub fn build_numbered_labels(ntl: &Object, steps: &[Step]) -> Result<Vec<LabeledSpan>, RHDLError> {
+    let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
+    let mut number = 0;
+    for step in steps {
+        // TODO - Note that we will ultimately label all
+        // ops so that there are no missing steps.
+        let Some(loc) = step.op.loc else {
+            continue;
+        };
+        if is_carried_copy(ntl, step)? {
+            continue;
+        }
+        number += 1;
+        let span = SourceSpan::from(ntl.code.span(loc));
+        match labels.iter_mut().find(|(other, _)| *other == span) {
+            Some((_, numbers)) => numbers.push(number.to_string()),
+            None => labels.push((span, vec![number.to_string()])),
+        }
+    }
+    Ok(labels
+        .into_iter()
+        .map(|(span, numbers)| LabeledSpan::new_primary_with_span(Some(numbers.join(", ")), span))
+        .collect())
+}
+
+/// A carried copy is one that "rides" along with a value that is already
+/// being copied.  For example, if a struct is copied, each field will be copied
+/// as well, but we don't want to label those copies as part of the path.
+fn is_carried_copy(ntl: &Object, step: &Step) -> Result<bool, RHDLError> {
+    if !matches!(step.op.op, OpCode::Assign(_)) {
+        return Ok(false);
+    }
+    let from = ntl.describe(step.from.into())?;
+    let to = ntl.describe(step.to.into())?;
+    Ok(from.root.is_some() && from.to_string() == to.to_string())
 }
 
 #[cfg(test)]
@@ -180,8 +240,12 @@ mod tests {
 
     /// The registers the path passes through, including both ends.
     fn route(ops: &[LocatedOpCode], from: &[Wire], to: &[Wire]) -> Option<Vec<Wire>> {
-        let path = search(ops, &set(from), &set(to))?;
+        let path = find_shortest_path(ops, &set(from), &set(to))?;
         assert_eq!(path.steps[0].from, path.from);
+        for pair in path.steps.windows(2) {
+            assert_eq!(pair[0].to, pair[1].from);
+        }
+        assert_eq!(path.steps.last().unwrap().to, path.to);
         let regs = path.steps.iter().map(|step| step.from);
         Some(
             regs.chain(std::iter::once(path.to))
@@ -223,6 +287,15 @@ mod tests {
         assert_eq!(route(&ops, &[c], &[c]), Some(vec![c, a, b, c]));
         // Downstream of the loop, but not on it.
         assert_eq!(route(&ops, &[tail], &[tail]), None);
+    }
+
+    #[test]
+    fn the_shorter_of_two_loops_is_found() {
+        let [a, b, c, d] = regs(&mut Object::default());
+        let mut ops = copies(&[(b, a), (c, b), (a, c), (d, a), (a, d)]);
+        assert_eq!(route(&ops, &[a], &[a]), Some(vec![a, d, a]));
+        ops.reverse();
+        assert_eq!(route(&ops, &[a], &[a]), Some(vec![a, d, a]));
     }
 
     #[test]

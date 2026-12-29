@@ -1,7 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 
+use miette::LabeledSpan;
+
 use crate::{
     RHDLError,
+    circuit::path::{build_numbered_labels, find_shortest_path},
     common::symtab::RegisterId,
     compiler::mir::error::ICE,
     error::rhdl_error,
@@ -18,10 +21,7 @@ use super::pass::Pass;
 #[derive(Default, Debug, Clone)]
 pub struct ReorderInstructions {}
 
-fn raise_cycle_error(
-    input: &Object,
-    elements: Vec<(Option<String>, miette::SourceSpan)>,
-) -> RHDLError {
+fn raise_cycle_error(input: &Object, elements: Vec<LabeledSpan>) -> RHDLError {
     rhdl_error(NetLoopError {
         src: input.code.source(),
         elements,
@@ -134,10 +134,8 @@ impl Pass for ReorderInstructions {
         // Hope springs eternal...
         if let Some(mut failed) = needed.iter().find(|r| !finished.contains(r)).copied() {
             // Isolate a loop
-            let mut regs = VecDeque::new();
             let mut visited = HashSet::new();
-            loop {
-                regs.push_back(failed);
+            let on_loop = loop {
                 visited.insert(failed);
                 // This is the opcode that writes the missing reg
                 let opc = write_regs_to_op[&failed];
@@ -152,43 +150,20 @@ impl Pass for ReorderInstructions {
                     ));
                 };
                 if visited.contains(&next) {
-                    // This reg is in the loop.  Discard regs from the
-                    // list that come before this one
-                    while !regs.is_empty() && regs.front() != Some(&next) {
-                        regs.pop_front();
-                    }
-                    break;
+                    break next;
                 }
                 failed = next;
-            }
-            if regs.is_empty() {
+            };
+            let on_loop = HashSet::from([on_loop]);
+            let Some(path) = find_shortest_path(&input.ops, &on_loop, &on_loop) else {
                 return Err(Self::raise_ice(
                     &input,
                     ICE::LoopIsolationAlgorithmFailed,
                     None,
                 ));
-            }
-            for reg in &regs {
-                let op = write_regs_to_op[reg];
-                let lop = &input.ops[op];
-                log::error!("Failed opcode -> {:?}", lop.op);
-                visit_wires(&lop.op, |_sense, wire| {
-                    if let Some(lid) = wire.lit() {
-                        log::error!("Literal {lid} -> {}", input.symtab[lid]);
-                    }
-                });
-            }
-            let mut diag = vec![];
-            for reg in regs {
-                let wire = Wire::Register(reg);
-                let description = input.describe(wire)?;
-                if let Some(source_details) = &input.symtab[wire].source_details {
-                    let label = description.to_string();
-                    let span = input.code.span(source_details.location).into();
-                    diag.push(((!label.is_empty()).then_some(label), span));
-                }
-            }
-            return Err(raise_cycle_error(&input, diag));
+            };
+            let elements = build_numbered_labels(&input, &path.steps)?;
+            return Err(raise_cycle_error(&input, elements));
         }
         // Reorder and select
         let reordered = scheduled
@@ -201,5 +176,40 @@ impl Pass for ReorderInstructions {
 
     fn description() -> &'static str {
         "Reorder instructions to create legal dataflow"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        Kind,
+        ntl::{
+            object::{LocatedOpCode, WireDetails},
+            spec::assign,
+        },
+    };
+
+    /// The pass starts from an output, which here only depends on the loop.
+    #[test]
+    fn a_loop_upstream_of_the_output_is_reported() {
+        let mut object = Object::default();
+        let [a, b, near, output] = std::array::from_fn(|_| {
+            let details = WireDetails {
+                source_details: None,
+                kind: Kind::Bits(1),
+                bit: 0,
+            };
+            object.symtab.reg((), details)
+        });
+        object.ops = [(b, a), (a, b), (near, b), (output, near)]
+            .map(|(lhs, rhs)| LocatedOpCode {
+                op: assign(lhs, rhs),
+                loc: None,
+            })
+            .to_vec();
+        object.outputs = vec![output];
+        let err = ReorderInstructions::run(object).err();
+        assert!(matches!(err, Some(RHDLError::NetLoopError(_))));
     }
 }
