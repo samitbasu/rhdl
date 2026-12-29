@@ -1,5 +1,6 @@
-//! The FIFOs in `fifo` let `next` on the read side reach `full` on the write
-//! side within a clock cycle.  The ones in `fifo_ng` were written to avoid it.
+//! The FIFOs in `fifo` have combinatorial paths, such as from `next` on the read
+//! side to `full` on the write side.  The ones in `fifo_ng` were written to avoid
+//! them.  The report shows only the shortest path in the circuit.
 use rhdl::prelude::*;
 use rhdl_fpga::{fifo, fifo_ng};
 
@@ -25,7 +26,7 @@ fn sort_files(report: &str) -> String {
 }
 
 #[test]
-fn next_reaches_full_in_the_old_fifo() {
+fn the_old_fifo_has_a_path() {
     let uut = fifo::synchronous::SyncFIFO::<b8, 3>::default();
     let err = drc::no_combinatorial_paths(&uut).unwrap_err();
     expect_test::expect_file!["fifo_combinatorial_path.expect"].assert_eq(&report(&err));

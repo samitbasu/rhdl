@@ -1,8 +1,0 @@
-  × RHDL ICE
-  ╰─▶ RHDL Internal Compile Error
-   ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:1:1]
- 1 │ //! The path check reports an output reached from an input through a single op.
-   · ▲
-   · ╰── DRC checks can only be run on ordered netlists
- 2 │ use rhdl::prelude::*;
-   ╰────
