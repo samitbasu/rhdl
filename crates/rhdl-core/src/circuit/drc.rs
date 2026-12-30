@@ -62,7 +62,7 @@ impl Diagnostic for CombinatorialPath {
 /// `port` replaces the instance path, since the report is only about one circuit.
 /// If `reg` holds bit 3 of the `data` field of the input of `top`, then
 /// `port_name(ntl, "input", reg)` returns `input.data[3]`, where
-/// [`Object::describe`] would give `top.input.data[3]`.
+/// [`Object::describe`] would give `top.i.data[3]`.
 fn port_name(ntl: &Object, port: &str, reg: RegisterId<WireKind>) -> String {
     let origin = &ntl.symtab[Wire::Register(reg)].origin;
     let mut description = ntl.describe(Wire::Register(reg));

@@ -125,11 +125,7 @@ mod tests {
                 .iter()
                 .filter_map(|name| name.strip_prefix(&prefix))
                 .collect();
-            assert_eq!(
-                ports,
-                ["clk_rst.reset", "input.data", "input.enable", "output"],
-                "{names:?}"
-            );
+            assert_eq!(ports, ["cr.reset", "i.data", "i.enable", "o"], "{names:?}");
         }
     }
 
