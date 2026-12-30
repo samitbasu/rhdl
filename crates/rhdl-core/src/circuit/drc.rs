@@ -11,7 +11,7 @@
 use std::collections::HashSet;
 
 use crate::{
-    RHDLError, Synchronous,
+    Synchronous,
     ast::SourcePool,
     circuit::{
         path::{build_numbered_labels, find_shortest_path},
@@ -20,6 +20,7 @@ use crate::{
     common::symtab::RegisterId,
     ntl::{
         Object,
+        object::WireOrigin,
         spec::{Wire, WireKind},
     },
 };
@@ -56,10 +57,19 @@ impl Diagnostic for CombinatorialPath {
     }
 }
 
-fn port_name(ntl: &Object, port: &str, reg: RegisterId<WireKind>) -> Result<String, RHDLError> {
-    let mut description = ntl.describe(Wire::Register(reg))?;
-    description.root.get_or_insert_with(|| port.into());
-    Ok(description.to_string())
+/// Name one bit of the circuit's input or output for the title of a report.
+///
+/// `port` replaces the instance path, since the report is only about one circuit.
+/// If `reg` holds bit 3 of the `data` field of the input of `top`, then
+/// `port_name(ntl, "input", reg)` returns `input.data[3]`, where
+/// [`Object::describe`] would give `top.input.data[3]`.
+fn port_name(ntl: &Object, port: &str, reg: RegisterId<WireKind>) -> String {
+    let origin = &ntl.symtab[Wire::Register(reg)].origin;
+    let mut description = ntl.describe(Wire::Register(reg));
+    if description.root.is_none() || matches!(origin, WireOrigin::Port { .. }) {
+        description.root = Some(port.into());
+    }
+    description.to_string()
 }
 
 /// Check that the given synchronous circuit has no combinatorial paths from inputs to outputs.
@@ -92,8 +102,8 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     // function won't find this, since it looks at reads and writes, not a direct connection.
     if let Some(wired_through) = inputs.intersection(&outputs).min() {
         return Err(miette::Report::new(CombinatorialPath {
-            from: port_name(ntl, "input", *wired_through)?,
-            to: port_name(ntl, "output", *wired_through)?,
+            from: port_name(ntl, "input", *wired_through),
+            to: port_name(ntl, "output", *wired_through),
             src: ntl.code.source(),
             elements: vec![],
         }));
@@ -101,10 +111,10 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
     let Some(path) = find_shortest_path(&ntl.ops, &inputs, &outputs) else {
         return Ok(());
     };
-    let elements = build_numbered_labels(ntl, &path.steps)?;
+    let elements = build_numbered_labels(ntl, &path.steps);
     Err(miette::Report::new(CombinatorialPath {
-        from: port_name(ntl, "input", path.from)?,
-        to: port_name(ntl, "output", path.to)?,
+        from: port_name(ntl, "input", path.from),
+        to: port_name(ntl, "output", path.to),
         src: ntl.code.source(),
         elements,
     }))

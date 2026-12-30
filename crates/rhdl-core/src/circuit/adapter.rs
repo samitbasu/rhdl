@@ -70,7 +70,7 @@ use crate::{
         scoped_name::ScopedName,
     },
     digital_fn::NoCircuitKernel,
-    ntl::{self},
+    ntl,
     types::{kind::Field, signal::signal},
 };
 

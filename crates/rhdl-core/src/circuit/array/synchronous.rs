@@ -40,7 +40,7 @@ use crate::{
         scoped_name::ScopedName,
     },
     digital_fn::NoSynchronousKernel,
-    trace_pop_path, trace_push_path,
+    ntl, trace_pop_path, trace_push_path,
     types::path::{Path, bit_range},
 };
 use quote::{format_ident, quote};
@@ -167,8 +167,8 @@ fn hdl<T: Synchronous, const N: usize>(
 fn netlist<T: Synchronous, const N: usize>(
     name: &ScopedName,
     children: &[Descriptor<SyncKind>],
-) -> Result<crate::ntl::Object, RHDLError> {
-    let mut builder = crate::ntl::Builder::new(name);
+) -> Result<ntl::Object, RHDLError> {
+    let mut builder = ntl::Builder::new(name);
     let input_kind: Kind = <[T; N] as SynchronousIO>::I::static_kind();
     let output_kind: Kind = <[T; N] as SynchronousIO>::O::static_kind();
     let tcr = builder.add_clock_reset_input();
@@ -191,5 +191,5 @@ fn netlist<T: Synchronous, const N: usize>(
             builder.copy_from_to(offset(*c), t);
         }
     }
-    builder.build(crate::ntl::builder::BuilderMode::Synchronous)
+    builder.build(ntl::builder::BuilderMode::Synchronous)
 }

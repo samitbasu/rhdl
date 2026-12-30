@@ -159,7 +159,7 @@ impl Pass for ReorderInstructions {
                     None,
                 ));
             };
-            let elements = build_numbered_labels(&input, &path.steps)?;
+            let elements = build_numbered_labels(&input, &path.steps);
             return Err(raise_cycle_error(&input, elements));
         }
         // Reorder and select

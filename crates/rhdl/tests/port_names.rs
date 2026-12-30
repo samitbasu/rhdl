@@ -94,7 +94,7 @@ mod tests {
         let mut names = BTreeSet::new();
         visit_object_wires(ntl, |_, &wire| {
             if wire.reg().is_some() && matches!(ntl.symtab[wire].origin, WireOrigin::Port { .. }) {
-                names.insert(ntl.describe(wire).unwrap().to_string());
+                names.insert(ntl.describe(wire).to_string());
             }
         });
         names

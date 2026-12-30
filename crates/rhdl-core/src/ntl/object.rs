@@ -108,13 +108,13 @@ impl Object {
     pub fn as_vlog(&self, name: &str) -> Result<HDLDescriptor, RHDLError> {
         build_hdl(name, self)
     }
-    pub fn describe(&self, wire: Wire) -> Result<BitDescription, RHDLError> {
+    pub fn describe(&self, wire: Wire) -> BitDescription {
         let details = &self.symtab[wire];
         let root = match &details.origin {
-            WireOrigin::Constant(name) => Some(format!("{name:?}")),
+            WireOrigin::Constant(name) => Some(name.dotted()),
             WireOrigin::Port { circuit, port } => Some(format!(
                 "{}.{}",
-                circuit,
+                circuit.dotted(),
                 match port {
                     CircuitPort::ClockReset => "clk_rst",
                     CircuitPort::Input => "input",
@@ -124,10 +124,10 @@ impl Object {
             WireOrigin::Kernel(source) => source.name.clone(),
         };
         let bit = bit_name(details.kind, details.bit).expect("WireDetails has a valid bit index");
-        Ok(BitDescription {
+        BitDescription {
             root,
             bit_name: bit,
-        })
+        }
     }
 }
 
@@ -158,7 +158,7 @@ mod tests {
 
     use super::*;
 
-    fn describe(details: WireDetails) -> Result<BitDescription, RHDLError> {
+    fn describe(details: WireDetails) -> BitDescription {
         let mut object = Object::default();
         let wire = object.symtab.reg((), details);
         object.describe(wire)
@@ -173,8 +173,7 @@ mod tests {
         let description = describe(WireDetails {
             origin: WireOrigin::Kernel(loc.into()),
             ..WireDetails::for_test(Kind::make_bits(2), 1)
-        })
-        .unwrap();
+        });
         assert_eq!(description.to_string(), "(temp)[1]");
     }
 
