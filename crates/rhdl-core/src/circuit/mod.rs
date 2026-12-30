@@ -18,7 +18,7 @@ pub mod fixture;
 pub mod function;
 pub mod hdl;
 pub mod hdl_descriptor;
+pub(crate) mod path;
 pub mod phantom;
 pub mod scoped_name;
-mod shortest_path;
 pub mod synchronous;

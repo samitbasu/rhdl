@@ -1,31 +1,18 @@
   × Logic Loop
   ╰─▶ Design contains a logic loop
-     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:130:42]
- 129 │             #[kernel]
- 130 │             pub fn wire(_cr: ClockReset, i: bool, _q: ()) -> (bool, ()) {
-     ·                                          ───┬───┬
-     ·                                             ╰── i
-     ·                                             ╰── i
- 131 │                 (i, ())
-     ╰────
-     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:165:50]
- 164 │         #[kernel]
- 165 │         pub fn kernel(_cr: ClockReset, _i: bool, q: Q) -> (bool, D) {
-     ·                                                  ──┬─┬
-     ·                                                    │ ╰── q.right
-     ·                                                    ╰── q.left
+     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:167:13]
  166 │             let mut d = D::dont_care();
  167 │             d.left = q.right;
-     ·             ┬        ───────
-     ·             ╰── d.left
+     ·             ────────┬───────┬
+     ·                     │       ╰── 4
+     ·                     ╰── 5
  168 │             d.right = q.left;
-     ·             ┬┬        ──────
-     ·             │╰── d.right
-     ·             ╰── d.left
+     ·             ────────┬───────┬
+     ·                     │       ╰── 1
+     ·                     ╰── 2
  169 │             (q.left, d)
-     ·             ─────┬─────┬
-     ·                  │     ╰── .1.right
-     ·                  ╰── .1.left
+     ·             ─────┬─────
+     ·                  ╰── 3, 6
  170 │         }
      ╰────
   help: Design contains a loop.  You need to either insert a flip flop on the path or otherwise break the loop.

@@ -13,14 +13,17 @@ use std::collections::HashSet;
 use crate::{
     RHDLError, Synchronous,
     ast::SourcePool,
-    circuit::{scoped_name::ScopedName, shortest_path},
+    circuit::{
+        path::{build_numbered_labels, find_shortest_path},
+        scoped_name::ScopedName,
+    },
     common::symtab::RegisterId,
     ntl::{
         Object,
         spec::{Wire, WireKind},
     },
 };
-use miette::{Diagnostic, LabeledSpan, SourceSpan};
+use miette::{Diagnostic, LabeledSpan};
 use thiserror::Error;
 
 /// Diagnostic for combinatorial paths in synchronous circuits.
@@ -95,27 +98,14 @@ pub fn no_combinatorial_paths<T: Synchronous>(uut: &T) -> miette::Result<()> {
             elements: vec![],
         }));
     }
-    let Some(path) = shortest_path::search(&ntl.ops, &inputs, &outputs) else {
+    let Some(path) = find_shortest_path(&ntl.ops, &inputs, &outputs) else {
         return Ok(());
     };
-    let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
-    let code = &ntl.code;
-    for (ndx, loc) in path.steps.iter().filter_map(|step| step.op.loc).enumerate() {
-        let number = (ndx + 1).to_string();
-        let span = SourceSpan::from(code.span(loc));
-        match labels.iter_mut().find(|(other, _)| *other == span) {
-            Some((_, numbers)) => numbers.push(number),
-            None => labels.push((span, vec![number])),
-        }
-    }
-    let elements = labels
-        .into_iter()
-        .map(|(span, numbers)| LabeledSpan::new_primary_with_span(Some(numbers.join(", ")), span))
-        .collect();
+    let elements = build_numbered_labels(ntl, &path.steps)?;
     Err(miette::Report::new(CombinatorialPath {
         from: port_name(ntl, "input", path.from)?,
         to: port_name(ntl, "output", path.to)?,
-        src: code.source(),
+        src: ntl.code.source(),
         elements,
     }))
 }

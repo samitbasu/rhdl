@@ -1,49 +1,44 @@
   × Combinatorial path from input.data# to output.overflow
-     ╭─[<repo>/crates/rhdl-fpga/src/fifo/synchronous.rs:135:5]
- 134 │         // Connect the RAM inputs
- 135 │ ╭─▶     d.ram.write = if let Some(data) = i.data {
-     · │                        ───────────┬───────────┬
-     · │                                   │           ╰── 1
-     · │                                   ╰── 2, 3
- 136 │ │           d.write_logic.write_enable = true;
- 137 │ │           Some((q.write_logic.ram_write_address, data))
- 138 │ │       } else {
- 139 │ │           d.write_logic.write_enable = false;
- 140 │ │           None
- 141 │ ├─▶     };
-     · ╰──── 4
- 142 │         d.ram.read_addr = q.read_logic.ram_read_address;
-     ·         ───────────────────────┬───────────────────────
-     ·                                ╰── 5
- 143 │         // Populate the outputs
- 144 │         o.data = if q.read_logic.empty {
- 145 │             None
- 146 │         } else {
- 147 │             Some(q.ram)
- 148 │         };
- 149 │         o.full = q.write_logic.full;
- 150 │         o.almost_empty = q.read_logic.almost_empty;
- 151 │         o.almost_full = q.write_logic.almost_full;
- 152 │         o.overflow = q.write_logic.overflow;
-     ·         ─────────────────┬─────────────────┬┬
-     ·                          │                 │╰── 14
-     ·                          │                 ╰── 13
-     ·                          ╰── 15
- 153 │         o.underflow = q.read_logic.underflow;
-     ·         ──────────────────┬─────────────────
-     ·                           ╰── 16
- 154 │         (o, d)
-     ·         ───┬──
-     ·            ╰── 6, 17
- 155 │     }
+     ╭─[<repo>/crates/rhdl-fpga/src/fifo/synchronous.rs:135:22]
+ 134 │     // Connect the RAM inputs
+ 135 │     d.ram.write = if let Some(data) = i.data {
+     ·                      ───────────┬───────────┬
+     ·                                 │           ╰── 1
+     ·                                 ╰── 2, 3
+ 136 │         d.write_logic.write_enable = true;
+ 137 │         Some((q.write_logic.ram_write_address, data))
+ 138 │     } else {
+ 139 │         d.write_logic.write_enable = false;
+ 140 │         None
+ 141 │     };
+ 142 │     d.ram.read_addr = q.read_logic.ram_read_address;
+ 143 │     // Populate the outputs
+ 144 │     o.data = if q.read_logic.empty {
+ 145 │         None
+ 146 │     } else {
+ 147 │         Some(q.ram)
+ 148 │     };
+ 149 │     o.full = q.write_logic.full;
+ 150 │     o.almost_empty = q.read_logic.almost_empty;
+ 151 │     o.almost_full = q.write_logic.almost_full;
+ 152 │     o.overflow = q.write_logic.overflow;
+     ·     ─────────────────┬─────────────────┬┬
+     ·                      │                 │╰── 12
+     ·                      │                 ╰── 11
+     ·                      ╰── 13
+ 153 │     o.underflow = q.read_logic.underflow;
+ 154 │     (o, d)
+     ·     ───┬──
+     ·        ╰── 4, 14
+ 155 │ }
      ╰────
      ╭─[<repo>/crates/rhdl-fpga/src/fifo/write_logic.rs:112:20]
  111 │         // and the condition is latching.
  112 │         let overflow = q.overflow || (i.write_enable && full);
      ·                        ───────────────────┬──────────────────┬┬
-     ·                                           │                  │╰── 8
-     ·                                           │                  ╰── 7
-     ·                                           ╰── 9
+     ·                                           │                  │╰── 6
+     ·                                           │                  ╰── 5
+     ·                                           ╰── 7
  113 │         // Decide if we will write
  114 │         let will_write = !full && i.write_enable;
  115 │         // If we will write, advance the write address
@@ -60,7 +55,7 @@
  126 │         o.ram_write_address = q.write_address;
  127 │         o.overflow = overflow;
      ·         ──────────┬──────────
-     ·                   ╰── 10
+     ·                   ╰── 8
  128 │         // Handle the reset logic
  129 │ ╭─▶     if cr.reset.any() {
  130 │ │           d.write_address = bits(0);
@@ -72,10 +67,10 @@
  136 │ │           o.ram_write_address = bits(0);
  137 │ │           o.overflow = false;
  138 │ ├─▶     }
-     · ╰──── 11
+     · ╰──── 9
  139 │         (o, d)
      ·         ───┬──
-     ·            ╰── 12
+     ·            ╰── 10
  140 │     }
      ╰────
   help: This is a combinatorial pathway between input.data# and output.overflow. Consider adding a flip flop or redesigning to eliminate the path.

@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use miette::{Diagnostic, SourceSpan};
+use miette::{Diagnostic, LabeledSpan, SourceSpan};
 use thiserror::Error;
 
 use crate::ast::SourcePool;
@@ -21,7 +21,7 @@ pub enum NetListICE {
 #[derive(Debug, Error)]
 pub struct NetLoopError {
     pub src: SourcePool,
-    pub elements: Vec<(Option<String>, SourceSpan)>,
+    pub elements: Vec<LabeledSpan>,
 }
 
 impl std::fmt::Display for NetLoopError {
@@ -40,9 +40,7 @@ impl Diagnostic for NetLoopError {
         ))
     }
     fn labels<'a>(&'a self) -> Option<Box<dyn Iterator<Item = miette::LabeledSpan> + 'a>> {
-        Some(Box::new(self.elements.iter().map(|(text, span)| {
-            miette::LabeledSpan::new_primary_with_span(text.clone(), *span)
-        })))
+        Some(Box::new(self.elements.iter().cloned()))
     }
 }
 

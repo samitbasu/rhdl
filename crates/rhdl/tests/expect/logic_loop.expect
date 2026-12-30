@@ -1,37 +1,28 @@
   × Logic Loop
   ╰─▶ Design contains a logic loop
-    ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:22:38]
- 21 │     #[kernel]
+    ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:23:10]
  22 │     pub fn inverter(_cr: ClockReset, i: bool, _q: ()) -> (bool, ()) {
-    ·                                      ───┬───┬
-    ·                                         ╰── i
-    ·                                         ╰── i
  23 │         (!i, ())
-    ·          ───
+    ·          ─┬
+    ·           ╰── 5, 10
  24 │     }
     ╰────
-    ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:57:45]
- 56 │      #[kernel]
- 57 │      pub fn logic_loop(_cr: ClockReset, i: bool, q: Q) -> (bool, D) {
-    ·                                                  ──┬─┬
-    ·                                                    │ ╰── q.right
-    ·                                                    ╰── q.left
- 58 │          let mut d = D::default();
- 59 │ ╭──▶     if i {
- 60 │ ││           d.left = q.right;
-    · ││           ┬        ───────
-    · ││           ╰── d.left
- 61 │ ││           d.right = q.left;
-    · ││           ┬┬        ──────
-    · ││           │╰── d.right
-    · ││           ╰── d.left
- 62 │ ├──▶     }
-    · ╰───── d.left
-    · ╰───── d.right
- 63 │          (q.left, d)
-    ·          ─────┬─────┬
-    ·               │     ╰── .1.right
-    ·               ╰── .1.left
- 64 │      }
+    ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:59:5]
+ 58 │         let mut d = D::default();
+ 59 │ ╭─▶     if i {
+ 60 │ │           d.left = q.right;
+    · │           ────────┬───────┬
+    · │                   │       ╰── 6
+    · │                   ╰── 7
+ 61 │ │           d.right = q.left;
+    · │           ────────┬───────┬
+    · │                   │       ╰── 1
+    · │                   ╰── 2
+ 62 │ ├─▶     }
+    · ╰──── 3, 8
+ 63 │         (q.left, d)
+    ·         ─────┬─────
+    ·              ╰── 4, 9
+ 64 │     }
     ╰────
   help: Design contains a loop.  You need to either insert a flip flop on the path or otherwise break the loop.
