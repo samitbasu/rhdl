@@ -34,7 +34,7 @@ pub enum CircuitPort {
     Output,
 }
 
-#[derive(Clone, Hash)]
+#[derive(Clone, Hash, Debug)]
 pub enum WireOrigin {
     Kernel(SourceDetails),
     Port {
@@ -116,9 +116,9 @@ impl Object {
                 "{}.{}",
                 circuit.dotted(),
                 match port {
-                    CircuitPort::ClockReset => "clk_rst",
-                    CircuitPort::Input => "input",
-                    CircuitPort::Output => "output",
+                    CircuitPort::ClockReset => "cr",
+                    CircuitPort::Input => "i",
+                    CircuitPort::Output => "o",
                 }
             )),
             WireOrigin::Kernel(source) => source.name.clone(),
