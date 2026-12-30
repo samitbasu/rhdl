@@ -6,21 +6,21 @@
 //! outputs that are arrays of the inputs and outputs of the individual circuits.
 //!
 #![doc = badascii_doc::badascii!(r"
-            [0]   I   +-------+   O    +          
-         +----------->| C 0   +------->|          
-         |            +-------+        |          
-         |                             |          
-         |  [1]   I   +-------+   O    |          
-         +----------->| C 1   +------->|          
-         |            +-------+        |          
-         |                             |          
- [I;N]   |                .            | [O;N]    
+            [0]   I   +-------+   O    +
+         +----------->| C 0   +------->|
+         |            +-------+        |
+         |                             |
+         |  [1]   I   +-------+   O    |
+         +----------->| C 1   +------->|
+         |            +-------+        |
+         |                             |
+ [I;N]   |                .            | [O;N]
 +--------+                .            +--------->
-         |                .            |          
-         |                             |          
-         | [N-1]  I   +-------+   O    |          
-         +----------->| C N-1 +------->|          
-                      +-------+        +          
+         |                .            |
+         |                             |
+         | [N-1]  I   +-------+   O    |
+         +----------->| C N-1 +------->|
+                      +-------+        +
 ")]
 //!
 //! Here, there are `N` instances of circuit `C`, each taking an input of type `I`
@@ -35,7 +35,8 @@ use crate::{
         scoped_name::ScopedName,
     },
     digital_fn::NoCircuitKernel,
-    ntl, trace_pop_path, trace_push_path,
+    ntl::{self},
+    trace_pop_path, trace_push_path,
     types::path::{Path, bit_range},
 };
 
@@ -81,6 +82,7 @@ impl<T: Circuit, const N: usize> Circuit for [T; N] {
             .collect::<Result<Vec<_>, RHDLError>>()?;
         let name = scoped_name.to_string();
         Ok(Descriptor {
+            netlist: Some(netlist::<T, N>(&scoped_name, &children)?),
             name: scoped_name,
             input_kind: Self::I::static_kind(),
             output_kind: Self::O::static_kind(),
@@ -88,7 +90,6 @@ impl<T: Circuit, const N: usize> Circuit for [T; N] {
             q_kind: Kind::Empty,
             kernel: None,
             hdl: Some(hdl::<T, N>(&name, &children)?),
-            netlist: Some(netlist::<T, N>(&name, &children)?),
             _phantom: std::marker::PhantomData,
         })
     }
@@ -145,7 +146,7 @@ fn hdl<T: Circuit, const N: usize>(
 }
 
 fn netlist<T: Circuit, const N: usize>(
-    name: &str,
+    name: &ScopedName,
     children: &[Descriptor<AsyncKind>],
 ) -> Result<ntl::Object, RHDLError> {
     let mut builder = ntl::Builder::new(name);

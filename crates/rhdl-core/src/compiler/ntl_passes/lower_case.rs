@@ -104,11 +104,7 @@ mod tests {
     };
 
     fn details() -> WireDetails {
-        WireDetails {
-            source_details: None,
-            kind: Kind::Bits(1),
-            bit: 0,
-        }
+        WireDetails::for_test(Kind::Bits(1), 0)
     }
 
     fn reg(object: &mut Object) -> Wire {

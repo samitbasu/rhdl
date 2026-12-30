@@ -110,11 +110,10 @@ fn build_synchronous_netlist<C: Synchronous>(
     kernel: &rtl::Object,
     children: &[Descriptor<SyncKind>],
 ) -> Result<ntl::Object, RHDLError> {
-    let name = scoped_name.to_string();
     // Construct the netlist for the update function
     let update_netlist = build_ntl_from_rtl(kernel);
     // Create a manual builder for the top level netlist
-    let mut builder = ntl::builder::Builder::new(&name);
+    let mut builder = ntl::builder::Builder::new(scoped_name);
     // This is the kind of output of the update kernel - it must be equal to
     // (Update::O, Update::D)
     // The update_fg will have 3 arguments (rst,i,q) and 2 outputs (o,d)
@@ -125,7 +124,7 @@ fn build_synchronous_netlist<C: Synchronous>(
     let input_kind: Kind = C::I::static_kind();
     // The inputs to the circuit are [cr, I], the output is [O]
     // Allocate these as inputs to the netlist
-    let top_cr = builder.add_input(crate::ClockReset::static_kind());
+    let top_cr = builder.add_clock_reset_input();
     let top_i = builder.add_input(input_kind);
     let top_o = builder.allocate_outputs(output_kind);
     // Link in the update code.
@@ -174,7 +173,7 @@ fn build_synchronous_netlist<C: Synchronous>(
             })?;
         // Merge the child's netlist into ours
         let child_offset = builder.import(netlist);
-        log::debug!("Link child {child_name} into descriptor for {name}");
+        log::debug!("Link child {child_name} into descriptor for {scoped_name}");
         // Connect the child's clock and reset to the top level clock and reset
         for (&top_cr, &child_cr) in top_cr.iter().zip(&netlist.inputs[0]) {
             builder.copy_from_to(top_cr, child_offset(child_cr.into()));

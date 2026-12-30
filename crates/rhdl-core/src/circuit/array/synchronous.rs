@@ -7,24 +7,24 @@
 //! clock and reset are automatically fed to each individual circuit.
 //!
 #![doc = badascii_doc::badascii!(r"
-            [0]   I   +-------+   O    +          
-         +----------->| C 0   +------->|          
-         |            +-------+        |          
-         |               ^ cr          |          
-         |     +---------+             |          
-         |  [1]   I   +-------+   O    |          
-         +----------->| C 1   +------->|          
-         |     +      +-------+        |          
-         |     |        ^ cr           |          
- [I;N]   |     +--------+ .            | [O;N]    
+            [0]   I   +-------+   O    +
+         +----------->| C 0   +------->|
+         |            +-------+        |
+         |               ^ cr          |
+         |     +---------+             |
+         |  [1]   I   +-------+   O    |
+         +----------->| C 1   +------->|
+         |     +      +-------+        |
+         |     |        ^ cr           |
+ [I;N]   |     +--------+ .            | [O;N]
 +--------+     |          .            +--------->
-         |     |          .            |          
-         |     +                       |          
-         | [N-1]  I   +-------+   O    |          
-         +----------->| C N-1 +------->|          
-               +      +-------+        +          
-               |          ^ cr                    
-+--------------+----------+                       
+         |     |          .            |
+         |     +                       |
+         | [N-1]  I   +-------+   O    |
+         +----------->| C N-1 +------->|
+               +      +-------+        +
+               |          ^ cr
++--------------+----------+
 ")]
 //!
 //! Here, there are `N` instances of circuit `C`, each taking an input of type `I`
@@ -40,7 +40,7 @@ use crate::{
         scoped_name::ScopedName,
     },
     digital_fn::NoSynchronousKernel,
-    ntl, trace_pop_path, trace_push_path,
+    trace_pop_path, trace_push_path,
     types::path::{Path, bit_range},
 };
 use quote::{format_ident, quote};
@@ -95,6 +95,7 @@ impl<T: Synchronous, const N: usize> Synchronous for [T; N] {
             .collect::<Result<Vec<_>, RHDLError>>()?;
         let name = scoped_name.to_string();
         Ok(Descriptor {
+            netlist: Some(netlist::<T, N>(&scoped_name, &children)?),
             name: scoped_name,
             input_kind: Self::I::static_kind(),
             output_kind: Self::O::static_kind(),
@@ -102,7 +103,6 @@ impl<T: Synchronous, const N: usize> Synchronous for [T; N] {
             q_kind: Kind::Empty,
             kernel: None,
             hdl: Some(hdl::<T, N>(&name, &children)?),
-            netlist: Some(netlist::<T, N>(&name, &children)?),
             _phantom: std::marker::PhantomData,
         })
     }
@@ -165,14 +165,13 @@ fn hdl<T: Synchronous, const N: usize>(
 }
 
 fn netlist<T: Synchronous, const N: usize>(
-    name: &str,
+    name: &ScopedName,
     children: &[Descriptor<SyncKind>],
-) -> Result<ntl::Object, RHDLError> {
-    let mut builder = ntl::Builder::new(name);
-    let cr_kind: Kind = ClockReset::static_kind();
+) -> Result<crate::ntl::Object, RHDLError> {
+    let mut builder = crate::ntl::Builder::new(name);
     let input_kind: Kind = <[T; N] as SynchronousIO>::I::static_kind();
     let output_kind: Kind = <[T; N] as SynchronousIO>::O::static_kind();
-    let tcr = builder.add_input(cr_kind);
+    let tcr = builder.add_clock_reset_input();
     let ti = builder.add_input(input_kind);
     let to = builder.allocate_outputs(output_kind);
     for (i, child_descriptor) in children.iter().enumerate() {
@@ -192,5 +191,5 @@ fn netlist<T: Synchronous, const N: usize>(
             builder.copy_from_to(offset(*c), t);
         }
     }
-    builder.build(ntl::builder::BuilderMode::Synchronous)
+    builder.build(crate::ntl::builder::BuilderMode::Synchronous)
 }

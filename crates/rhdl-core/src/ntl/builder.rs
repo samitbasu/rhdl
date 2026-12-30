@@ -1,10 +1,10 @@
 use crate::ast::spanned_source::SpannedSourceSet;
 use crate::circuit::descriptor::{AsyncKind, SyncKind};
 use crate::common::symtab::RegisterId;
-use crate::ntl::object::WireDetails;
+use crate::ntl::object::{CircuitPort, WireDetails, WireOrigin};
 use crate::ntl::spec::{self, Assign, BlackBoxId, WireKind};
 use crate::types::digital::Digital;
-use crate::{ClockReset, Descriptor, Kind, RHDLError};
+use crate::{ClockReset, Descriptor, Kind, RHDLError, ScopedName};
 use crate::{
     compiler::optimize_ntl,
     ntl::{
@@ -23,10 +23,10 @@ pub enum BuilderMode {
 }
 
 impl Builder {
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: &ScopedName) -> Self {
         Self {
             object: Object {
-                name: name.into(),
+                name: name.clone(),
                 ..Default::default()
             },
         }
@@ -34,11 +34,14 @@ impl Builder {
     pub fn add_code(&mut self, code: &SpannedSourceSet) {
         self.object.code.extend(code.sources.clone());
     }
-    pub fn add_input(&mut self, kind: Kind) -> Vec<RegisterId<WireKind>> {
+    fn add_input_with_port(&mut self, port: CircuitPort, kind: Kind) -> Vec<RegisterId<WireKind>> {
         let ret = (0..kind.bits())
             .map(|ndx| {
                 let wd = WireDetails {
-                    source_details: None,
+                    origin: WireOrigin::Port {
+                        circuit: self.object.name.clone(),
+                        port,
+                    },
                     kind,
                     bit: ndx,
                 };
@@ -49,11 +52,21 @@ impl Builder {
         self.object.inputs.push(ret.clone());
         ret
     }
+    pub fn add_clock_reset_input(&mut self) -> Vec<RegisterId<WireKind>> {
+        let cr_kind: Kind = ClockReset::static_kind();
+        self.add_input_with_port(CircuitPort::ClockReset, cr_kind)
+    }
+    pub fn add_input(&mut self, kind: Kind) -> Vec<RegisterId<WireKind>> {
+        self.add_input_with_port(CircuitPort::Input, kind)
+    }
     pub fn allocate_outputs(&mut self, kind: Kind) -> Vec<RegisterId<WireKind>> {
         let ret = (0..kind.bits())
             .map(|ndx| {
                 let wd = WireDetails {
-                    source_details: None,
+                    origin: WireOrigin::Port {
+                        circuit: self.object.name.clone(),
+                        port: CircuitPort::Output,
+                    },
                     kind,
                     bit: ndx,
                 };
@@ -95,8 +108,7 @@ impl Builder {
 }
 
 pub fn circuit_black_box(descriptor: &Descriptor<AsyncKind>) -> Result<Object, RHDLError> {
-    let flat_name = descriptor.name.to_string();
-    let mut builder = Builder::new(&flat_name);
+    let mut builder = Builder::new(&descriptor.name);
     let hdl = descriptor.hdl()?;
     let arg0 = builder.add_input(descriptor.input_kind);
     let out = builder.allocate_outputs(descriptor.output_kind);
@@ -118,11 +130,10 @@ pub fn circuit_black_box(descriptor: &Descriptor<AsyncKind>) -> Result<Object, R
 }
 
 pub fn synchronous_black_box(descriptor: &Descriptor<SyncKind>) -> Result<Object, RHDLError> {
-    let flat_name = descriptor.name.to_string();
-    let mut builder = Builder::new(&flat_name);
+    let mut builder = Builder::new(&descriptor.name);
     let hdl = descriptor.hdl()?;
     // This is the Clock/Reset input
-    let arg0 = builder.add_input(ClockReset::static_kind());
+    let arg0 = builder.add_clock_reset_input();
     let arg1 = builder.add_input(descriptor.input_kind);
     let out = builder.allocate_outputs(descriptor.output_kind);
     builder.object.black_boxes.push(BlackBox {
@@ -143,7 +154,7 @@ pub fn synchronous_black_box(descriptor: &Descriptor<SyncKind>) -> Result<Object
     builder.build(BuilderMode::Synchronous)
 }
 
-pub fn constant<T: Digital>(val: &T, name: &str) -> Result<Object, RHDLError> {
+pub fn constant<T: Digital>(val: &T, name: &ScopedName) -> Result<Object, RHDLError> {
     let mut builder = Builder::new(name);
     let bits = val
         .bin()
@@ -151,7 +162,7 @@ pub fn constant<T: Digital>(val: &T, name: &str) -> Result<Object, RHDLError> {
         .enumerate()
         .map(|(ndx, val)| {
             let wire_details = WireDetails {
-                source_details: None,
+                origin: WireOrigin::Constant(name.clone()),
                 kind: T::static_kind(),
                 bit: ndx,
             };

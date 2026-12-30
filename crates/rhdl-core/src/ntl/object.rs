@@ -1,9 +1,7 @@
 use crate::{
-    BitX, HDLDescriptor, Kind, RHDLError,
+    BitX, HDLDescriptor, Kind, RHDLError, ScopedName,
     ast::{SourceLocation, spanned_source::SpannedSourceSet},
     common::symtab::{RegisterId, SymbolTable},
-    compiler::mir::error::RHDLCompileError,
-    error::rhdl_error,
     ntl::{
         hdl::build_hdl,
         spec::{OpCode, Wire, WireKind},
@@ -29,16 +27,33 @@ pub struct BlackBox {
     pub mode: BlackBoxMode,
 }
 
+#[derive(Clone, Hash, Copy, Debug)]
+pub enum CircuitPort {
+    ClockReset,
+    Input,
+    Output,
+}
+
+#[derive(Clone, Hash)]
+pub enum WireOrigin {
+    Kernel(SourceDetails),
+    Port {
+        circuit: ScopedName,
+        port: CircuitPort,
+    },
+    Constant(ScopedName),
+}
+
 #[derive(Clone, Hash)]
 pub struct WireDetails {
-    pub source_details: Option<SourceDetails>,
+    pub origin: WireOrigin,
     pub kind: Kind,
     pub bit: usize,
 }
 
 #[derive(Clone, Default, Hash)]
 pub struct Object {
-    pub name: String,
+    pub name: ScopedName,
     pub inputs: Vec<Vec<RegisterId<WireKind>>>,
     pub outputs: Vec<Wire>,
     pub ops: Vec<LocatedOpCode>,
@@ -55,9 +70,7 @@ pub struct BitDescription {
 
 impl std::fmt::Display for BitDescription {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if let Some(root) = &self.root {
-            write!(f, "{}", root)?;
-        }
+        write!(f, "{}", self.root.as_deref().unwrap_or("(temp)"))?;
         write!(f, "{}", self.bit_name)?;
         Ok(())
     }
@@ -97,18 +110,20 @@ impl Object {
     }
     pub fn describe(&self, wire: Wire) -> Result<BitDescription, RHDLError> {
         let details = &self.symtab[wire];
-        let root = details.source_details.as_ref().and_then(|d| d.name.clone());
-        let bit = bit_name(details.kind, details.bit).map_err(|inner| {
-            rhdl_error(RHDLCompileError {
-                cause: Box::new(inner).into(),
-                src: self.code.source(),
-                err_span: details
-                    .source_details
-                    .as_ref()
-                    .map_or(0..0, |source| self.code.span(source.location))
-                    .into(),
-            })
-        })?;
+        let root = match &details.origin {
+            WireOrigin::Constant(name) => Some(format!("{name:?}")),
+            WireOrigin::Port { circuit, port } => Some(format!(
+                "{}.{}",
+                circuit,
+                match port {
+                    CircuitPort::ClockReset => "clk_rst",
+                    CircuitPort::Input => "input",
+                    CircuitPort::Output => "output",
+                }
+            )),
+            WireOrigin::Kernel(source) => source.name.clone(),
+        };
+        let bit = bit_name(details.kind, details.bit).expect("WireDetails has a valid bit index");
         Ok(BitDescription {
             root,
             bit_name: bit,
@@ -123,46 +138,49 @@ pub struct LocatedOpCode {
 }
 
 #[cfg(test)]
+impl WireDetails {
+    /// A wire for tests that don't care where it came from.
+    pub(crate) fn for_test(kind: Kind, bit: usize) -> Self {
+        Self {
+            origin: WireOrigin::Port {
+                circuit: "test".into(),
+                port: CircuitPort::Input,
+            },
+            kind,
+            bit,
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
-    use crate::{compiler::mir::error::ICE, types::path::PathError};
+    use crate::ast::ast_impl::{FunctionId, NodeId};
 
     use super::*;
 
-    fn describe(kind: Kind, bit: usize) -> Result<BitDescription, RHDLError> {
+    fn describe(details: WireDetails) -> Result<BitDescription, RHDLError> {
         let mut object = Object::default();
-        let wire = object.symtab.reg(
-            (),
-            WireDetails {
-                source_details: None,
-                kind,
-                bit,
-            },
-        );
+        let wire = object.symtab.reg((), details);
         object.describe(wire)
     }
 
     #[test]
     fn a_wire_with_no_name_is_described_by_its_bit() {
-        let description = describe(Kind::make_bits(2), 1).unwrap();
-        assert!(description.root.is_none());
-        assert_eq!(description.to_string(), "[1]");
+        let loc = SourceLocation {
+            func: FunctionId::from(1),
+            node: NodeId::new(7),
+        };
+        let description = describe(WireDetails {
+            origin: WireOrigin::Kernel(loc.into()),
+            ..WireDetails::for_test(Kind::make_bits(2), 1)
+        })
+        .unwrap();
+        assert_eq!(description.to_string(), "(temp)[1]");
     }
 
     #[test]
-    fn a_wire_past_the_end_of_its_kind_is_an_ice() {
-        let Err(RHDLError::RHDLInternalCompilerError(err)) = describe(Kind::make_bits(2), 2) else {
-            panic!("Expected an ICE");
-        };
-        let ICE::RHDLError(inner) = err.cause else {
-            panic!("Expected an ICE that wraps an error");
-        };
-        let RHDLError::RHDLErrorPath(inner) = inner.as_ref() else {
-            panic!("Expected a PathError");
-        };
-        let PathError::BitIndexOutOfBounds { bit, kind } = inner.as_ref() else {
-            panic!("Expected a PathError::BitIndexOutOfBounds");
-        };
-        assert_eq!(kind, &Kind::make_bits(2));
-        assert_eq!(bit, &2);
+    #[should_panic(expected = "WireDetails has a valid bit index")]
+    fn a_wire_past_the_end_of_its_kind_panics() {
+        let _ = describe(WireDetails::for_test(Kind::make_bits(2), 2));
     }
 }

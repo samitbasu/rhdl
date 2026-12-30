@@ -7,8 +7,14 @@
 //! is itself inside the top-level module named `top`.
 
 /// A hierarchical scoped name for circuit components.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash, Default)]
 pub struct ScopedName(Vec<String>);
+
+impl std::fmt::Debug for ScopedName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0.join("."))
+    }
+}
 
 impl ScopedName {
     /// Create a new scoped name that represents the top-level scope.

@@ -192,11 +192,7 @@ mod tests {
     fn a_loop_upstream_of_the_output_is_reported() {
         let mut object = Object::default();
         let [a, b, near, output] = std::array::from_fn(|_| {
-            let details = WireDetails {
-                source_details: None,
-                kind: Kind::Bits(1),
-                bit: 0,
-            };
+            let details = WireDetails::for_test(Kind::Bits(1), 0);
             object.symtab.reg((), details)
         });
         object.ops = [(b, a), (a, b), (near, b), (output, near)]

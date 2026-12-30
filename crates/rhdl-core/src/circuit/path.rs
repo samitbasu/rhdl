@@ -190,20 +190,20 @@ mod tests {
     use super::*;
     use crate::{
         Kind,
+        ast::{
+            SourceLocation,
+            ast_impl::{FunctionId, NodeId},
+        },
         ntl::{
             Object,
-            object::WireDetails,
+            object::{WireDetails, WireOrigin},
             spec::{BlackBox, BlackBoxId, Wire, assign},
         },
     };
 
     fn regs<const N: usize>(object: &mut Object) -> [Wire; N] {
         std::array::from_fn(|_| {
-            let details = WireDetails {
-                source_details: None,
-                kind: Kind::Bits(1),
-                bit: 0,
-            };
+            let details = WireDetails::for_test(Kind::Bits(1), 0);
             object.symtab.reg((), details)
         })
     }
@@ -308,5 +308,29 @@ mod tests {
             loc: None,
         });
         assert_eq!(route(&ops, &[a], &[c]), None);
+    }
+
+    /// Unnamed values have nothing to say that they hold the same variable.
+    #[test]
+    fn a_copy_between_unnamed_values_is_not_a_carried_copy() {
+        let mut object = Object::default();
+        let [a, b] = std::array::from_fn(|_| {
+            let loc = SourceLocation {
+                func: FunctionId::from(1),
+                node: NodeId::new(7),
+            };
+            let details = WireDetails {
+                origin: WireOrigin::Kernel(loc.into()),
+                ..WireDetails::for_test(Kind::Bits(1), 0)
+            };
+            object.symtab.reg((), details)
+        });
+        let ops = copies(&[(b, a)]);
+        let step = Step {
+            op: &ops[0],
+            from: a.reg().unwrap(),
+            to: b.reg().unwrap(),
+        };
+        assert!(!is_carried_copy(&object, &step).unwrap());
     }
 }

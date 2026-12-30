@@ -5,15 +5,15 @@
 //! you can create a new circuit that represents the composition of A followed by B.
 //!
 #![doc = badascii_doc::badascii!(r"
-  +---+Chain<A, B> +---------+  
-  |                          |  
-  +  I   +----+  P  +----+   |  
-+------->|    +---->|    | O +  
+  +---+Chain<A, B> +---------+
+  |                          |
+  +  I   +----+  P  +----+   |
++------->|    +---->|    | O +
   |  cr  | A  |     | B  +----->
-+----+-->|    |  +->|    |   +  
-  +  |   +----+  |  +----+   |  
-  |  +-----------+           |  
-  +--------------------------+  
++----+-->|    |  +->|    |   +
+  +  |   +----+  |  +----+   |
+  |  +-----------+           |
+  +--------------------------+
 ")]
 //!
 //! The input type of the composed circuit is the input type of A,
@@ -86,13 +86,13 @@ where
         let b_descriptor = self.b.descriptor(scoped_name.with("b"))?;
         let name = scoped_name.to_string();
         Ok(Descriptor::<SyncKind> {
+            netlist: Some(self.netlist(&scoped_name, &a_descriptor, &b_descriptor)?),
             name: scoped_name,
             input_kind: a_descriptor.input_kind,
             output_kind: b_descriptor.output_kind,
             d_kind: Kind::Empty,
             q_kind: Kind::Empty,
             kernel: None,
-            netlist: Some(self.netlist(&name, &a_descriptor, &b_descriptor)?),
             hdl: Some(self.hdl(&name, &a_descriptor, &b_descriptor)?),
             _phantom: std::marker::PhantomData,
         })
@@ -164,7 +164,7 @@ where
 
     fn netlist(
         &self,
-        name: &str,
+        name: &ScopedName,
         a_descriptor: &Descriptor<SyncKind>,
         b_descriptor: &Descriptor<SyncKind>,
     ) -> Result<ntl::Object, RHDLError> {
@@ -173,7 +173,7 @@ where
         let output_kind: Kind = <B as SynchronousIO>::O::static_kind();
         // The inputs to the circuit are [cr, I], the output is [O]
         // Allocate these as inputs to the netlist
-        let top_cr = builder.add_input(ClockReset::static_kind());
+        let top_cr = builder.add_clock_reset_input();
         let top_i = builder.add_input(input_kind);
         let top_o = builder.allocate_outputs(output_kind);
         // Link in the A and B children

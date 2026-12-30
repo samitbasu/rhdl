@@ -9,31 +9,31 @@
 //! # Motivation
 //!
 //! Note that in the canonical diagram of a synchronous circuit, the clock and
-//! reset signals are injected into the design and into each of the children.  
+//! reset signals are injected into the design and into each of the children.
 #![doc = badascii_doc::badascii!(r"
-        +---------------------------------------------------------------+        
-        |   +--+ SynchronousIO::I           SynchronousIO::O +--+       |        
-  input |   v               +-----------------------+           v       | output 
+        +---------------------------------------------------------------+
+        |   +--+ SynchronousIO::I           SynchronousIO::O +--+       |
+  input |   v               +-----------------------+           v       | output
  +----->+------------------>|input            output+-------------------+------->
-        | +---------------->|c&r      Kernel        |                   |        
-        | |            +--->|q                     d+-----+             |        
-        | |            |    +-----------------------+     |             |        
-        | |            |                                  |             |        
-        | |            |    +-----------------------+     |             |        
-        | |q.child_1+> +----+o        child_1      i|<----+ <+d.child_1 |        
-        | +-----------+|+-->|c&r                    |     |             |        
-        | |            |    +-----------------------+     |             |        
-        | |            |                                  |             |        
-  clock | |            |    +-----------------------+     |             |        
-& reset | |q.child_2+> +----+o        child_2      i|<----+ <+d.child_2 |        
- +------+-+---------------->|c&r                    |                   |        
-  (c&r) |                   +-----------------------+                   |        
-        +---------------------------------------------------------------+        
+        | +---------------->|c&r      Kernel        |                   |
+        | |            +--->|q                     d+-----+             |
+        | |            |    +-----------------------+     |             |
+        | |            |                                  |             |
+        | |            |    +-----------------------+     |             |
+        | |q.child_1+> +----+o        child_1      i|<----+ <+d.child_1 |
+        | +-----------+|+-->|c&r                    |     |             |
+        | |            |    +-----------------------+     |             |
+        | |            |                                  |             |
+  clock | |            |    +-----------------------+     |             |
+& reset | |q.child_2+> +----+o        child_2      i|<----+ <+d.child_2 |
+ +------+-+---------------->|c&r                    |                   |
+  (c&r) |                   +-----------------------+                   |
+        +---------------------------------------------------------------+
 ")]
 //! In particular, note that the input type [SynchronousIO::I](crate::SynchronousIO::I) of the synchronous
 //! circuit does not explicitly include the clock and reset lines.  This makes it easier to compose synchronous
 //! circuits together, since you don't need to explicitly feed the clock and reset signals into each
-//! child.  
+//! child.
 //!
 //! Asynchronous [Circuit](crate::Circuit) circuits, on the other hand, have no implicit signals injected,
 //! and all input and output signals must appear in [CircuitIO::I](crate::CircuitIO::I) and [CircuitIO::O](crate::CircuitIO::O).
@@ -41,17 +41,17 @@
 //! clock and reset signals explicit.  This is what the [Adapter](Adapter) struct does.
 //!
 #![doc = badascii_doc::badascii!(r"
-                     +--+Adapter+-------------------------------+               
-        Adapter::I   |                                          |               
-          .input     |   SynchronousIO::I       SynchronousIO::O|               
-    +--------------+ |         + (T)                     + (U)  |               
-      signal<T,D>  | +         v       +-------------+   v      +  Adapter::O   
+                     +--+Adapter+-------------------------------+
+        Adapter::I   |                                          |
+          .input     |   SynchronousIO::I       SynchronousIO::O|
+    +--------------+ |         + (T)                     + (U)  |
+      signal<T,D>  | +         v       +-------------+   v      +  Adapter::O
                    +------------------>| Synchronous +------------------------->
-                     + +-------------->|   Circuit   |          +  signal<U,D>  
-        Adapter::I   + |               +-------------+          |               
-          .clock +-----+                                        |               
-          .reset     +                           Domain D       |               
-signal<ClockReset,D> +------------------------------------------+               
+                     + +-------------->|   Circuit   |          +  signal<U,D>
+        Adapter::I   + |               +-------------+          |
+          .clock +-----+                                        |
+          .reset     +                           Domain D       |
+signal<ClockReset,D> +------------------------------------------+
 ")]
 //!
 //! Note that the adapter also assigns a domain D to the clock and reset signals, as well
@@ -60,7 +60,7 @@ signal<ClockReset,D> +------------------------------------------+
 //! the clock and reset are also synchronous.  This is important for correct operation of the
 //! synchronous circuit.  If that requirement is violated, then you may end up with undefined behavior
 //! and/or data corruption!!
-//!  
+//!
 use crate::{
     Circuit, CircuitDQ, CircuitIO, ClockReset, Digital, DigitalFn, Domain, HDLDescriptor, Kind,
     RHDLError, Signal, Synchronous, Timed,
@@ -70,7 +70,7 @@ use crate::{
         scoped_name::ScopedName,
     },
     digital_fn::NoCircuitKernel,
-    ntl,
+    ntl::{self},
     types::{kind::Field, signal::signal},
 };
 
@@ -181,6 +181,7 @@ impl<C: Synchronous, D: Domain> Circuit for Adapter<C, D> {
         let child_descriptor = self.circuit.descriptor(scoped_name.with("inner"))?;
         let name = scoped_name.to_string();
         Ok(Descriptor::<AsyncKind> {
+            netlist: Some(self.netlist(&scoped_name, &child_descriptor)?),
             name: scoped_name,
             input_kind: <<Self as CircuitIO>::I as Digital>::static_kind(),
             output_kind: <<Self as CircuitIO>::O as Digital>::static_kind(),
@@ -188,7 +189,6 @@ impl<C: Synchronous, D: Domain> Circuit for Adapter<C, D> {
             q_kind: <<Self as CircuitDQ>::Q as Digital>::static_kind(),
             kernel: None,
             hdl: Some(self.hdl(&name, &child_descriptor)?),
-            netlist: Some(self.netlist(&name, &child_descriptor)?),
             _phantom: std::marker::PhantomData,
         })
     }
@@ -251,7 +251,7 @@ impl<C: Synchronous, D: Domain> Adapter<C, D> {
     }
     fn netlist(
         &self,
-        name: &str,
+        name: &ScopedName,
         child_descriptor: &Descriptor<SyncKind>,
     ) -> Result<ntl::Object, RHDLError> {
         let mut builder = ntl::Builder::new(name);

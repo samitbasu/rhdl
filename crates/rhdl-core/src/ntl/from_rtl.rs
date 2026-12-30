@@ -4,6 +4,7 @@ use crate::BitX;
 use crate::ast::SourceLocation;
 use crate::ntl;
 use crate::ntl::object::WireDetails;
+use crate::ntl::object::WireOrigin;
 use crate::ntl::spec::Binary;
 use crate::ntl::spec::Not;
 use crate::ntl::spec::Select;
@@ -53,7 +54,7 @@ impl<'a> NtlBuilder<'a> {
     fn new(object: &'a rtl::Object) -> Self {
         let btl = ntl::object::Object {
             code: object.symbols.source_set.clone(),
-            name: object.name.clone(),
+            name: object.name.as_str().into(),
             ..Default::default()
         };
         Self {
@@ -101,7 +102,7 @@ impl<'a> NtlBuilder<'a> {
                     .enumerate()
                     .map(|(ndx, &b)| {
                         let wd = WireDetails {
-                            source_details: Some(details.clone()),
+                            origin: WireOrigin::Kernel(details.clone()),
                             kind,
                             bit: ndx,
                         };
@@ -114,7 +115,7 @@ impl<'a> NtlBuilder<'a> {
                 (0..reg)
                     .map(|ndx| {
                         let wd = WireDetails {
-                            source_details: Some(details.clone()),
+                            origin: WireOrigin::Kernel(details.clone()),
                             kind,
                             bit: ndx,
                         };
@@ -213,7 +214,7 @@ impl<'a> NtlBuilder<'a> {
         let use_unsigned = matches!(cast.kind, tl::CastKind::Unsigned)
             || (matches!(cast.kind, tl::CastKind::Resize) && !lhs_signed);
         let wd = WireDetails {
-            source_details: Some(loc.into()),
+            origin: WireOrigin::Kernel(loc.into()),
             kind: self.object.kind(cast.arg),
             bit: 0,
         };
