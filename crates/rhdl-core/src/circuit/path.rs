@@ -14,7 +14,6 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use miette::{LabeledSpan, SourceSpan};
 
 use crate::{
-    RHDLError,
     common::symtab::RegisterId,
     ntl::{
         Object,
@@ -148,7 +147,7 @@ pub(crate) fn find_shortest_path<'a>(
 /// Leaves out steps that have no source location, and copies
 /// that only carry a value along under the same name (e.g.,
 /// when a struct is copied, it will generate copies for each field).
-pub fn build_numbered_labels(ntl: &Object, steps: &[Step]) -> Result<Vec<LabeledSpan>, RHDLError> {
+pub fn build_numbered_labels(ntl: &Object, steps: &[Step]) -> Vec<LabeledSpan> {
     let mut labels: Vec<(SourceSpan, Vec<String>)> = vec![];
     let mut number = 0;
     for step in steps {
@@ -157,7 +156,7 @@ pub fn build_numbered_labels(ntl: &Object, steps: &[Step]) -> Result<Vec<Labeled
         let Some(loc) = step.op.loc else {
             continue;
         };
-        if is_carried_copy(ntl, step)? {
+        if is_carried_copy(ntl, step) {
             continue;
         }
         number += 1;
@@ -167,22 +166,22 @@ pub fn build_numbered_labels(ntl: &Object, steps: &[Step]) -> Result<Vec<Labeled
             None => labels.push((span, vec![number.to_string()])),
         }
     }
-    Ok(labels
+    labels
         .into_iter()
         .map(|(span, numbers)| LabeledSpan::new_primary_with_span(Some(numbers.join(", ")), span))
-        .collect())
+        .collect()
 }
 
 /// A carried copy is one that "rides" along with a value that is already
 /// being copied.  For example, if a struct is copied, each field will be copied
 /// as well, but we don't want to label those copies as part of the path.
-fn is_carried_copy(ntl: &Object, step: &Step) -> Result<bool, RHDLError> {
+fn is_carried_copy(ntl: &Object, step: &Step) -> bool {
     if !matches!(step.op.op, OpCode::Assign(_)) {
-        return Ok(false);
+        return false;
     }
-    let from = ntl.describe(step.from.into())?;
-    let to = ntl.describe(step.to.into())?;
-    Ok(from.root.is_some() && from == to)
+    let from = ntl.describe(step.from.into());
+    let to = ntl.describe(step.to.into());
+    from.root.is_some() && from == to
 }
 
 #[cfg(test)]
@@ -190,20 +189,20 @@ mod tests {
     use super::*;
     use crate::{
         Kind,
+        ast::{
+            SourceLocation,
+            ast_impl::{FunctionId, NodeId},
+        },
         ntl::{
             Object,
-            object::WireDetails,
+            object::{WireDetails, WireOrigin},
             spec::{BlackBox, BlackBoxId, Wire, assign},
         },
     };
 
     fn regs<const N: usize>(object: &mut Object) -> [Wire; N] {
         std::array::from_fn(|_| {
-            let details = WireDetails {
-                source_details: None,
-                kind: Kind::Bits(1),
-                bit: 0,
-            };
+            let details = WireDetails::for_test(Kind::Bits(1), 0);
             object.symtab.reg((), details)
         })
     }
@@ -308,5 +307,29 @@ mod tests {
             loc: None,
         });
         assert_eq!(route(&ops, &[a], &[c]), None);
+    }
+
+    /// Unnamed values have nothing to say that they hold the same variable.
+    #[test]
+    fn a_copy_between_unnamed_values_is_not_a_carried_copy() {
+        let mut object = Object::default();
+        let [a, b] = std::array::from_fn(|_| {
+            let loc = SourceLocation {
+                func: FunctionId::from(1),
+                node: NodeId::new(7),
+            };
+            let details = WireDetails {
+                origin: WireOrigin::Kernel(loc.into()),
+                ..WireDetails::for_test(Kind::Bits(1), 0)
+            };
+            object.symtab.reg((), details)
+        });
+        let ops = copies(&[(b, a)]);
+        let step = Step {
+            op: &ops[0],
+            from: a.reg().unwrap(),
+            to: b.reg().unwrap(),
+        };
+        assert!(!is_carried_copy(&object, &step));
     }
 }

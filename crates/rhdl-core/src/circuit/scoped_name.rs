@@ -7,7 +7,7 @@
 //! is itself inside the top-level module named `top`.
 
 /// A hierarchical scoped name for circuit components.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash, Debug, Default)]
 pub struct ScopedName(Vec<String>);
 
 impl ScopedName {
@@ -35,6 +35,10 @@ impl ScopedName {
         let mut new = self.0.clone();
         new.push(name.into());
         Self(new)
+    }
+    /// Convert the scoped name into a dotted string representation.
+    pub fn dotted(&self) -> String {
+        self.0.join(".")
     }
 }
 

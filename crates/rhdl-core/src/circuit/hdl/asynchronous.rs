@@ -100,12 +100,11 @@ fn build_circuit_netlist<C: Circuit>(
     kernel: &rtl::Object,
     children: &[Descriptor<AsyncKind>],
 ) -> Result<ntl::Object, RHDLError> {
-    let name = scoped_name.to_string();
     // Build the netlist
     // First construct the netlist for the update function
     let update_netlist = build_ntl_from_rtl(kernel);
     // Create a manual builder for the top level netlist
-    let mut builder = ntl::builder::Builder::new(&name);
+    let mut builder = ntl::builder::Builder::new(scoped_name);
     let output_kind: Kind = C::O::static_kind();
     if output_kind.is_empty() {
         return Err(RHDLError::NoOutputsError);

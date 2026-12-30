@@ -5,11 +5,11 @@
 //!
 //! The schematic symbol is simple:
 #![doc = badascii_doc::badascii_formal!("
-++Constant+-+    
-|           | T  
+++Constant+-+
+|           | T
 |       val +--->
-|           |    
-+-----------+    
+|           |
++-----------+
 ")]
 //!
 //! There is no timing information, the constant
@@ -25,7 +25,7 @@
 #![doc = include_str!("../../examples/constant.rs")]
 //!```
 //!
-//! The simulation trace is pretty boring.  
+//! The simulation trace is pretty boring.
 #![doc = include_str!("../../doc/constant.md")]
 use quote::format_ident;
 use rhdl::{
@@ -73,13 +73,13 @@ impl<T: Digital> Synchronous for Constant<T> {
     fn descriptor(&self, scoped_name: ScopedName) -> Result<Descriptor<SyncKind>, RHDLError> {
         let name = scoped_name.to_string();
         Ok(Descriptor {
+            netlist: Some(constant(&self.value, &scoped_name)?),
             name: scoped_name,
             input_kind: Kind::Empty,
             output_kind: Self::O::static_kind(),
             d_kind: Kind::Empty,
             q_kind: Kind::Empty,
             kernel: None,
-            netlist: Some(constant(&self.value, &name)?),
             hdl: Some(self.hdl(&name)?),
             _phantom: std::marker::PhantomData,
         })
