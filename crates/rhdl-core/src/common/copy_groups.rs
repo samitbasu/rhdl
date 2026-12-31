@@ -1,6 +1,6 @@
 //! An analysis helper that determines equivalent
-//! sets of registers.  Uses the union-find algorithm
-//! to unify registers that are connected by copy instructions,
+//! sets of symbols.  Uses the union-find algorithm
+//! to unify symbols that are connected by copy instructions,
 //! and then provides a query interface that can be used
 //! by later passes.
 
@@ -8,56 +8,48 @@ use std::collections::HashMap;
 
 use ena::unify::InPlaceUnificationTable;
 
-use crate::{
-    common::{symtab::Symbol, unify_key::EnaKey},
-    ntl::{
-        Object,
-        spec::{OpCode, WireKind},
-        visit::visit_object_wires,
-    },
+use crate::common::{
+    symtab::{Symbol, SymbolKind},
+    unify_key::EnaKey,
 };
 
 /// A helper struct that tracks equivalent registers in an object
-///
-/// A couple of warnings on its use:
-/// - The object passed to the constructor must have it's ops in place.
-/// - There is no mechanism to tie it to the lifetime of the object.
-pub(crate) struct CopyGroups {
+pub struct CopyGroups<K: SymbolKind> {
     table: InPlaceUnificationTable<EnaKey>,
-    symbol_map: HashMap<Symbol<WireKind>, EnaKey>,
+    symbol_map: HashMap<Symbol<K>, EnaKey>,
 }
 
-impl CopyGroups {
-    pub(crate) fn new(object: &Object) -> Self {
+impl<K: SymbolKind> CopyGroups<K> {
+    pub fn new(equivs: impl Iterator<Item = (Symbol<K>, Symbol<K>)>) -> Self {
         let mut table = InPlaceUnificationTable::<EnaKey>::default();
-        let mut symbol_map = HashMap::<Symbol<WireKind>, EnaKey>::default();
-        visit_object_wires(object, |_sense, wire| {
-            symbol_map.entry(*wire).or_insert_with(|| table.new_key(()));
-        });
-        for op in &object.ops {
-            if let OpCode::Assign(assign) = &op.op {
-                let lhs_key = symbol_map[&assign.lhs];
-                let rhs_key = symbol_map[&assign.rhs];
-                table.union(lhs_key, rhs_key);
-            }
+        let mut symbol_map = HashMap::<Symbol<K>, EnaKey>::default();
+        for (sym1, sym2) in equivs {
+            let key1 = *symbol_map.entry(sym1).or_insert_with(|| table.new_key(()));
+            let key2 = *symbol_map.entry(sym2).or_insert_with(|| table.new_key(()));
+            table.union(key1, key2)
         }
         CopyGroups { table, symbol_map }
     }
-    pub(crate) fn are_copies(&mut self, sym1: Symbol<WireKind>, sym2: Symbol<WireKind>) -> bool {
-        let key1 = self.symbol_map[&sym1];
-        let key2 = self.symbol_map[&sym2];
+    pub fn are_copies(&mut self, sym1: Symbol<K>, sym2: Symbol<K>) -> bool {
+        if sym1 == sym2 {
+            return true;
+        }
+        let (Some(&key1), Some(&key2)) = (self.symbol_map.get(&sym1), self.symbol_map.get(&sym2))
+        else {
+            return false;
+        };
         self.table.find(key1) == self.table.find(key2)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::{
         BitX, Kind,
         ntl::{
+            Object,
             object::{LocatedOpCode, WireDetails},
-            spec::{Not, Wire, assign},
+            spec::{Not, OpCode, Wire, assign},
         },
     };
 
@@ -80,7 +72,7 @@ mod tests {
         push(&mut object, assign(d, c));
         push(&mut object, assign(b, a));
         push(&mut object, assign(c, b));
-        let mut groups = CopyGroups::new(&object);
+        let mut groups = object.copy_groups();
         assert!(groups.are_copies(a, d));
         assert!(groups.are_copies(d, a));
     }
@@ -91,7 +83,7 @@ mod tests {
         let [a, b, c] = regs(&mut object);
         push(&mut object, assign(b, a));
         push(&mut object, assign(c, a));
-        assert!(CopyGroups::new(&object).are_copies(b, c));
+        assert!(object.copy_groups().are_copies(b, c));
     }
 
     #[test]
@@ -101,7 +93,7 @@ mod tests {
         push(&mut object, assign(b, a));
         push(&mut object, OpCode::Not(Not { lhs: c, arg: b }));
         push(&mut object, assign(d, c));
-        let mut groups = CopyGroups::new(&object);
+        let mut groups = object.copy_groups();
         assert!(!groups.are_copies(a, c));
         assert!(!groups.are_copies(b, d));
     }
@@ -114,7 +106,7 @@ mod tests {
         let zero = object.symtab.lit(BitX::Zero, details());
         push(&mut object, assign(a, one));
         push(&mut object, assign(b, zero));
-        let mut groups = CopyGroups::new(&object);
+        let mut groups = object.copy_groups();
         assert!(groups.are_copies(a, one));
         assert!(!groups.are_copies(a, b));
     }
@@ -125,6 +117,18 @@ mod tests {
         let [a, b] = regs(&mut object);
         push(&mut object, assign(a, b));
         push(&mut object, assign(b, a));
-        assert!(CopyGroups::new(&object).are_copies(a, b));
+        assert!(object.copy_groups().are_copies(a, b));
+    }
+
+    #[test]
+    fn a_register_that_is_never_copied_equals_only_itself() {
+        let mut object = Object::default();
+        let [a, b, c, d] = regs(&mut object);
+        push(&mut object, assign(b, a));
+        let mut groups = object.copy_groups();
+        assert!(groups.are_copies(c, c));
+        assert!(!groups.are_copies(c, d));
+        assert!(!groups.are_copies(a, c));
+        assert!(!groups.are_copies(c, a));
     }
 }

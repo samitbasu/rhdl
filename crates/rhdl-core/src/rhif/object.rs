@@ -9,6 +9,7 @@ use crate::ast::KernelFlags;
 use crate::ast::SourceLocation;
 use crate::ast::SourcePool;
 use crate::ast::spanned_source::SpannedSourceSet;
+use crate::common::copy_groups::CopyGroups;
 use crate::common::symtab::{RegisterId, SymbolTable};
 use crate::rhif::spec::SlotKind;
 use crate::{
@@ -118,6 +119,19 @@ impl Object {
     pub fn slot_span(&self, slot: Slot) -> Range<usize> {
         let loc = &self.symtab[slot];
         self.symbols.span(loc.location)
+    }
+    /// Build a `CopyGroups` for this object
+    /// A couple of warnings on its use.  It assumes the ops are in place (if you
+    /// `std::mem::take` the ops, the result is empty).  There is no mechanism to
+    /// tie it to the lifetime of `self`.  So if you modify the object
+    /// you need to rebuild it.
+    #[must_use]
+    pub fn copy_groups(&self) -> CopyGroups<SlotKind> {
+        let equivs = self.ops.iter().filter_map(|lop| match &lop.op {
+            OpCode::Assign(assign) => Some((assign.lhs, assign.rhs)),
+            _ => None,
+        });
+        CopyGroups::new(equivs)
     }
 }
 

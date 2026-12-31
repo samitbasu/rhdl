@@ -1,7 +1,10 @@
 use crate::{
     BitX, HDLDescriptor, Kind, RHDLError, ScopedName,
     ast::{SourceLocation, spanned_source::SpannedSourceSet},
-    common::symtab::{RegisterId, SymbolTable},
+    common::{
+        copy_groups::CopyGroups,
+        symtab::{RegisterId, SymbolTable},
+    },
     ntl::{
         hdl::build_hdl,
         spec::{OpCode, Wire, WireKind},
@@ -128,6 +131,18 @@ impl Object {
             root,
             bit_name: bit,
         }
+    }
+    /// Build a `CopyGroups` for this object
+    /// A couple of warnings on its use.  It assumes the ops are in place (if you
+    /// `std::mem::take` the ops, the result is empty).  There is no mechanism to
+    /// tie it to the lifetime of `self`.  So if you modify the object
+    /// you need to rebuild it.
+    pub fn copy_groups(&self) -> CopyGroups<WireKind> {
+        let equivs = self.ops.iter().filter_map(|lop| match &lop.op {
+            OpCode::Assign(assign) => Some((assign.lhs, assign.rhs)),
+            _ => None,
+        });
+        CopyGroups::new(equivs)
     }
 }
 
