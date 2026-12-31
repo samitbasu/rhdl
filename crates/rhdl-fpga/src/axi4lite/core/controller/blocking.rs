@@ -252,12 +252,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_combinatorial_paths() -> miette::Result<()> {
+    fn test_hdl_generation() -> miette::Result<()> {
         let uut = BlockReadWriteController::default();
         let descriptor = uut.descriptor(ScopedName::top())?;
         let hdl = descriptor.hdl()?;
         let module = hdl.modules.pretty();
         expect_test::expect_file!["blocking_controller.vlog"].assert_eq(&module);
+        Ok(())
+    }
+
+    #[test]
+    fn no_combinatorial_paths() -> miette::Result<()> {
+        let uut = BlockReadWriteController::default();
         drc::no_combinatorial_paths(&uut)?;
         Ok(())
     }
