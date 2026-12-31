@@ -126,7 +126,7 @@ impl Object {
     /// tie it to the lifetime of `self`.  So if you modify the object
     /// you need to rebuild it.
     #[must_use]
-    pub fn copy_groups(&self) -> CopyGroups<SlotKind> {
+    pub(crate) fn copy_groups(&self) -> CopyGroups<SlotKind> {
         let equivs = self.ops.iter().filter_map(|lop| match &lop.op {
             OpCode::Assign(assign) => Some((assign.lhs, assign.rhs)),
             _ => None,

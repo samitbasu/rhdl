@@ -137,7 +137,8 @@ impl Object {
     /// `std::mem::take` the ops, the result is empty).  There is no mechanism to
     /// tie it to the lifetime of `self`.  So if you modify the object
     /// you need to rebuild it.
-    pub fn copy_groups(&self) -> CopyGroups<WireKind> {
+    #[must_use]
+    pub(crate) fn copy_groups(&self) -> CopyGroups<WireKind> {
         let equivs = self.ops.iter().filter_map(|lop| match &lop.op {
             OpCode::Assign(assign) => Some((assign.lhs, assign.rhs)),
             _ => None,
