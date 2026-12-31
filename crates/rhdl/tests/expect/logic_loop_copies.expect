@@ -1,18 +1,36 @@
   × Logic Loop
   ╰─▶ Design contains a logic loop
-     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:167:13]
- 166 │             let mut d = D::dont_care();
- 167 │             d.left = q.right;
-     ·             ────────┬───────┬
-     ·                     │       ╰── 4
-     ·                     ╰── 5
- 168 │             d.right = q.left;
-     ·             ────────┬───────┬
-     ·                     │       ╰── 1
-     ·                     ╰── 2
- 169 │             (q.left, d)
-     ·             ─────┬─────
-     ·                  ╰── 3, 6
- 170 │         }
+     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:130:73]
+ 129 │                 #[kernel]
+ 130 │ ╭─▶             pub fn wire(_cr: ClockReset, i: bool, _q: ()) -> (bool, ()) {
+ 131 │ │                   (i, ())
+     · │                   ───┬───┬
+     · │                      │   ╰── 8, 19
+     · │                      ╰── 9, 10, 20, 21
+ 132 │ ├─▶             }
+     · ╰──── 11, 22
+ 133 │             }
+     ╰────
+     ╭─[<repo>/crates/rhdl/tests/logic_loop.rs:165:69]
+ 164 │             #[kernel]
+ 165 │ ╭─▶         pub fn kernel(_cr: ClockReset, _i: bool, q: Q) -> (bool, D) {
+ 166 │ │               let mut d = D::dont_care();
+ 167 │ │               d.left = q.right;
+     · │               ────────┬───────┬┬
+     · │                       │       │╰── 13
+     · │                       │       ╰── 12
+     · │                       ╰── 14
+ 168 │ │               d.right = q.left;
+     · │               ────────┬───────┬┬
+     · │                       │       │╰── 2
+     · │                       │       ╰── 1
+     · │                       ╰── 3
+ 169 │ │               (q.left, d)
+     · │               ─────┬─────┬
+     · │                    │     ╰── 4, 15
+     · │                    ╰── 5, 6, 16, 17
+ 170 │ ├─▶         }
+     · ╰──── 7, 18
+ 171 │         }
      ╰────
   help: Design contains a loop.  You need to either insert a flip flop on the path or otherwise break the loop.

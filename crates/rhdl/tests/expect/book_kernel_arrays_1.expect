@@ -1,31 +1,61 @@
 Object kernel
   arguments [Some(or1)]
-  return_register r12
-  reg r0 : b4 //  b4
+  return_register r27
+  reg r0 : b16 // x [b4; 4]
   reg r1 : b16 // x [b4; 4]
-  reg r2 : b6 //  b6
-  reg r3 : b6 //  b6
-  reg r4 : b4 //  b4
+  reg r2 : b16 //  [b4; 4]
+  reg r3 : b4 //  b4
+  reg r4 : b6 //  b6
   reg r5 : b6 //  b6
-  reg r6 : b6 //  b6
-  reg r7 : b4 //  b4
-  reg r8 : b6 //  b6
-  reg r9 : b6 //  b6
-  reg r10 : b4 //  b4
+  reg r6 : b6 // accum b6
+  reg r7 : b6 //  b6
+  reg r8 : b16 //  [b4; 4]
+  reg r9 : b4 //  b4
+  reg r10 : b6 //  b6
   reg r11 : b6 //  b6
-  reg r12 : b6 //  b6
+  reg r12 : b6 // accum b6
+  reg r13 : b6 //  b6
+  reg r14 : b16 //  [b4; 4]
+  reg r15 : b4 //  b4
+  reg r16 : b6 //  b6
+  reg r17 : b6 //  b6
+  reg r18 : b6 // accum b6
+  reg r19 : b6 //  b6
+  reg r20 : b16 //  [b4; 4]
+  reg r21 : b4 //  b4
+  reg r22 : b6 //  b6
+  reg r23 : b6 //  b6
+  reg r24 : b6 // accum b6
+  reg r25 : b6 //  b6
+  reg r26 : b6 //  b6
+  reg r27 : b6 // kernel b6
   lit l0 : b000000 // b6
-  r0 <- r1[0..4] // [[0]]
-  r2 <- r0 as x6
-  r3 <- l0 + r2
-  r4 <- r1[4..8] // [[1]]
-  r5 <- r4 as x6
-  r6 <- r3 + r5
-  r7 <- r1[8..12] // [[2]]
-  r8 <- r7 as x6
-  r9 <- r6 + r8
-  r10 <- r1[12..16] // [[3]]
-  r11 <- r10 as x6
-  r12 <- r9 + r11
+  r0 <- r1
+  r2 <- r0
+  r3 <- r2[0..4] // [[0]]
+  r4 <- r3 as x6
+  r5 <- l0 + r4
+  r6 <- r5
+  r7 <- r6
+  r8 <- r0
+  r9 <- r8[4..8] // [[1]]
+  r10 <- r9 as x6
+  r11 <- r7 + r10
+  r12 <- r11
+  r13 <- r12
+  r14 <- r0
+  r15 <- r14[8..12] // [[2]]
+  r16 <- r15 as x6
+  r17 <- r13 + r16
+  r18 <- r17
+  r19 <- r18
+  r20 <- r0
+  r21 <- r20[12..16] // [[3]]
+  r22 <- r21 as x6
+  r23 <- r19 + r22
+  r24 <- r23
+  r25 <- r24
+  r26 <- r25
+  r27 <- r26
 Done
 

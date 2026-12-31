@@ -1,9 +1,14 @@
   × Combinatorial path from input[0] to output[0]
-    ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:23:10]
- 22 │     pub fn kernel(_cr: ClockReset, i: b4, _q: ()) -> (b4, ()) {
- 23 │         (!i, ())
-    ·          ─┬
-    ·           ╰── 1
- 24 │     }
+    ╭─[<repo>/crates/rhdl/tests/combinatorial_path.rs:22:63]
+ 21 │         #[kernel]
+ 22 │ ╭─▶     pub fn kernel(_cr: ClockReset, i: b4, _q: ()) -> (b4, ()) {
+ 23 │ │           (!i, ())
+    · │           ────┬───┬┬
+    · │               │   │╰── 1
+    · │               │   ╰── 2
+    · │               ╰── 3, 4
+ 24 │ ├─▶     }
+    · ╰──── 5
+ 25 │     }
     ╰────
   help: This is a combinatorial pathway between input[0] and output[0]. Consider adding a flip flop or redesigning to eliminate the path.

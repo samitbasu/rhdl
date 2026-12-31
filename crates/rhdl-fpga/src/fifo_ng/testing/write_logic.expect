@@ -8,49 +8,91 @@ module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0]
    assign d = od[19:15];
    assign od = kernel_write_logic(clock_reset, i, q);
    function [19:0] kernel_write_logic(input reg [1:0] arg_0, input reg [12:0] arg_1, input reg [4:0] arg_2);
-         reg [3:0] r0;
-         // q
-         reg [4:0] r1;
-         reg [3:0] r2;
-         reg [3:0] r3;
          // i
-         reg [12:0] r4;
-         reg [0:0] r5;
-         reg [8:0] r6;
-         reg [0:0] r7;
-         reg [7:0] r8;
+         reg [12:0] r0;
+         // i
+         reg [12:0] r1;
+         // q
+         reg [4:0] r2;
+         // q
+         reg [4:0] r3;
+         reg [4:0] r4;
+         reg [3:0] r5;
+         reg [3:0] r6;
+         reg [12:0] r7;
+         reg [3:0] r8;
          reg [0:0] r9;
-         reg [3:0] r10;
-         reg [11:0] r11;
-         reg [12:0] r12;
-         reg [11:0] r13;
+         // full
+         reg [0:0] r10;
+         reg [12:0] r11;
+         reg [8:0] r12;
+         reg [0:0] r13;
+         reg [7:0] r14;
+         reg [7:0] r15;
+         // data
+         reg [7:0] r16;
+         reg [0:0] r17;
+         reg [0:0] r18;
+         reg [4:0] r19;
+         reg [3:0] r20;
+         reg [7:0] r21;
+         reg [11:0] r22;
+         reg [12:0] r23;
+         reg [11:0] r24;
+         reg [12:0] r25;
          // will_write
-         reg [0:0] r14;
-         reg [12:0] r15;
+         reg [0:0] r26;
+         reg [12:0] r27;
+         reg [12:0] r28;
+         reg [12:0] r29;
          // will_write
-         reg [0:0] r16;
-         reg [12:0] r17;
+         reg [0:0] r30;
+         reg [12:0] r31;
          // o
-         reg [14:0] r18;
-         reg [0:0] r19;
-         reg [0:0] r20;
-         reg [0:0] r21;
+         reg [14:0] r32;
+         reg [0:0] r33;
+         reg [0:0] r34;
+         // raw
+         reg [0:0] r35;
+         // raw
+         reg [0:0] r36;
+         reg [0:0] r37;
+         reg [0:0] r38;
+         reg [0:0] r39;
+         reg [0:0] r40;
+         reg [0:0] r41;
+         // ready
+         reg [0:0] r42;
+         reg [0:0] r43;
          // o
-         reg [14:0] r22;
-         reg [0:0] r23;
+         reg [14:0] r44;
+         reg [4:0] r45;
+         reg [0:0] r46;
          // o
-         reg [14:0] r24;
-         reg [3:0] r25;
-         reg [3:0] r26;
-         reg [3:0] r27;
-         reg [3:0] r28;
+         reg [14:0] r47;
+         reg [0:0] r48;
+         reg [4:0] r49;
+         reg [3:0] r50;
+         reg [3:0] r51;
+         reg [3:0] r52;
+         reg [4:0] r53;
+         reg [3:0] r54;
+         reg [3:0] r55;
+         reg [3:0] r56;
+         reg [3:0] r57;
          // d
-         reg [4:0] r29;
+         reg [4:0] r58;
+         reg [0:0] r59;
          // d
-         reg [4:0] r30;
-         reg [19:0] r31;
+         reg [4:0] r60;
+         reg [14:0] r61;
+         reg [4:0] r62;
+         reg [19:0] r63;
+         reg [19:0] r64;
+         // write_logic
+         reg [19:0] r65;
          // _cr
-         reg [1:0] r32;
+         reg [1:0] r66;
          localparam l0 = 4'b0001;
          localparam l1 = 1'b1;
          localparam l2 = 1'b1;
@@ -63,52 +105,86 @@ module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0]
          localparam l9 = 4'b0001;
          localparam l10 = 5'bXXXXX;
          begin
-            r32 = arg_0;
-            r4 = arg_1;
-            r1 = arg_2;
-            r0 = r1[3:0];
-            r2 = r0 + l0;
-            r3 = r4[12:9];
-            r5 = r2 == r3;
-            r6 = r4[8:0];
-            r7 = r6[8:8];
-            r8 = r6[7:0];
-            r9 = ~r5;
-            r10 = r1[3:0];
-            r11 = {r8, r10};
-            r13 = r11[11:0];
-            r12 = {l1, r13};
-            r14 = r9 ? l2 : l3;
-            r15 = r9 ? r12 : l4;
-            case (r7)
-               1'b1 : r16 = r14;
-               default : r16 = l3;
+            r66 = arg_0;
+            r1 = arg_1;
+            r3 = arg_2;
+            r0 = r1;
+            r2 = r3;
+            r4 = r2;
+            r5 = r4[3:0];
+            r6 = r5 + l0;
+            r7 = r0;
+            r8 = r7[12:9];
+            r9 = r6 == r8;
+            r10 = r9;
+            r11 = r0;
+            r12 = r11[8:0];
+            r13 = r12[8:8];
+            r14 = r12[7:0];
+            r15 = r14;
+            r16 = r15;
+            r17 = r10;
+            r18 = ~r17;
+            r19 = r2;
+            r20 = r19[3:0];
+            r21 = r16;
+            r22 = {r21, r20};
+            r24 = r22[11:0];
+            r23 = {l1, r24};
+            r25 = r23;
+            r26 = r18 ? l2 : l3;
+            r27 = r18 ? r25 : l4;
+            r28 = r27;
+            r29 = r28;
+            case (r13)
+               1'b1 : r30 = r26;
+               default : r30 = l3;
             endcase
-            case (r7)
-               1'b1 : r17 = r15;
-               default : r17 = l6;
+            case (r13)
+               1'b1 : r31 = r29;
+               default : r31 = l6;
             endcase
-            r18 = l7;
-            r18[14:2] = r17;
-            r19 = ~r5;
-            r20 = l8;
-            r21 = r20;
-            r21[0:0] = r19;
-            r22 = r18;
-            r22[0:0] = r21;
-            r23 = r1[4:4];
-            r24 = r22;
-            r24[1:1] = r23;
-            r25 = r1[3:0];
-            r26 = r25 + l9;
-            r27 = r1[3:0];
-            r28 = r16 ? r26 : r27;
-            r29 = l10;
-            r29[3:0] = r28;
-            r30 = r29;
-            r30[4:4] = r16;
-            r31 = {r30, r24};
-            kernel_write_logic = r31;
+            r32 = l7;
+            r32[14:2] = r31;
+            r33 = r10;
+            r34 = ~r33;
+            r36 = r34;
+            r35 = r36;
+            r37 = r35;
+            r39 = l8;
+            r40 = r39;
+            r40[0:0] = r37;
+            r38 = r40;
+            r41 = r38;
+            r42 = r41;
+            r43 = r42;
+            r44 = r32;
+            r44[0:0] = r43;
+            r45 = r2;
+            r46 = r45[4:4];
+            r47 = r44;
+            r47[1:1] = r46;
+            r48 = r30;
+            r49 = r2;
+            r50 = r49[3:0];
+            r51 = r50 + l9;
+            r52 = r51;
+            r53 = r2;
+            r54 = r53[3:0];
+            r55 = r54;
+            r56 = r55;
+            r57 = r48 ? r52 : r56;
+            r58 = l10;
+            r58[3:0] = r57;
+            r59 = r30;
+            r60 = r58;
+            r60[4:4] = r59;
+            r61 = r47;
+            r62 = r60;
+            r63 = {r62, r61};
+            r64 = r63;
+            r65 = r64;
+            kernel_write_logic = r65;
          end
    endfunction
 endmodule
