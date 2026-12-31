@@ -14,7 +14,6 @@ use crate::{
             lower_signal_casts::LowerSignalCasts,
             lower_single_concat_to_copy::LowerSingleConcatToCopy, pass::Pass,
             remove_empty_function_arguments::RemoveEmptyFunctionArguments,
-            remove_extra_registers::RemoveExtraRegistersPass,
             remove_unused_operands::RemoveUnusedOperandsPass,
             strip_empty_args_from_concat::StripEmptyArgsFromConcat,
             symbol_table_is_complete::SymbolTableIsComplete,
@@ -36,7 +35,6 @@ pub(crate) fn compile(object: &crate::rhif::Object) -> Result<rtl::Object> {
     let mut hash = rtl.hash_value();
     loop {
         rtl = wrap_pass::<LowerSignalCasts>(rtl)?;
-        rtl = wrap_pass::<RemoveExtraRegistersPass>(rtl)?;
         rtl = wrap_pass::<SymbolTableIsComplete>(rtl)?;
         rtl = wrap_pass::<RemoveUnusedOperandsPass>(rtl)?;
         rtl = wrap_pass::<StripEmptyArgsFromConcat>(rtl)?;

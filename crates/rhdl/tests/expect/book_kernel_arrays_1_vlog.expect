@@ -1,33 +1,69 @@
 function [5:0] kernel_kernel(input reg [15:0] arg_0);
-      reg [3:0] r0;
+      // x
+      reg [15:0] r0;
       // x
       reg [15:0] r1;
-      reg [5:0] r2;
-      reg [5:0] r3;
-      reg [3:0] r4;
+      reg [15:0] r2;
+      reg [3:0] r3;
+      reg [5:0] r4;
       reg [5:0] r5;
+      // accum
       reg [5:0] r6;
-      reg [3:0] r7;
-      reg [5:0] r8;
-      reg [5:0] r9;
-      reg [3:0] r10;
+      reg [5:0] r7;
+      reg [15:0] r8;
+      reg [3:0] r9;
+      reg [5:0] r10;
       reg [5:0] r11;
+      // accum
       reg [5:0] r12;
+      reg [5:0] r13;
+      reg [15:0] r14;
+      reg [3:0] r15;
+      reg [5:0] r16;
+      reg [5:0] r17;
+      // accum
+      reg [5:0] r18;
+      reg [5:0] r19;
+      reg [15:0] r20;
+      reg [3:0] r21;
+      reg [5:0] r22;
+      reg [5:0] r23;
+      // accum
+      reg [5:0] r24;
+      reg [5:0] r25;
+      reg [5:0] r26;
+      // kernel
+      reg [5:0] r27;
       localparam l0 = 6'b000000;
       begin
          r1 = arg_0;
-         r0 = r1[3:0];
-         r2 = {{2{1'b0}}, r0};
-         r3 = l0 + r2;
-         r4 = r1[7:4];
-         r5 = {{2{1'b0}}, r4};
-         r6 = r3 + r5;
-         r7 = r1[11:8];
-         r8 = {{2{1'b0}}, r7};
-         r9 = r6 + r8;
-         r10 = r1[15:12];
-         r11 = {{2{1'b0}}, r10};
-         r12 = r9 + r11;
-         kernel_kernel = r12;
+         r0 = r1;
+         r2 = r0;
+         r3 = r2[3:0];
+         r4 = {{2{1'b0}}, r3};
+         r5 = l0 + r4;
+         r6 = r5;
+         r7 = r6;
+         r8 = r0;
+         r9 = r8[7:4];
+         r10 = {{2{1'b0}}, r9};
+         r11 = r7 + r10;
+         r12 = r11;
+         r13 = r12;
+         r14 = r0;
+         r15 = r14[11:8];
+         r16 = {{2{1'b0}}, r15};
+         r17 = r13 + r16;
+         r18 = r17;
+         r19 = r18;
+         r20 = r0;
+         r21 = r20[15:12];
+         r22 = {{2{1'b0}}, r21};
+         r23 = r19 + r22;
+         r24 = r23;
+         r25 = r24;
+         r26 = r25;
+         r27 = r26;
+         kernel_kernel = r27;
       end
 endfunction

@@ -24,7 +24,7 @@ fn arguments_keep_their_names() {
     );
 }
 
-/// Copies are merged, and the argument's name must win over the other names.
+/// However many copies are made of an argument, its register keeps its own name.
 #[test]
 fn copies_do_not_rename_an_argument() {
     #[kernel]

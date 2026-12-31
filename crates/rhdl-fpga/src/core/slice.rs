@@ -84,19 +84,30 @@ mod tests {
     #[test]
     fn test_slice_generated_code() -> miette::Result<()> {
         let hdl = compile_design::<slice<2, 6, 2>>(CompilationMode::Asynchronous)?;
-        expect_test::expect![[r"
+        expect_test::expect![[r#"
             function [1:0] kernel_slice(input reg [5:0] arg_0);
+                  // n
                   reg [5:0] r0;
                   // n
                   reg [5:0] r1;
-                  reg [0:0] r2;
+                  reg [5:0] r2;
+                  reg [5:0] r3;
+                  reg [0:0] r4;
                   // o
-                  reg [1:0] r3;
-                  reg [5:0] r4;
-                  reg [0:0] r5;
-                  reg [1:0] r6;
+                  reg [1:0] r5;
+                  reg [5:0] r6;
+                  reg [5:0] r7;
+                  reg [0:0] r8;
+                  reg [1:0] r9;
+                  reg [1:0] r10;
                   // o
-                  reg [1:0] r7;
+                  reg [1:0] r11;
+                  // o
+                  reg [1:0] r12;
+                  reg [1:0] r13;
+                  reg [1:0] r14;
+                  // slice
+                  reg [1:0] r15;
                   localparam l0 = 6'b000100;
                   localparam l1 = 2'b01;
                   localparam l2 = 2'b00;
@@ -104,16 +115,24 @@ mod tests {
                   localparam l4 = 2'b10;
                   begin
                      r1 = arg_0;
-                     r0 = r1 & l0;
-                     r2 = |r0;
-                     r3 = r2 ? l1 : l2;
-                     r4 = r1 & l3;
-                     r5 = |r4;
-                     r6 = r3 | l4;
-                     r7 = r5 ? r6 : r3;
-                     kernel_slice = r7;
+                     r0 = r1;
+                     r2 = r0;
+                     r3 = r2 & l0;
+                     r4 = |r3;
+                     r5 = r4 ? l1 : l2;
+                     r6 = r0;
+                     r7 = r6 & l3;
+                     r8 = |r7;
+                     r9 = r5;
+                     r10 = r9 | l4;
+                     r11 = r10;
+                     r12 = r8 ? r11 : r5;
+                     r13 = r12;
+                     r14 = r13;
+                     r15 = r14;
+                     kernel_slice = r15;
                   end
-            endfunction"]]
+            endfunction"#]]
         .assert_eq(&hdl.as_vlog()?.pretty());
         Ok(())
     }

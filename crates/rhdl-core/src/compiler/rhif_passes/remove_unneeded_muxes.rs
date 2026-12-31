@@ -16,6 +16,7 @@ impl Pass for RemoveUnneededMuxesPass {
         "Remove unneeded muxes (literal selector or equal branches)"
     }
     fn run(mut input: Object) -> Result<Object, RHDLError> {
+        let mut copy_groups = input.copy_groups();
         let mut ops = std::mem::take(&mut input.ops);
         for lop in &mut ops {
             if let OpCode::Select(select) = lop.op.clone() {
@@ -32,7 +33,7 @@ impl Pass for RemoveUnneededMuxesPass {
                             rhs: select.false_value,
                         });
                     }
-                } else if select.true_value == select.false_value {
+                } else if copy_groups.are_copies(select.true_value, select.false_value) {
                     lop.op = OpCode::Assign(Assign {
                         lhs: select.lhs,
                         rhs: select.true_value,

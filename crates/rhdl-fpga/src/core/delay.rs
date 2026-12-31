@@ -163,7 +163,7 @@ mod tests {
         let uut = Delay::<Option<Bits<4>>, 2>::default();
         let desc = uut.descriptor("top".into())?;
         let hdl = desc.hdl()?.modules.pretty();
-        let expect = expect![[r"
+        let expect = expect![[r#"
             module top(input wire [1:0] clock_reset, input wire [4:0] i, output wire [4:0] o);
                wire [14:0] od;
                wire [9:0] d;
@@ -173,32 +173,60 @@ mod tests {
                assign d = od[14:5];
                assign od = kernel_delay(clock_reset, i, q);
                function [14:0] kernel_delay(input reg [1:0] arg_0, input reg [4:0] arg_1, input reg [9:0] arg_2);
-                     // d
-                     reg [9:0] r0;
+                     // i
+                     reg [4:0] r0;
                      // i
                      reg [4:0] r1;
                      // q
                      reg [9:0] r2;
-                     reg [4:0] r3;
+                     // q
+                     reg [9:0] r3;
+                     reg [4:0] r4;
                      // d
-                     reg [9:0] r4;
-                     reg [4:0] r5;
-                     reg [14:0] r6;
+                     reg [9:0] r5;
+                     reg [9:0] r6;
+                     reg [9:0] r7;
+                     reg [4:0] r8;
+                     // d
+                     reg [9:0] r9;
+                     reg [9:0] r10;
+                     reg [9:0] r11;
+                     reg [4:0] r12;
+                     // o
+                     reg [4:0] r13;
+                     reg [4:0] r14;
+                     reg [9:0] r15;
+                     reg [14:0] r16;
+                     reg [14:0] r17;
+                     // delay
+                     reg [14:0] r18;
                      // _cr
-                     reg [1:0] r7;
+                     reg [1:0] r19;
                      localparam l0 = 10'bXXXXXXXXXX;
                      begin
-                        r7 = arg_0;
+                        r19 = arg_0;
                         r1 = arg_1;
-                        r2 = arg_2;
-                        r0 = l0;
-                        r0[4:0] = r1;
-                        r3 = r2[4:0];
+                        r3 = arg_2;
+                        r0 = r1;
+                        r2 = r3;
                         r4 = r0;
-                        r4[9:5] = r3;
-                        r5 = r2[9:5];
-                        r6 = {r4, r5};
-                        kernel_delay = r6;
+                        r5 = l0;
+                        r5[4:0] = r4;
+                        r6 = r2;
+                        r7 = r6;
+                        r8 = r7[4:0];
+                        r9 = r5;
+                        r9[9:5] = r8;
+                        r10 = r2;
+                        r11 = r10;
+                        r12 = r11[9:5];
+                        r13 = r12;
+                        r14 = r13;
+                        r15 = r9;
+                        r16 = {r15, r14};
+                        r17 = r16;
+                        r18 = r17;
+                        kernel_delay = r18;
                      end
                endfunction
             endmodule
@@ -238,7 +266,7 @@ mod tests {
                   end
                end
             endmodule
-        "]];
+        "#]];
         expect.assert_eq(&hdl);
         Ok(())
     }

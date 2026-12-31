@@ -18,7 +18,6 @@ use crate::{
             precast_integer_literals_in_binops::PrecastIntegerLiteralsInBinops,
             precompute_discriminants::PrecomputeDiscriminantPass,
             propagate_literals::PropagateLiteralsPass, remove_empty_cases::RemoveEmptyCasesPass,
-            remove_extra_registers::RemoveExtraRegistersPass,
             remove_unneeded_muxes::RemoveUnneededMuxesPass,
             remove_unused_literals::RemoveUnusedLiterals,
             remove_unused_registers::RemoveUnusedRegistersPass,
@@ -54,7 +53,6 @@ pub(crate) fn compile(kernel: &KernelFn, mode: CompilationMode) -> Result<Object
     let mut hash = obj.hash_value();
     loop {
         obj = wrap_pass::<RemoveUnneededMuxesPass>(obj)?;
-        obj = wrap_pass::<RemoveExtraRegistersPass>(obj)?;
         obj = wrap_pass::<RemoveUnusedLiterals>(obj)?;
         obj = wrap_pass::<RemoveUselessCastsPass>(obj)?;
         obj = wrap_pass::<RemoveEmptyCasesPass>(obj)?;
@@ -78,7 +76,6 @@ pub(crate) fn compile(kernel: &KernelFn, mode: CompilationMode) -> Result<Object
     loop {
         obj = wrap_pass::<PropagateLiteralsPass>(obj)?;
         obj = wrap_pass::<RemoveUnneededMuxesPass>(obj)?;
-        obj = wrap_pass::<RemoveExtraRegistersPass>(obj)?;
         obj = wrap_pass::<RemoveUnusedLiterals>(obj)?;
         obj = wrap_pass::<PreCastLiterals>(obj)?;
         obj = wrap_pass::<RemoveUselessCastsPass>(obj)?;

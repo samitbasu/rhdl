@@ -2,7 +2,7 @@ use super::pass::Pass;
 
 use crate::BitX;
 use crate::RHDLError;
-use crate::compiler::ntl_passes::copy_groups::CopyGroups;
+use crate::common::copy_groups::CopyGroups;
 use crate::ntl::object::*;
 use crate::ntl::spec::*;
 
@@ -28,7 +28,7 @@ fn rewrite_select_with_hardwired_selector(object: &Object, op: &mut OpCode) {
     });
 }
 
-fn rewrite_select_with_equal_branches(copy_groups: &mut CopyGroups, op: &mut OpCode) {
+fn rewrite_select_with_equal_branches(copy_groups: &mut CopyGroups<WireKind>, op: &mut OpCode) {
     let OpCode::Select(select) = &op else {
         return;
     };
@@ -118,7 +118,7 @@ fn rewrite_select_with_zero_false(object: &Object, op: &mut OpCode) {
     });
 }
 
-fn lower_select(copy_groups: &mut CopyGroups, input: &Object, op: &mut OpCode) {
+fn lower_select(copy_groups: &mut CopyGroups<WireKind>, input: &Object, op: &mut OpCode) {
     rewrite_select_with_equal_branches(copy_groups, op);
     rewrite_select_with_hardwired_selector(input, op);
     rewrite_select_with_not(input, op);
@@ -134,7 +134,7 @@ impl Pass for LowerSelects {
     }
 
     fn run(mut input: Object) -> Result<Object, RHDLError> {
-        let mut copy_groups = CopyGroups::new(&input);
+        let mut copy_groups = input.copy_groups();
         let mut ops = std::mem::take(&mut input.ops);
         ops.iter_mut().for_each(|lop| {
             lower_select(&mut copy_groups, &input, &mut lop.op);

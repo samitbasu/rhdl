@@ -1,13 +1,13 @@
 use super::pass::Pass;
 
 use crate::RHDLError;
-use crate::compiler::ntl_passes::copy_groups::CopyGroups;
+use crate::common::copy_groups::CopyGroups;
 use crate::ntl::object::*;
 use crate::ntl::spec::*;
 
 pub struct LowerCase;
 
-fn remove_case_with_equal_branches(copy_groups: &mut CopyGroups, op: &mut OpCode) {
+fn remove_case_with_equal_branches(copy_groups: &mut CopyGroups<WireKind>, op: &mut OpCode) {
     let OpCode::Case(case) = &op else {
         return;
     };
@@ -84,7 +84,7 @@ impl Pass for LowerCase {
     }
 
     fn run(mut input: Object) -> Result<Object, RHDLError> {
-        let mut copy_groups = CopyGroups::new(&input);
+        let mut copy_groups = input.copy_groups();
         input.ops.iter_mut().for_each(|lop| {
             lower_case(&mut lop.op);
             remove_case_with_equal_branches(&mut copy_groups, &mut lop.op);
@@ -179,10 +179,7 @@ mod tests {
         let [output] = object.outputs[..] else {
             panic!("Expected one output: {object:?}")
         };
-        assert!(
-            CopyGroups::new(object).are_copies(output, input),
-            "{object:?}"
-        );
+        assert!(object.copy_groups().are_copies(output, input), "{object:?}");
     }
 
     #[test]

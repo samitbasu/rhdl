@@ -15,7 +15,6 @@ pub(crate) mod precast_integer_literals_in_binops;
 pub(crate) mod precompute_discriminants;
 pub(crate) mod propagate_literals;
 pub(crate) mod remove_empty_cases;
-pub(crate) mod remove_extra_registers;
 pub(crate) mod remove_unneeded_muxes;
 pub(crate) mod remove_unused_literals;
 pub(crate) mod remove_unused_registers;

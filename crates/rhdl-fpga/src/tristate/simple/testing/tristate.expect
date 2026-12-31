@@ -22,73 +22,106 @@ module inner_inner(input wire [1:0] clock_reset, input wire [25:0] i, output wir
    assign d = od[37:27];
    assign od = kernel_trizsnd(clock_reset, i, q);
    function [37:0] kernel_trizsnd(input reg [1:0] arg_0, input reg [25:0] arg_1, input reg [10:0] arg_2);
-         reg [7:0] r0;
-         // q
-         reg [10:0] r1;
-         // d
-         reg [10:0] r2;
-         reg [2:0] r3;
-         reg [9:0] r4;
          // i
-         reg [25:0] r5;
-         reg [0:0] r6;
-         reg [8:0] r7;
-         reg [0:0] r8;
-         reg [7:0] r9;
+         reg [25:0] r0;
+         // i
+         reg [25:0] r1;
+         // q
+         reg [10:0] r2;
+         // q
+         reg [10:0] r3;
+         reg [10:0] r4;
+         reg [7:0] r5;
          // d
-         reg [10:0] r10;
-         // d
-         reg [10:0] r11;
+         reg [10:0] r6;
+         reg [10:0] r7;
+         reg [2:0] r8;
          // state
-         reg [2:0] r12;
-         // d
-         reg [10:0] r13;
-         // state
-         reg [2:0] r14;
-         reg [7:0] r15;
-         // o
-         reg [26:0] r16;
-         // o
-         reg [26:0] r17;
-         // o
-         reg [26:0] r18;
-         reg [15:0] r19;
+         reg [2:0] r9;
+         reg [2:0] r10;
+         reg [2:0] r11;
+         reg [25:0] r12;
+         reg [9:0] r13;
+         reg [0:0] r14;
+         reg [8:0] r15;
+         reg [8:0] r16;
+         // cmd
+         reg [8:0] r17;
+         reg [8:0] r18;
+         reg [0:0] r19;
          reg [7:0] r20;
-         // d
-         reg [10:0] r21;
+         reg [7:0] r21;
+         // data
          reg [7:0] r22;
-         reg [8:0] r23;
-         reg [7:0] r24;
-         // o
-         reg [26:0] r25;
+         reg [7:0] r23;
          // d
-         reg [10:0] r26;
-         // o
-         reg [26:0] r27;
+         reg [10:0] r24;
+         // d
+         reg [10:0] r25;
+         // state
+         reg [2:0] r26;
+         // d
+         reg [10:0] r27;
          // state
          reg [2:0] r28;
-         reg [15:0] r29;
+         reg [10:0] r29;
          reg [7:0] r30;
-         reg [15:0] r31;
-         reg [7:0] r32;
-         reg [7:0] r33;
          // o
-         reg [26:0] r34;
+         reg [26:0] r31;
+         // o
+         reg [26:0] r32;
+         // o
+         reg [26:0] r33;
+         reg [25:0] r34;
          reg [15:0] r35;
          reg [7:0] r36;
-         reg [15:0] r37;
-         reg [7:0] r38;
-         reg [15:0] r39;
-         reg [7:0] r40;
-         reg [7:0] r41;
-         reg [7:0] r42;
-         // o
-         reg [26:0] r43;
          // d
-         reg [10:0] r44;
-         reg [37:0] r45;
+         reg [10:0] r37;
+         reg [10:0] r38;
+         reg [7:0] r39;
+         reg [8:0] r40;
+         reg [7:0] r41;
+         // o
+         reg [26:0] r42;
+         // d
+         reg [10:0] r43;
+         // o
+         reg [26:0] r44;
+         // state
+         reg [2:0] r45;
+         reg [26:0] r46;
+         reg [15:0] r47;
+         reg [7:0] r48;
+         reg [25:0] r49;
+         reg [15:0] r50;
+         reg [7:0] r51;
+         reg [7:0] r52;
+         // o
+         reg [26:0] r53;
+         reg [26:0] r54;
+         reg [15:0] r55;
+         reg [7:0] r56;
+         reg [25:0] r57;
+         reg [15:0] r58;
+         reg [7:0] r59;
+         reg [25:0] r60;
+         reg [15:0] r61;
+         reg [7:0] r62;
+         reg [7:0] r63;
+         reg [7:0] r64;
+         // o
+         reg [26:0] r65;
+         reg [2:0] r66;
+         // d
+         reg [10:0] r67;
+         reg [26:0] r68;
+         reg [10:0] r69;
+         reg [37:0] r70;
+         reg [37:0] r71;
+         // trizsnd
+         reg [37:0] r72;
          // _cr
-         reg [1:0] r46;
+         reg [1:0] r73;
          localparam l0 = 11'bXXXXXXXXXXX;
          localparam l1 = 3'b010;
          localparam l2 = 3'b001;
@@ -108,88 +141,115 @@ module inner_inner(input wire [1:0] clock_reset, input wire [25:0] i, output wir
          localparam l16 = 3'b100;
          localparam l17 = 3'b000;
          begin
-            r46 = arg_0;
-            r5 = arg_1;
-            r1 = arg_2;
-            r0 = r1[10:3];
-            r2 = l0;
-            r2[10:3] = r0;
-            r3 = r1[2:0];
-            r4 = r5[25:16];
-            r6 = r4[9:9];
-            r7 = r4[8:0];
-            r8 = r7[8:8];
-            r9 = r7[7:0];
-            r10 = r2;
-            r10[10:3] = r9;
-            r11 = r8 ? r2 : r10;
-            r12 = r8 ? l1 : l2;
-            case (r6)
-               1'b1 : r13 = r11;
-               default : r13 = r2;
-            endcase
-            case (r6)
-               1'b1 : r14 = r12;
-               default : r14 = r3;
-            endcase
-            r15 = r1[10:3];
-            r16 = l4;
-            r16[7:0] = r15;
+            r73 = arg_0;
+            r1 = arg_1;
+            r3 = arg_2;
+            r0 = r1;
+            r2 = r3;
+            r4 = r2;
+            r5 = r4[10:3];
+            r6 = l0;
+            r6[10:3] = r5;
+            r7 = r2;
+            r8 = r7[2:0];
+            r9 = r8;
+            r10 = r9;
+            r11 = r10;
+            r12 = r0;
+            r13 = r12[25:16];
+            r14 = r13[9:9];
+            r15 = r13[8:0];
+            r16 = r15;
             r17 = r16;
-            r17[15:8] = l5;
             r18 = r17;
-            r18[17:16] = l6;
-            r19 = r5[15:0];
-            r20 = r19[7:0];
-            r21 = r2;
-            r21[10:3] = r20;
-            r22 = r1[10:3];
-            r24 = r22[7:0];
-            r23 = {l7, r24};
-            r25 = l4;
-            r25[26:18] = r23;
-            case (r3)
-               3'b000 : r26 = r13;
-               3'b001 : r26 = r2;
-               3'b010 : r26 = r2;
-               3'b011 : r26 = r21;
-               3'b100 : r26 = r2;
+            r19 = r18[8:8];
+            r20 = r18[7:0];
+            r21 = r20;
+            r22 = r21;
+            r23 = r22;
+            r24 = r6;
+            r24[10:3] = r23;
+            r25 = r19 ? r6 : r24;
+            r26 = r19 ? l1 : l2;
+            case (r14)
+               1'b1 : r27 = r25;
+               default : r27 = r6;
             endcase
-            case (r3)
-               3'b000 : r27 = l4;
-               3'b001 : r27 = r18;
-               3'b010 : r27 = l13;
-               3'b011 : r27 = l4;
-               3'b100 : r27 = r25;
+            case (r14)
+               1'b1 : r28 = r26;
+               default : r28 = r9;
             endcase
-            case (r3)
-               3'b000 : r28 = r14;
-               3'b001 : r28 = l14;
-               3'b010 : r28 = l15;
-               3'b011 : r28 = l16;
-               3'b100 : r28 = l17;
-            endcase
-            r29 = r27[15:0];
-            r30 = r29[15:8];
-            r31 = r5[15:0];
-            r32 = r31[15:8];
-            r33 = r30 | r32;
-            r34 = r27;
-            r34[15:8] = r33;
+            r29 = r2;
+            r30 = r29[10:3];
+            r31 = l4;
+            r31[7:0] = r30;
+            r32 = r31;
+            r32[15:8] = l5;
+            r33 = r32;
+            r33[17:16] = l6;
+            r34 = r0;
             r35 = r34[15:0];
             r36 = r35[7:0];
-            r37 = r5[15:0];
-            r38 = r37[7:0];
-            r39 = r5[15:0];
-            r40 = r39[15:8];
-            r41 = r38 & r40;
-            r42 = r36 | r41;
-            r43 = r34;
-            r43[7:0] = r42;
-            r44 = r26;
-            r44[2:0] = r28;
-            r45 = {r44, r43};
-            kernel_trizsnd = r45;
+            r37 = r6;
+            r37[10:3] = r36;
+            r38 = r2;
+            r39 = r38[10:3];
+            r41 = r39[7:0];
+            r40 = {l7, r41};
+            r42 = l4;
+            r42[26:18] = r40;
+            case (r11)
+               3'b000 : r43 = r27;
+               3'b001 : r43 = r6;
+               3'b010 : r43 = r6;
+               3'b011 : r43 = r37;
+               3'b100 : r43 = r6;
+            endcase
+            case (r11)
+               3'b000 : r44 = l4;
+               3'b001 : r44 = r33;
+               3'b010 : r44 = l13;
+               3'b011 : r44 = l4;
+               3'b100 : r44 = r42;
+            endcase
+            case (r11)
+               3'b000 : r45 = r28;
+               3'b001 : r45 = l14;
+               3'b010 : r45 = l15;
+               3'b011 : r45 = l16;
+               3'b100 : r45 = l17;
+            endcase
+            r46 = r44;
+            r47 = r46[15:0];
+            r48 = r47[15:8];
+            r49 = r0;
+            r50 = r49[15:0];
+            r51 = r50[15:8];
+            r52 = r48 | r51;
+            r53 = r44;
+            r53[15:8] = r52;
+            r54 = r53;
+            r55 = r54[15:0];
+            r56 = r55[7:0];
+            r57 = r0;
+            r58 = r57[15:0];
+            r59 = r58[7:0];
+            r60 = r0;
+            r61 = r60[15:0];
+            r62 = r61[15:8];
+            r63 = r59 & r62;
+            r64 = r56 | r63;
+            r65 = r53;
+            r65[7:0] = r64;
+            r66 = r45;
+            r67 = r43;
+            r67[2:0] = r66;
+            r68 = r65;
+            r69 = r67;
+            r70 = {r69, r68};
+            r71 = r70;
+            r72 = r71;
+            kernel_trizsnd = r72;
          end
    endfunction
 endmodule

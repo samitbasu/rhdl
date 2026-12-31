@@ -1,53 +1,67 @@
   × Combinatorial path from input.ready to output.ready
-     ╭─[<repo>/crates/rhdl-fpga/tests/faulty_reducer.rs:85:19]
-  84 │     let (in_valid, in_data) = unpack::<Bits<DW>>(i.data, bits(0));
-  85 │     let stop_in = !i.ready;
-     ·                   ────┬───┬
-     ·                       │   ╰── 1
-     ·                       ╰── 2
-  86 │     match q.state {
-  87 │         State::Empty => {
-  88 │             if in_valid {
-  89 │                 d.data_store = in_data;
-  90 │                 d.state = State::Load2;
-  91 │             }
-  92 │         }
-  93 │         State::Load2 => {
-  94 │             if !stop_in {
-  95 │                 d.state = State::Load1;
-  96 │             }
-  97 │         }
-  98 │         State::Load1 => {
-  99 │             if !stop_in && in_valid {
- 100 │                 d.data_store = in_data;
- 101 │                 d.state = State::Load2;
- 102 │             } else if !stop_in && !in_valid {
- 103 │                 d.state = State::Empty;
- 104 │             }
- 105 │         }
- 106 │     }
- 107 │     // This is a combinatorial pathway between the output and input, so
- 108 │     // a buffer is needed on the output to make this LID compliant.
- 109 │     let ready_out = q.state == State::Empty || (q.state == State::Load1 && !stop_in);
-     ·                     ────────────────────────────────┬───────────────────────────────┬┬
-     ·                                                     │                               │╰── 3
-     ·                                                     │                               ╰── 4
-     ·                                                     ╰── 5
- 110 │     let mux = q.state == State::Load1;
- 111 │     let output_valid = q.state != State::Empty;
- 112 │     let mut o = O::<DN>::dont_care();
- 113 │     let mux_output = if !mux {
- 114 │         lsbs::<DN, DW>(q.data_store)
- 115 │     } else {
- 116 │         msbs::<DN, DW>(q.data_store)
- 117 │     };
- 118 │     o.data = if output_valid { Some(mux_output) } else { None };
- 119 │     o.ready = ready_out;
-     ·     ─────────┬─────────
-     ·              ╰── 6
- 120 │     (o, d)
-     ·     ───┬──
-     ·        ╰── 7
- 121 │ }
+     ╭─[<repo>/crates/rhdl-fpga/tests/faulty_reducer.rs:79:1]
+  78 │         rhdl::bits::W<DN>: BitWidth,
+  79 │ ╭─▶ {
+  80 │ │       let mut d = D::<DW, DN>::dont_care();
+  81 │ │       // Latch prevention
+  82 │ │       d.state = q.state;
+  83 │ │       d.data_store = q.data_store;
+  84 │ │       let (in_valid, in_data) = unpack::<Bits<DW>>(i.data, bits(0));
+  85 │ │       let stop_in = !i.ready;
+     · │           ───┬───   ────┬───┬┬
+     · │              │          │   │╰── 2
+     · │              │          │   ╰── 1
+     · │              │          ╰── 3
+     · │              ╰── 4
+  86 │ │       match q.state {
+  87 │ │           State::Empty => {
+  88 │ │               if in_valid {
+  89 │ │                   d.data_store = in_data;
+  90 │ │                   d.state = State::Load2;
+  91 │ │               }
+  92 │ │           }
+  93 │ │           State::Load2 => {
+  94 │ │               if !stop_in {
+  95 │ │                   d.state = State::Load1;
+  96 │ │               }
+  97 │ │           }
+  98 │ │           State::Load1 => {
+  99 │ │               if !stop_in && in_valid {
+ 100 │ │                   d.data_store = in_data;
+ 101 │ │                   d.state = State::Load2;
+ 102 │ │               } else if !stop_in && !in_valid {
+ 103 │ │                   d.state = State::Empty;
+ 104 │ │               }
+ 105 │ │           }
+ 106 │ │       }
+ 107 │ │       // This is a combinatorial pathway between the output and input, so
+ 108 │ │       // a buffer is needed on the output to make this LID compliant.
+ 109 │ │       let ready_out = q.state == State::Empty || (q.state == State::Load1 && !stop_in);
+     · │           ────┬────   ────────────────────────────────┬───────────────────────────────┬┬┬
+     · │               │                                       │                               ││╰── 5
+     · │               │                                       │                               │╰── 6
+     · │               │                                       │                               ╰── 7
+     · │               │                                       ╰── 8
+     · │               ╰── 9
+ 110 │ │       let mux = q.state == State::Load1;
+ 111 │ │       let output_valid = q.state != State::Empty;
+ 112 │ │       let mut o = O::<DN>::dont_care();
+ 113 │ │       let mux_output = if !mux {
+ 114 │ │           lsbs::<DN, DW>(q.data_store)
+ 115 │ │       } else {
+ 116 │ │           msbs::<DN, DW>(q.data_store)
+ 117 │ │       };
+ 118 │ │       o.data = if output_valid { Some(mux_output) } else { None };
+ 119 │ │       o.ready = ready_out;
+     · │       ─────────┬─────────┬
+     · │                │         ╰── 10
+     · │                ╰── 11
+ 120 │ │       (o, d)
+     · │       ───┬──┬
+     · │          │  ╰── 12
+     · │          ╰── 13, 14
+ 121 │ ├─▶ }
+     · ╰──── 15
+ 122 │     
      ╰────
   help: This is a combinatorial pathway between input.ready and output.ready. Consider adding a flip flop or redesigning to eliminate the path.
