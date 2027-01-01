@@ -50,8 +50,8 @@ pub enum WireOrigin {
     Constant(ScopedName),
 }
 
-impl From<&SourceDetails> for WireOrigin {
-    fn from(source: &SourceDetails) -> Self {
+impl WireOrigin {
+    pub(crate) fn kernel(source: &SourceDetails) -> Self {
         WireOrigin::Kernel {
             source: source.clone(),
             assigned_at: Arc::new([]),
@@ -224,7 +224,7 @@ mod tests {
         };
         let details: SourceDetails = loc.into();
         let description = describe(WireDetails {
-            origin: (&details).into(),
+            origin: WireOrigin::kernel(&details),
             ..WireDetails::for_test(Kind::make_bits(2), 1)
         });
         assert_eq!(description.to_string(), "(temp)[1]");

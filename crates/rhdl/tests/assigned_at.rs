@@ -131,3 +131,18 @@ fn assigned_constants_keep_their_own_assignments() {
     let ntl = netlist::<kernel>();
     assert_eq!(assigned_at(&ntl, "d.a[0]"), ["d.a = b2(3)", "d.a = b2(0)"]);
 }
+
+/// The initial value is folded into one constant, which doesn't record where
+/// each field was assigned.
+#[test]
+fn a_field_left_at_its_constant_value_is_not_credited_to_another_field() {
+    #[kernel]
+    fn kernel(x: b2) -> Pair {
+        let mut d = Pair { a: b2(0), b: b2(0) };
+        d.a = x;
+        d
+    }
+    let ntl = netlist::<kernel>();
+    assert_eq!(assigned_at(&ntl, "d.a[0]"), ["d.a = x"]);
+    assert!(assigned_at(&ntl, "d.b[0]").is_empty());
+}

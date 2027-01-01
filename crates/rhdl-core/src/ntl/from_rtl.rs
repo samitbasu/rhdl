@@ -130,7 +130,7 @@ impl<'a> NtlBuilder<'a> {
                     .enumerate()
                     .map(|(ndx, &b)| {
                         let wd = WireDetails {
-                            origin: details.into(),
+                            origin: WireOrigin::kernel(details),
                             kind,
                             bit: ndx,
                         };
@@ -143,7 +143,7 @@ impl<'a> NtlBuilder<'a> {
                 (0..reg)
                     .map(|ndx| {
                         let wd = WireDetails {
-                            origin: details.into(),
+                            origin: WireOrigin::kernel(details),
                             kind,
                             bit: ndx,
                         };
@@ -286,7 +286,7 @@ impl<'a> NtlBuilder<'a> {
             || (matches!(cast.kind, tl::CastKind::Resize) && !lhs_signed);
         let details: SourceDetails = loc.into();
         let wd = WireDetails {
-            origin: (&details).into(),
+            origin: WireOrigin::kernel(&details),
             kind: self.object.kind(cast.arg),
             bit: 0,
         };
@@ -328,7 +328,7 @@ impl<'a> NtlBuilder<'a> {
         for (&lhs, (&true_case, &false_case)) in
             lhs.iter().zip(true_case.iter().zip(false_case.iter()))
         {
-            let assigned_locations = self.merge_locations(vec![true_case, false_case], loc);
+            let assigned_locations = self.merge_locations([true_case, false_case], loc);
             self.lop_assigned_at(
                 loc,
                 bt::OpCode::Select(Select {
@@ -350,8 +350,13 @@ impl<'a> NtlBuilder<'a> {
         let msb_iter = orig.iter().skip(splice.bit_range.end);
         let rhs = lsb_iter.chain(center_iter).chain(msb_iter);
         for (bit, (&lhs, &rhs)) in lhs.iter().zip(rhs).enumerate() {
+            // TODO - once constant propagation does not lose source
+            // location information, we can remove the special cases for constants.
             if splice.bit_range.contains(&bit) {
                 self.lop(loc, bt::assign(lhs, rhs))
+            } else if rhs.lit().is_some() {
+                // A constant doesn't record where it was assigned, and it wasn't here.
+                self.lop_assigned_at(loc, bt::assign(lhs, rhs), Arc::new([]));
             } else {
                 self.lop_assigned_at(loc, bt::assign(lhs, rhs), self.btl.locations_of(rhs, loc));
             }

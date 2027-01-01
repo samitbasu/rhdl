@@ -195,7 +195,7 @@ mod tests {
         },
         ntl::{
             Object,
-            object::WireDetails,
+            object::{WireDetails, WireOrigin},
             spec::{BlackBox, BlackBoxId, Wire, assign},
         },
         rhif::object::SourceDetails,
@@ -321,7 +321,7 @@ mod tests {
             };
             let source_details: SourceDetails = loc.into();
             let details = WireDetails {
-                origin: (&source_details).into(),
+                origin: WireOrigin::kernel(&source_details),
                 ..WireDetails::for_test(Kind::Bits(1), 0)
             };
             object.symtab.reg((), details)
