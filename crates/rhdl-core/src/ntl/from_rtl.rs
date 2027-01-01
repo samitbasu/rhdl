@@ -1,4 +1,6 @@
+use std::collections::BTreeSet;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use crate::BitX;
 use crate::ast::SourceLocation;
@@ -11,6 +13,8 @@ use crate::ntl::spec::Select;
 use crate::ntl::spec::Unary;
 use crate::ntl::spec::Vector;
 use crate::ntl::spec::Wire;
+use crate::ntl::visit::visit_wires;
+use crate::rhif::object::SourceDetails;
 use crate::rtl;
 
 use ntl::spec as bt;
@@ -69,12 +73,36 @@ impl<'a> NtlBuilder<'a> {
     fn lit(&mut self, value: BitX, details: impl Into<WireDetails>) -> Wire {
         self.btl.symtab.lit(value, details.into())
     }
-    fn lop(&mut self, loc: SourceLocation, op: bt::OpCode) {
+    /// Add an op at the given location, and
+    /// record the assigned locations for any registers written by this op.
+    fn lop_assigned_at(
+        &mut self,
+        loc: SourceLocation,
+        op: bt::OpCode,
+        assigned_locations: Arc<[SourceLocation]>,
+    ) {
+        // Set the locations of registers written by this op to
+        // the provided list
+        visit_wires(&op, |sense, wire| {
+            if sense.is_write()
+                && let WireOrigin::Kernel {
+                    source: _,
+                    assigned_at,
+                } = &mut self.btl.symtab[wire].origin
+            {
+                *assigned_at = assigned_locations.clone()
+            }
+        });
         self.btl
             .ops
             .push(ntl::object::LocatedOpCode { loc: Some(loc), op });
     }
+    fn lop(&mut self, loc: SourceLocation, op: bt::OpCode) {
+        self.lop_assigned_at(loc, op, Arc::new([loc]));
+    }
     fn op(&mut self, lop: &rtl::object::LocatedOpCode) {
+        // TODO - maybe keep the LocatedOpCode intact and
+        // pass it to the children, or store it in `self`.
         let loc = lop.loc;
         match &lop.op {
             tl::OpCode::Noop => {}
@@ -94,7 +122,7 @@ impl<'a> NtlBuilder<'a> {
             return port.clone();
         }
         let kind = self.object.kind(operand);
-        let details = self.object.symtab[operand].clone();
+        let details = &self.object.symtab[operand];
         let operands = match operand {
             tl::Operand::Literal(literal_id) => {
                 let bs = &self.object.symtab[&literal_id];
@@ -102,7 +130,7 @@ impl<'a> NtlBuilder<'a> {
                     .enumerate()
                     .map(|(ndx, &b)| {
                         let wd = WireDetails {
-                            origin: WireOrigin::Kernel(details.clone()),
+                            origin: details.into(),
                             kind,
                             bit: ndx,
                         };
@@ -115,7 +143,7 @@ impl<'a> NtlBuilder<'a> {
                 (0..reg)
                     .map(|ndx| {
                         let wd = WireDetails {
-                            origin: WireOrigin::Kernel(details.clone()),
+                            origin: details.into(),
                             kind,
                             bit: ndx,
                         };
@@ -167,6 +195,46 @@ impl<'a> NtlBuilder<'a> {
             ),
         }
     }
+    /// Merge locations from multiple wires into a single list.
+    ///
+    /// When we have certain operators, like an if-then-else, we end
+    /// up with structure like this:
+    /// ```text
+    /// let mut a = 0;
+    /// if cond {
+    ///   a = x
+    /// } else {
+    ///   a = y
+    /// };
+    /// ```
+    /// At the NTL level, this will be represented as a select
+    /// operator
+    /// ```text
+    /// r_a = select(cond, r_x, r_y)
+    /// ```
+    /// In this case, the register `r_a` is actually "written" at
+    /// two locations, corresponding to the two assignments in the
+    /// if-then-else.  When processing the `select` operation, we
+    /// thus need to merge the locations where `r_x` and `r_y` were
+    /// written into the output of the `select` operation to preserve
+    /// context for the user.  This function provides a fallback
+    /// location for constants (which don't record where they were
+    /// assigned).
+    ///
+    /// Similarly, if we have a case statement, each bit of the output
+    /// will merge from the corresponding bit of each arm of the case
+    /// statement.
+    fn merge_locations(
+        &self,
+        wires: impl IntoIterator<Item = Wire>,
+        loc: SourceLocation,
+    ) -> Arc<[SourceLocation]> {
+        let mut assigned_locations = BTreeSet::new();
+        for wire in wires {
+            assigned_locations.extend(self.btl.locations_of(wire, loc).iter());
+        }
+        assigned_locations.into_iter().collect()
+    }
     fn build_case(&mut self, loc: SourceLocation, case: &tl::Case) {
         let lhs = self.operand(case.lhs);
         let discriminant = self.operand(case.discriminant);
@@ -194,13 +262,16 @@ impl<'a> NtlBuilder<'a> {
                 .zip(arguments.iter())
                 .map(|(case_entry, argument)| (case_entry, argument[bit]))
                 .collect();
-            self.lop(
+            // Take the `bit` of each argument and merge their locations.
+            let assigned_locations = self.merge_locations(arguments.iter().map(|x| x[bit]), loc);
+            self.lop_assigned_at(
                 loc,
                 bt::OpCode::Case(bt::Case {
                     lhs: lhs[bit],
                     discriminant: discriminant.clone(),
                     entries,
                 }),
+                assigned_locations,
             );
         }
     }
@@ -213,8 +284,9 @@ impl<'a> NtlBuilder<'a> {
         let lhs_signed = self.object.kind(cast.lhs).is_signed();
         let use_unsigned = matches!(cast.kind, tl::CastKind::Unsigned)
             || (matches!(cast.kind, tl::CastKind::Resize) && !lhs_signed);
+        let details: SourceDetails = loc.into();
         let wd = WireDetails {
-            origin: WireOrigin::Kernel(loc.into()),
+            origin: (&details).into(),
             kind: self.object.kind(cast.arg),
             bit: 0,
         };
@@ -256,7 +328,8 @@ impl<'a> NtlBuilder<'a> {
         for (&lhs, (&true_case, &false_case)) in
             lhs.iter().zip(true_case.iter().zip(false_case.iter()))
         {
-            self.lop(
+            let assigned_locations = self.merge_locations(vec![true_case, false_case], loc);
+            self.lop_assigned_at(
                 loc,
                 bt::OpCode::Select(Select {
                     lhs,
@@ -264,6 +337,7 @@ impl<'a> NtlBuilder<'a> {
                     true_case,
                     false_case,
                 }),
+                assigned_locations,
             );
         }
     }
@@ -275,8 +349,12 @@ impl<'a> NtlBuilder<'a> {
         let center_iter = value.iter();
         let msb_iter = orig.iter().skip(splice.bit_range.end);
         let rhs = lsb_iter.chain(center_iter).chain(msb_iter);
-        for (&lhs, &rhs) in lhs.iter().zip(rhs) {
-            self.lop(loc, bt::assign(lhs, rhs));
+        for (bit, (&lhs, &rhs)) in lhs.iter().zip(rhs).enumerate() {
+            if splice.bit_range.contains(&bit) {
+                self.lop(loc, bt::assign(lhs, rhs))
+            } else {
+                self.lop_assigned_at(loc, bt::assign(lhs, rhs), self.btl.locations_of(rhs, loc));
+            }
         }
     }
     fn build_unary(&mut self, loc: SourceLocation, unary: &tl::Unary) {

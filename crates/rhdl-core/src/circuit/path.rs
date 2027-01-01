@@ -195,9 +195,10 @@ mod tests {
         },
         ntl::{
             Object,
-            object::{WireDetails, WireOrigin},
+            object::WireDetails,
             spec::{BlackBox, BlackBoxId, Wire, assign},
         },
+        rhif::object::SourceDetails,
     };
 
     fn regs<const N: usize>(object: &mut Object) -> [Wire; N] {
@@ -318,8 +319,9 @@ mod tests {
                 func: FunctionId::from(1),
                 node: NodeId::new(7),
             };
+            let source_details: SourceDetails = loc.into();
             let details = WireDetails {
-                origin: WireOrigin::Kernel(loc.into()),
+                origin: (&source_details).into(),
                 ..WireDetails::for_test(Kind::Bits(1), 0)
             };
             object.symtab.reg((), details)

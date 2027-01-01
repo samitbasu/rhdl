@@ -3,7 +3,7 @@ use crate::{
     ast::{SourceLocation, spanned_source::SpannedSourceSet},
     common::{
         copy_groups::CopyGroups,
-        symtab::{RegisterId, SymbolTable},
+        symtab::{RegisterId, Symbol, SymbolTable},
     },
     ntl::{
         hdl::build_hdl,
@@ -13,8 +13,8 @@ use crate::{
     rhif::object::SourceDetails,
     types::path::{BitName, bit_name},
 };
-use std::hash::Hash;
 use std::hash::Hasher;
+use std::{hash::Hash, sync::Arc};
 
 use fnv::FnvHasher;
 
@@ -39,12 +39,24 @@ pub enum CircuitPort {
 
 #[derive(Clone, Hash, Debug)]
 pub enum WireOrigin {
-    Kernel(SourceDetails),
+    Kernel {
+        source: SourceDetails,
+        assigned_at: Arc<[SourceLocation]>,
+    },
     Port {
         circuit: ScopedName,
         port: CircuitPort,
     },
     Constant(ScopedName),
+}
+
+impl From<&SourceDetails> for WireOrigin {
+    fn from(source: &SourceDetails) -> Self {
+        WireOrigin::Kernel {
+            source: source.clone(),
+            assigned_at: Arc::new([]),
+        }
+    }
 }
 
 #[derive(Clone, Hash)]
@@ -104,6 +116,8 @@ impl Object {
         self.hash(&mut hasher);
         hasher.finish()
     }
+    /// Lookup a wire in the symbol table.
+    /// If the wire is a literal, return the corresponding BitX value.  Otherwise, return None.
     #[must_use]
     pub fn bitx(&self, wire: Wire) -> Option<BitX> {
         wire.lit().map(|lid| self.symtab[lid])
@@ -124,12 +138,34 @@ impl Object {
                     CircuitPort::Output => "o",
                 }
             )),
-            WireOrigin::Kernel(source) => source.name.clone(),
+            WireOrigin::Kernel {
+                source,
+                assigned_at: _,
+            } => source.name.clone(),
         };
         let bit = bit_name(details.kind, details.bit).expect("WireDetails has a valid bit index");
         BitDescription {
             root,
             bit_name: bit,
+        }
+    }
+    /// Helper function to compute the location of
+    /// a wire.  For a register, returns the set of
+    /// assigned_at locations.  For a constant, returns
+    /// the passed in location (as the fallback).  For
+    /// a dont-care, returns nothing.
+    pub(crate) fn locations_of(
+        &self,
+        wire: Symbol<WireKind>,
+        fallback: SourceLocation,
+    ) -> Arc<[SourceLocation]> {
+        match self.bitx(wire) {
+            Some(BitX::X) => Arc::new([]),
+            Some(_) => Arc::new([fallback]),
+            None => match &self.symtab[wire].origin {
+                WireOrigin::Kernel { assigned_at, .. } => assigned_at.clone(),
+                _ => Arc::new([]),
+            },
         }
     }
     /// Build a `CopyGroups` for this object
@@ -186,8 +222,9 @@ mod tests {
             func: FunctionId::from(1),
             node: NodeId::new(7),
         };
+        let details: SourceDetails = loc.into();
         let description = describe(WireDetails {
-            origin: WireOrigin::Kernel(loc.into()),
+            origin: (&details).into(),
             ..WireDetails::for_test(Kind::make_bits(2), 1)
         });
         assert_eq!(description.to_string(), "(temp)[1]");
@@ -197,5 +234,22 @@ mod tests {
     #[should_panic(expected = "WireDetails has a valid bit index")]
     fn a_wire_past_the_end_of_its_kind_panics() {
         let _ = describe(WireDetails::for_test(Kind::make_bits(2), 2));
+    }
+
+    #[test]
+    fn a_dont_care_has_no_locations() {
+        let loc = SourceLocation {
+            func: FunctionId::from(1),
+            node: NodeId::new(7),
+        };
+        let mut object = Object::default();
+        let mut lit = |value| {
+            object
+                .symtab
+                .lit(value, WireDetails::for_test(Kind::Bits(1), 0))
+        };
+        let (x, zero) = (lit(BitX::X), lit(BitX::Zero));
+        assert!(object.locations_of(x, loc).is_empty());
+        assert_eq!(*object.locations_of(zero, loc), [loc]);
     }
 }
