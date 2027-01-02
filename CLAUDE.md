@@ -90,6 +90,8 @@ copying this file elsewhere.
 - A test must **prove** what it claims: if it depends on a geometric or
   structural precondition (two rects overlap, a target exists), assert the
   precondition inside the test so it can't silently stop testing anything.
+- A regression test must fail without its fix. Run it against the unfixed code
+  before committing.
 - Verify UI behavior **through the full real path** (dispatch, tool switching,
   event flow), not only through isolated component tests — isolated tests can
   pass while the integrated path misbehaves.
