@@ -106,7 +106,7 @@ mod tests {
                   reg [1:0] r12;
                   reg [1:0] r13;
                   reg [1:0] r14;
-                  // slice
+                  // return
                   reg [1:0] r15;
                   localparam l0 = 6'b000100;
                   localparam l1 = 2'b01;

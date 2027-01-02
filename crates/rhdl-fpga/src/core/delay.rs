@@ -198,7 +198,7 @@ mod tests {
                      reg [9:0] r15;
                      reg [14:0] r16;
                      reg [14:0] r17;
-                     // delay
+                     // return
                      reg [14:0] r18;
                      // _cr
                      reg [1:0] r19;

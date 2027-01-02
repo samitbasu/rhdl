@@ -1241,7 +1241,7 @@ module uut(input wire [1:0] clock_reset, input wire [0:0] i, output wire [6:0] o
          reg [5:0] r60;
          reg [5:0] r61;
          reg [5:0] r62;
-         // lsbs
+         // return
          reg [5:0] r63;
          reg [5:0] r64;
          reg [6:0] r65;
@@ -1398,7 +1398,7 @@ module uut(input wire [1:0] clock_reset, input wire [0:0] i, output wire [6:0] o
          reg [15:0] r181;
          reg [15:0] r182;
          reg [15:0] r183;
-         // msbs
+         // return
          reg [15:0] r184;
          reg [15:0] r185;
          // p
@@ -1438,7 +1438,7 @@ module uut(input wire [1:0] clock_reset, input wire [0:0] i, output wire [6:0] o
          reg [4:0] r212;
          reg [11:0] r213;
          reg [11:0] r214;
-         // filler_kernel
+         // return
          reg [11:0] r215;
          localparam l0 = 5'bXXXX0;
          localparam l1 = 4'b0000;
@@ -1800,7 +1800,7 @@ module uut_rng(input wire [1:0] clock_reset, input wire [0:0] i, output wire [31
          reg [127:0] r47;
          reg [159:0] r48;
          reg [159:0] r49;
-         // lfsr_kernel
+         // return
          reg [159:0] r50;
          // _cr
          reg [1:0] r51;

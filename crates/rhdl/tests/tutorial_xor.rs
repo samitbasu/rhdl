@@ -63,7 +63,7 @@ fn test_verilog_output() -> miette::Result<()> {
                  reg [0:0] r13;
                  reg [0:0] r14;
                  reg [0:0] r15;
-                 // xor_gate
+                 // return
                  reg [0:0] r16;
                  begin
                     r1 = arg_0;

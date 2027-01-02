@@ -36,7 +36,7 @@ module top(input wire [1:0] i, output wire [0:0] o);
          reg [2:0] r17;
          reg [3:0] r18;
          reg [3:0] r19;
-         // negating_conditioner_kernel
+         // return
          reg [3:0] r20;
          localparam l0 = 3'bXXX;
          begin

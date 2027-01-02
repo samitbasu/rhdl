@@ -118,7 +118,7 @@ module inner_inner(input wire [1:0] clock_reset, input wire [25:0] i, output wir
          reg [10:0] r69;
          reg [37:0] r70;
          reg [37:0] r71;
-         // trizsnd
+         // return
          reg [37:0] r72;
          // _cr
          reg [1:0] r73;

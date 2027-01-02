@@ -32,7 +32,7 @@ function [5:0] kernel_kernel(input reg [15:0] arg_0);
       reg [5:0] r24;
       reg [5:0] r25;
       reg [5:0] r26;
-      // kernel
+      // return
       reg [5:0] r27;
       localparam l0 = 6'b000000;
       begin

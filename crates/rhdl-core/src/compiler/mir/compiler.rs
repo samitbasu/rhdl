@@ -142,6 +142,9 @@ impl std::fmt::Debug for Scope {
 }
 
 const EARLY_RETURN_FLAG_NAME: &str = "__$early_return_flag";
+/// Holds the value the kernel returns.  `return` is a keyword, so it cannot clash
+/// with a variable in the kernel.
+const RETURN_VALUE_NAME: &str = "return";
 
 type Result<T> = std::result::Result<T, RHDLError>;
 
@@ -1331,8 +1334,7 @@ impl<'a> MirContext<'a> {
         // Next, we duplicate the early return logic here, using the is_bad in the selection
         let literal_true = self.literal_bool(id, true);
         let early_return_flag = self.rebind(EARLY_RETURN_FLAG_NAME, id)?;
-        let name = self.name;
-        let return_slot = self.rebind(name, id)?;
+        let return_slot = self.rebind(RETURN_VALUE_NAME, id)?;
         let early_return_expr = arg;
         // We want to overwrite the return slot if it the flag has not been set and
         // our value is bad, i.e., !early_return_flag.from && is_bad
@@ -1378,8 +1380,7 @@ impl<'a> MirContext<'a> {
 
         let literal_true = self.literal_bool(id, true);
         let early_return_flag = self.rebind(EARLY_RETURN_FLAG_NAME, id)?;
-        let name = self.name;
-        let return_slot = self.rebind(name, id)?;
+        let return_slot = self.rebind(RETURN_VALUE_NAME, id)?;
         let empty = self.lit_empty(id);
         let early_return_expr = if let Some(return_expr) = &return_expr.expr {
             self.expr(return_expr)?
@@ -1495,13 +1496,13 @@ impl Visitor for MirContext<'_> {
         //   - the return slot - a register of type ret<fn>, that we initialize to the default
         // This is equivalent to injecting
         //   let mut __early$exit = false;
-        //   let mut fn_name = Default::default();
+        //   let mut return_value = Default::default();
         // at the beginning of the function body.
         // Each "return" statement must then be replaced with
-        //    return x --> if !__early$exit { __early$exit = true; fn_name = x; }
+        //    return x --> if !__early$exit { __early$exit = true; return_value = x; }
         // The return slot is then used to return the value of the function.
         self.bind(EARLY_RETURN_FLAG_NAME, node.id);
-        self.bind(node.name, node.id);
+        self.bind(RETURN_VALUE_NAME, node.id);
         self.name.clone_from(&node.name);
         // Initialize the early exit flag in the main block
         let init_early_exit_op = op_assign(
@@ -1510,7 +1511,7 @@ impl Visitor for MirContext<'_> {
         );
         // Initialize the return slot in the main block
         let init_return_slot = op_assign(
-            self.lookup_name(node.name).unwrap().0,
+            self.lookup_name(RETURN_VALUE_NAME).unwrap().0,
             self.literal_tb(node.id, &node.ret.place_holder()),
         );
         // Initialize the arguments in the main block
@@ -1523,9 +1524,9 @@ impl Visitor for MirContext<'_> {
             .insert(0, (init_early_exit_op, (self.fn_id, node.id).into()).into());
         self.ops
             .insert(1, (init_return_slot, (self.fn_id, node.id).into()).into());
-        self.insert_implicit_return(node.body.id, block_result, node.name)?;
+        self.insert_implicit_return(node.body.id, block_result, RETURN_VALUE_NAME)?;
         self.return_slot = Some(
-            self.lookup_name(node.name)
+            self.lookup_name(RETURN_VALUE_NAME)
                 .ok_or_else(|| {
                     self.raise_ice(
                         ICE::ReturnSlotNotFound {

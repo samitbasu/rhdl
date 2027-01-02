@@ -61,7 +61,7 @@ module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0]
          reg [0:0] r39;
          reg [0:0] r40;
          reg [0:0] r41;
-         // ready
+         // return
          reg [0:0] r42;
          reg [0:0] r43;
          // o
@@ -89,7 +89,7 @@ module top(input wire [1:0] clock_reset, input wire [12:0] i, output wire [14:0]
          reg [4:0] r62;
          reg [19:0] r63;
          reg [19:0] r64;
-         // write_logic
+         // return
          reg [19:0] r65;
          // _cr
          reg [1:0] r66;
