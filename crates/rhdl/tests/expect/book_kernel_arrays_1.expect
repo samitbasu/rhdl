@@ -28,7 +28,7 @@ Object kernel
   reg r24 : b6 // accum b6
   reg r25 : b6 //  b6
   reg r26 : b6 //  b6
-  reg r27 : b6 // kernel b6
+  reg r27 : b6 // return b6
   lit l0 : b000000 // b6
   r0 <- r1
   r2 <- r0

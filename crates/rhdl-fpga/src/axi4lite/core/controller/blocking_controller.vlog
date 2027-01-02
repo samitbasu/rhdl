@@ -126,7 +126,7 @@ module top(input wire [1:0] clock_reset, input wire [111:0] i, output wire [140:
          reg [0:0] r84;
          reg [0:0] r85;
          reg [0:0] r86;
-         // is_some
+         // return
          reg [0:0] r87;
          reg [0:0] r88;
          reg [0:0] r89;
@@ -214,7 +214,7 @@ module top(input wire [1:0] clock_reset, input wire [111:0] i, output wire [140:
          reg [253:0] r150;
          reg [394:0] r151;
          reg [394:0] r152;
-         // kernel
+         // return
          reg [394:0] r153;
          // _cr
          reg [1:0] r154;
@@ -513,7 +513,7 @@ module top_inbuf(input wire [1:0] clock_reset, input wire [70:0] i, output wire 
          reg [0:0] r36;
          reg [0:0] r37;
          reg [0:0] r38;
-         // ready
+         // return
          reg [0:0] r39;
          reg [0:0] r40;
          // o
@@ -540,7 +540,7 @@ module top_inbuf(input wire [1:0] clock_reset, input wire [70:0] i, output wire 
          reg [69:0] r57;
          reg [69:0] r58;
          reg [69:0] r59;
-         // pack
+         // return
          reg [69:0] r60;
          reg [69:0] r61;
          // o
@@ -549,7 +549,7 @@ module top_inbuf(input wire [1:0] clock_reset, input wire [70:0] i, output wire 
          reg [70:0] r64;
          reg [141:0] r65;
          reg [141:0] r66;
-         // option_carloni_kernel
+         // return
          reg [141:0] r67;
          // _cr
          reg [1:0] r68;
@@ -802,7 +802,7 @@ module top_inbuf_inner(input wire [1:0] clock_reset, input wire [70:0] i, output
          reg [139:0] r112;
          reg [210:0] r113;
          reg [210:0] r114;
-         // carloni_kernel
+         // return
          reg [210:0] r115;
          localparam l0 = 140'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
@@ -1088,7 +1088,7 @@ module top_write_controller(input wire [1:0] clock_reset, input wire [74:0] i, o
          reg [0:0] r43;
          reg [0:0] r44;
          reg [0:0] r45;
-         // ready
+         // return
          reg [0:0] r46;
          reg [0:0] r47;
          // o
@@ -1168,7 +1168,7 @@ module top_write_controller(input wire [1:0] clock_reset, input wire [74:0] i, o
          reg [150:0] r107;
          reg [225:0] r108;
          reg [225:0] r109;
-         // kernel
+         // return
          reg [225:0] r110;
          // _cr
          reg [1:0] r111;
@@ -1420,7 +1420,7 @@ module top_write_controller_tee(input wire [1:0] clock_reset, input wire [70:0] 
          reg [141:0] r67;
          reg [212:0] r68;
          reg [212:0] r69;
-         // kernel
+         // return
          reg [212:0] r70;
          // _cr
          reg [1:0] r71;
@@ -1563,7 +1563,7 @@ module top_write_controller_tee_in_buffer(input wire [1:0] clock_reset, input wi
          reg [0:0] r12;
          reg [0:0] r13;
          reg [0:0] r14;
-         // is_some
+         // return
          reg [0:0] r15;
          reg [0:0] r16;
          // can_write
@@ -1679,7 +1679,7 @@ module top_write_controller_tee_in_buffer(input wire [1:0] clock_reset, input wi
          reg [0:0] r107;
          reg [0:0] r108;
          reg [0:0] r109;
-         // ready
+         // return
          reg [0:0] r110;
          reg [0:0] r111;
          // o
@@ -1693,7 +1693,7 @@ module top_write_controller_tee_in_buffer(input wire [1:0] clock_reset, input wi
          reg [139:0] r118;
          reg [210:0] r119;
          reg [210:0] r120;
-         // kernel
+         // return
          reg [210:0] r121;
          // _cr
          reg [1:0] r122;
@@ -1992,7 +1992,7 @@ module top_write_controller_tee_s_buffer(input wire [1:0] clock_reset, input wir
          reg [0:0] r9;
          reg [0:0] r10;
          reg [0:0] r11;
-         // is_some
+         // return
          reg [0:0] r12;
          reg [0:0] r13;
          // will_write
@@ -2114,7 +2114,7 @@ module top_write_controller_tee_s_buffer(input wire [1:0] clock_reset, input wir
          reg [67:0] r111;
          reg [102:0] r112;
          reg [102:0] r113;
-         // kernel
+         // return
          reg [102:0] r114;
          // _cr
          reg [1:0] r115;
@@ -2404,7 +2404,7 @@ module top_write_controller_tee_t_buffer(input wire [1:0] clock_reset, input wir
          reg [0:0] r9;
          reg [0:0] r10;
          reg [0:0] r11;
-         // is_some
+         // return
          reg [0:0] r12;
          reg [0:0] r13;
          // will_write
@@ -2526,7 +2526,7 @@ module top_write_controller_tee_t_buffer(input wire [1:0] clock_reset, input wir
          reg [75:0] r111;
          reg [114:0] r112;
          reg [114:0] r113;
-         // kernel
+         // return
          reg [114:0] r114;
          // _cr
          reg [1:0] r115;
@@ -2852,7 +2852,7 @@ module top_write_controller_addr_buf(input wire [1:0] clock_reset, input wire [3
          reg [0:0] r40;
          reg [0:0] r41;
          reg [0:0] r42;
-         // ready
+         // return
          reg [0:0] r43;
          reg [0:0] r44;
          // o
@@ -2861,7 +2861,7 @@ module top_write_controller_addr_buf(input wire [1:0] clock_reset, input wire [3
          reg [33:0] r47;
          reg [67:0] r48;
          reg [67:0] r49;
-         // kernel
+         // return
          reg [67:0] r50;
          // _cr
          reg [1:0] r51;
@@ -3104,7 +3104,7 @@ module top_write_controller_addr_buf_outbuf(input wire [1:0] clock_reset, input 
          reg [65:0] r112;
          reg [99:0] r113;
          reg [99:0] r114;
-         // carloni_kernel
+         // return
          reg [99:0] r115;
          localparam l0 = 66'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
@@ -3385,7 +3385,7 @@ module top_write_controller_data_buf(input wire [1:0] clock_reset, input wire [3
          reg [0:0] r40;
          reg [0:0] r41;
          reg [0:0] r42;
-         // ready
+         // return
          reg [0:0] r43;
          reg [0:0] r44;
          // o
@@ -3394,7 +3394,7 @@ module top_write_controller_data_buf(input wire [1:0] clock_reset, input wire [3
          reg [37:0] r47;
          reg [75:0] r48;
          reg [75:0] r49;
-         // kernel
+         // return
          reg [75:0] r50;
          // _cr
          reg [1:0] r51;
@@ -3637,7 +3637,7 @@ module top_write_controller_data_buf_outbuf(input wire [1:0] clock_reset, input 
          reg [73:0] r112;
          reg [111:0] r113;
          reg [111:0] r114;
-         // carloni_kernel
+         // return
          reg [111:0] r115;
          localparam l0 = 74'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
@@ -3885,7 +3885,7 @@ module top_write_controller_map(input wire [1:0] clock_reset, input wire [3:0] i
          reg [0:0] r14;
          reg [0:0] r15;
          reg [0:0] r16;
-         // ready_cast
+         // return
          reg [0:0] r17;
          reg [0:0] r18;
          // d
@@ -3927,7 +3927,7 @@ module top_write_controller_map(input wire [1:0] clock_reset, input wire [3:0] i
          reg [5:0] r48;
          reg [9:0] r49;
          reg [9:0] r50;
-         // kernel
+         // return
          reg [9:0] r51;
          // _cr
          reg [1:0] r52;
@@ -4069,7 +4069,7 @@ module top_write_controller_map_input_buffer(input wire [1:0] clock_reset, input
          reg [0:0] r36;
          reg [0:0] r37;
          reg [0:0] r38;
-         // ready
+         // return
          reg [0:0] r39;
          reg [0:0] r40;
          // o
@@ -4096,7 +4096,7 @@ module top_write_controller_map_input_buffer(input wire [1:0] clock_reset, input
          reg [2:0] r57;
          reg [2:0] r58;
          reg [2:0] r59;
-         // pack
+         // return
          reg [2:0] r60;
          reg [2:0] r61;
          // o
@@ -4105,7 +4105,7 @@ module top_write_controller_map_input_buffer(input wire [1:0] clock_reset, input
          reg [3:0] r64;
          reg [7:0] r65;
          reg [7:0] r66;
-         // option_carloni_kernel
+         // return
          reg [7:0] r67;
          // _cr
          reg [1:0] r68;
@@ -4358,7 +4358,7 @@ module top_write_controller_map_input_buffer_inner(input wire [1:0] clock_reset,
          reg [5:0] r112;
          reg [9:0] r113;
          reg [9:0] r114;
-         // carloni_kernel
+         // return
          reg [9:0] r115;
          localparam l0 = 6'bXXXXXX;
          localparam l1 = 1'b1;
@@ -4583,7 +4583,7 @@ module top_write_controller_map_func(input wire [1:0] clock_reset, input wire [1
          reg [1:0] r3;
          reg [1:0] r4;
          reg [1:0] r5;
-         // map_result
+         // return
          reg [1:0] r6;
          // _cr
          reg [1:0] r7;
@@ -4666,7 +4666,7 @@ module top_write_controller_outbuf(input wire [1:0] clock_reset, input wire [3:0
          reg [2:0] r31;
          reg [2:0] r32;
          reg [2:0] r33;
-         // pack
+         // return
          reg [2:0] r34;
          reg [2:0] r35;
          // packed
@@ -4684,7 +4684,7 @@ module top_write_controller_outbuf(input wire [1:0] clock_reset, input wire [3:0
          reg [3:0] r45;
          reg [7:0] r46;
          reg [7:0] r47;
-         // kernel
+         // return
          reg [7:0] r48;
          // _cr
          reg [1:0] r49;
@@ -4914,7 +4914,7 @@ module top_write_controller_outbuf_inbuf(input wire [1:0] clock_reset, input wir
          reg [5:0] r112;
          reg [9:0] r113;
          reg [9:0] r114;
-         // carloni_kernel
+         // return
          reg [9:0] r115;
          localparam l0 = 6'bXXXXXX;
          localparam l1 = 1'b1;
@@ -5215,7 +5215,7 @@ module top_read_controller(input wire [1:0] clock_reset, input wire [69:0] i, ou
          reg [105:0] r57;
          reg [174:0] r58;
          reg [174:0] r59;
-         // kernel
+         // return
          reg [174:0] r60;
          // _cr
          reg [1:0] r61;
@@ -5370,7 +5370,7 @@ module top_read_controller_inbuf(input wire [1:0] clock_reset, input wire [33:0]
          reg [0:0] r40;
          reg [0:0] r41;
          reg [0:0] r42;
-         // ready
+         // return
          reg [0:0] r43;
          reg [0:0] r44;
          // o
@@ -5379,7 +5379,7 @@ module top_read_controller_inbuf(input wire [1:0] clock_reset, input wire [33:0]
          reg [33:0] r47;
          reg [67:0] r48;
          reg [67:0] r49;
-         // kernel
+         // return
          reg [67:0] r50;
          // _cr
          reg [1:0] r51;
@@ -5622,7 +5622,7 @@ module top_read_controller_inbuf_outbuf(input wire [1:0] clock_reset, input wire
          reg [65:0] r112;
          reg [99:0] r113;
          reg [99:0] r114;
-         // carloni_kernel
+         // return
          reg [99:0] r115;
          localparam l0 = 66'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
@@ -5870,7 +5870,7 @@ module top_read_controller_map(input wire [1:0] clock_reset, input wire [35:0] i
          reg [0:0] r14;
          reg [0:0] r15;
          reg [0:0] r16;
-         // ready_cast
+         // return
          reg [0:0] r17;
          reg [0:0] r18;
          // d
@@ -5912,7 +5912,7 @@ module top_read_controller_map(input wire [1:0] clock_reset, input wire [35:0] i
          reg [69:0] r48;
          reg [104:0] r49;
          reg [104:0] r50;
-         // kernel
+         // return
          reg [104:0] r51;
          // _cr
          reg [1:0] r52;
@@ -6054,7 +6054,7 @@ module top_read_controller_map_input_buffer(input wire [1:0] clock_reset, input 
          reg [0:0] r36;
          reg [0:0] r37;
          reg [0:0] r38;
-         // ready
+         // return
          reg [0:0] r39;
          reg [0:0] r40;
          // o
@@ -6081,7 +6081,7 @@ module top_read_controller_map_input_buffer(input wire [1:0] clock_reset, input 
          reg [34:0] r57;
          reg [34:0] r58;
          reg [34:0] r59;
-         // pack
+         // return
          reg [34:0] r60;
          reg [34:0] r61;
          // o
@@ -6090,7 +6090,7 @@ module top_read_controller_map_input_buffer(input wire [1:0] clock_reset, input 
          reg [35:0] r64;
          reg [71:0] r65;
          reg [71:0] r66;
-         // option_carloni_kernel
+         // return
          reg [71:0] r67;
          // _cr
          reg [1:0] r68;
@@ -6343,7 +6343,7 @@ module top_read_controller_map_input_buffer_inner(input wire [1:0] clock_reset, 
          reg [69:0] r112;
          reg [105:0] r113;
          reg [105:0] r114;
-         // carloni_kernel
+         // return
          reg [105:0] r115;
          localparam l0 = 70'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
@@ -6579,7 +6579,7 @@ module top_read_controller_map_func(input wire [1:0] clock_reset, input wire [33
          reg [32:0] r14;
          reg [32:0] r15;
          reg [32:0] r16;
-         // map_result
+         // return
          reg [32:0] r17;
          // _cr
          reg [1:0] r18;
@@ -6678,7 +6678,7 @@ module top_read_controller_outbuf(input wire [1:0] clock_reset, input wire [35:0
          reg [34:0] r31;
          reg [34:0] r32;
          reg [34:0] r33;
-         // pack
+         // return
          reg [34:0] r34;
          reg [34:0] r35;
          // packed
@@ -6696,7 +6696,7 @@ module top_read_controller_outbuf(input wire [1:0] clock_reset, input wire [35:0
          reg [35:0] r45;
          reg [71:0] r46;
          reg [71:0] r47;
-         // kernel
+         // return
          reg [71:0] r48;
          // _cr
          reg [1:0] r49;
@@ -6926,7 +6926,7 @@ module top_read_controller_outbuf_inbuf(input wire [1:0] clock_reset, input wire
          reg [69:0] r112;
          reg [105:0] r113;
          reg [105:0] r114;
-         // carloni_kernel
+         // return
          reg [105:0] r115;
          localparam l0 = 70'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
@@ -7200,7 +7200,7 @@ module top_outbuf(input wire [1:0] clock_reset, input wire [35:0] i, output wire
          reg [0:0] r36;
          reg [0:0] r37;
          reg [0:0] r38;
-         // ready
+         // return
          reg [0:0] r39;
          reg [0:0] r40;
          // o
@@ -7227,7 +7227,7 @@ module top_outbuf(input wire [1:0] clock_reset, input wire [35:0] i, output wire
          reg [34:0] r57;
          reg [34:0] r58;
          reg [34:0] r59;
-         // pack
+         // return
          reg [34:0] r60;
          reg [34:0] r61;
          // o
@@ -7236,7 +7236,7 @@ module top_outbuf(input wire [1:0] clock_reset, input wire [35:0] i, output wire
          reg [35:0] r64;
          reg [71:0] r65;
          reg [71:0] r66;
-         // option_carloni_kernel
+         // return
          reg [71:0] r67;
          // _cr
          reg [1:0] r68;
@@ -7489,7 +7489,7 @@ module top_outbuf_inner(input wire [1:0] clock_reset, input wire [35:0] i, outpu
          reg [69:0] r112;
          reg [105:0] r113;
          reg [105:0] r114;
-         // carloni_kernel
+         // return
          reg [105:0] r115;
          localparam l0 = 70'bXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;
          localparam l1 = 1'b1;
