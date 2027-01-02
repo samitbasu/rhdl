@@ -460,16 +460,11 @@ impl<'a> MirContext<'a> {
     fn op(&mut self, op: OpCode, node: NodeId) {
         self.ops.push((op, (self.fn_id, node).into()).into());
     }
-    fn insert_implicit_return(
-        &mut self,
-        id: NodeId,
-        slot: Slot,
-        early_return_name: &'static str,
-    ) -> Result<()> {
+    fn insert_implicit_return(&mut self, id: NodeId, slot: Slot) -> Result<()> {
         let (early_return_flag, _) = self
             .lookup_name(EARLY_RETURN_FLAG_NAME)
             .ok_or_else(|| self.raise_ice(ICE::NoEarlyReturnFlagFound { func: self.fn_id }, id))?;
-        let early_return_slot = self.rebind(early_return_name, id)?;
+        let early_return_slot = self.rebind(RETURN_VALUE_NAME, id)?;
         self.op(
             op_select(
                 early_return_slot.to,
@@ -1524,7 +1519,7 @@ impl Visitor for MirContext<'_> {
             .insert(0, (init_early_exit_op, (self.fn_id, node.id).into()).into());
         self.ops
             .insert(1, (init_return_slot, (self.fn_id, node.id).into()).into());
-        self.insert_implicit_return(node.body.id, block_result, RETURN_VALUE_NAME)?;
+        self.insert_implicit_return(node.body.id, block_result)?;
         self.return_slot = Some(
             self.lookup_name(RETURN_VALUE_NAME)
                 .ok_or_else(|| {

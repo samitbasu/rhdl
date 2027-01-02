@@ -56,13 +56,27 @@ fn a_variable_before_a_question_mark() -> miette::Result<()> {
 }
 
 #[test]
-fn an_argument_before_an_early_return() -> miette::Result<()> {
+fn an_argument_assigned_after_an_early_return() -> miette::Result<()> {
     #[kernel]
-    fn same(same: b4, early: bool) -> b4 {
+    fn same(mut same: b4, early: bool) -> b4 {
         if early {
             return b4(9);
         }
-        same + 1
+        same += 3;
+        same
+    }
+    test_kernel_vm_and_verilog::<same, _, _, _>(same, inputs())?;
+    Ok(())
+}
+
+#[test]
+fn an_argument_of_another_type() -> miette::Result<()> {
+    #[kernel]
+    fn same(same: b4, early: bool) -> bool {
+        if early {
+            return true;
+        }
+        same == 3
     }
     test_kernel_vm_and_verilog::<same, _, _, _>(same, inputs())?;
     Ok(())
